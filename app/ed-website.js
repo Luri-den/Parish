@@ -1,0 +1,552 @@
+/* ETS Community Map: ed-website.js. The Website panel: a simple website for the group, with its maps behind Explore buttons.
+   Everything here is kept in data/website.json and published with the map. index.html (the website) only reads it.
+   The website belongs to the main map: an event or interior folder doesn't get its own.
+
+   website.json:
+     timeZone   for "Open now" when site.csv has no TIME_ZONE      look     { theme, primary, accent, bg, banner }
+     text       every phrase on the page, by name                   hours    [{ day, closed, open, close }] Monday first
+     closures   [{ date, note }] one-off closed days (hidden once the date passes)
+     places     [{ id, name, when, text, address, photo, explore }]: the big picture and the cards under it.
+                explore: "main" (the whole map), an event or interior folder name, or "" (a picture and card only)
+     layout     classic, mapfirst, magazine or bento: how the blocks are laid out
+     blocks     [{ id, type, hidden, ... }] the page, top to bottom: whatsOn, hero (withHours), hours, map (count,
+                categories, photo: the map picture and random places from it), places, tours, exhibits, events,
+                text (eyebrow, title, body, photo, flip, button, link), photo (photo, caption), support, contact
+     map        { exhibitsFolder ("main" or a folder), exhibits (a category code), tours }
+     link       { label, url } an extra button in the Support section
+   Wording can say {place}: it becomes the place's name (site.csv PLACE). The site's icon is the area's outline unless
+   look.logo is set. Inside this panel's preview the page can be arranged by hand: see ETSWebsite below.
+   Events aren't typed here: the website shows the map's Happenings (data/happenings.csv), with a What's On strip
+   for what's on now or this week. The exhibit cards and tours come from a map too. */
+(function () {
+  "use strict";
+  const ED = window.ETSEditor, { esc, ui, h } = ED;
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const THEMES = [["brick", "Brick", "#6e2a1f", "#c9973f", "#f5efe4"], ["canal", "Canal", "#1f4e5f", "#d9a441", "#f2f0ea"], ["archive", "Archive", "#3a3a32", "#b8863b", "#f3eee3"], ["meadow", "Meadow", "#3d5f2f", "#d98a3a", "#f3f2e8"]];
+  const ZONES = [["America/New_York", "Eastern"], ["America/Chicago", "Central"], ["America/Denver", "Mountain"], ["America/Phoenix", "Arizona"], ["America/Los_Angeles", "Pacific"], ["America/Anchorage", "Alaska"], ["Pacific/Honolulu", "Hawaii"]];
+
+  const W = () => ED.data.website || {};
+  const has = () => !!(W().text);
+  // one change to website.json (one Undo step)
+  const edit = (fn, label) => ED.change("website.json", f => { if (!f.data || typeof f.data !== "object") f.data = {}; fn(f.data); }, label);
+  const setPath = (path, value, label) => edit(d => { const keys = path.split("."); let o = d; keys.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; }); o[keys[keys.length - 1]] = value; }, label);
+  const T = k => (W().text || {})[k] || "";
+  const flag = (obj, k, d) => obj && obj[k] != null ? !!obj[k] : d;
+  const newId = (p, list) => { const used = new Set((list || []).map(x => x.id)); for (let n = 1; ; n++) { const id = p + "-" + String(n).padStart(3, "0"); if (!used.has(id)) return id; } };
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const mapHasSomething = () => ED.data.items.length > 0 || !!(ED.data.map && (ED.data.map.outline || ED.data.map.backdrop));
+  // where Explore can go: the whole map, and every interior or event folder the map knows about
+  function targets() {
+    const folders = new Set((ED.interiorFolders ? ED.interiorFolders() : []).concat(ED.data.happenings.map(r => r.FOLDER).filter(Boolean)).map(s => String(s).toLowerCase()));
+    (W().places || []).forEach(p => { if (p.explore && p.explore !== "main") folders.add(p.explore); });
+    return [["", "No map (a picture and its card only)"], ["main", "The whole map" + (mapHasSomething() ? "" : " (empty so far)")]].concat([...folders].sort().map(f => [f, "Inside: " + f]));
+  }
+
+  // older website files: Historic Sites become places
+  function upgrade(d) {
+    if (!d.places && Array.isArray(d.sites)) d.places = d.sites.map(s => ({ id: s.id, name: s.name, when: s.when || "", text: s.text || "", address: s.address || "", photo: "", explore: "" }));
+    delete d.sites;
+    d.sections = d.sections || {}; if (d.sections.places == null) d.sections.places = d.sections.sites != null ? d.sections.sites : true; delete d.sections.sites;
+    if (d.map) { if (!d.map.exhibitsFolder) d.map.exhibitsFolder = "main"; delete d.map.show; delete d.map.tall; delete d.map.url; }
+    d.text = d.text || {}; if (d.text.exploreBtn == null) d.text.exploreBtn = "Explore"; if (d.text.whatsOn == null) d.text.whatsOn = "What's on";
+    if (!Array.isArray(d.blocks)) {        // before blocks: the old fixed page, with its sections on or off
+      const S = d.sections || {}, off = k => S[k] === false;
+      d.layout = d.layout || "classic";
+      d.blocks = [{ type: "whatsOn", hidden: off("whatsOn") }, { type: "hero", withHours: true }, { type: "map", hidden: true }, { type: "places", hidden: off("places") }, { type: "tours" }, { type: "exhibits" }, { type: "events", hidden: off("events") }, { type: "support", hidden: off("support") }, { type: "contact" }].map((b, i) => Object.assign({ id: "B" + (i + 1) }, b));
+    }
+    delete d.sections;
+    const t = d.text;
+    if (t.placesTitle == null) { t.placesEyebrow = t.mapEyebrow || "Explore"; t.placesTitle = t.mapTitle || "Take a look around"; t.placesSub = t.mapSub || ""; t.mapEyebrow = "The map"; t.mapTitle = "Discover {place}"; t.mapSub = "Tap a place to learn about it, or explore the whole map."; }
+    if (t.discoverTitle == null) t.discoverTitle = "Places to discover";
+    if (t.storiesTitle == null) { t.storiesEyebrow = "Stories"; t.storiesTitle = "Stories from {place}"; t.storiesSub = ""; }
+    d.version = 3;
+    return d;
+  }
+
+  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map and Places to Discover", places: "Places to Explore", stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and Photo", photo: "Big Photo", support: "Support", contact: "Contact" };
+  const LAYOUTS = {
+    classic: { name: "Classic", text: "A welcome header with the hours beside it, then everything else down the page.", order: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"], withHours: true },
+    mapfirst: { name: "Map First", text: "The map is the header, with the place name over it. Made for visitors deciding where to go.", order: ["map", "whatsOn", "hours", "events", "stories", "places", "exhibits", "tours", "support", "contact"], withHours: false },
+    magazine: { name: "Magazine", text: "Big headlines, ruled sections and a photo beside the title, like a printed magazine.", order: ["hero", "whatsOn", "stories", "events", "map", "places", "exhibits", "tours", "hours", "support", "contact"], withHours: false },
+    bento: { name: "Bento", text: "Tiles of different sizes: hours, the map and events side by side. Modern and compact.", order: ["hero", "whatsOn", "hours", "map", "events", "tours", "places", "exhibits", "support", "contact"], withHours: false }
+  };
+  const blockId = list => { const used = new Set((list || []).map(b => b.id)); for (let n = 1; ; n++) if (!used.has("B" + n)) return "B" + n; };
+  function presetBlocks(name, have) {        // the layout's order, keeping blocks already made (and their settings)
+    const L = LAYOUTS[name] || LAYOUTS.classic, pool = (have || []).slice(), out = [];
+    L.order.forEach(type => { const i = pool.findIndex(b => b.type === type); const b = i >= 0 ? pool.splice(i, 1)[0] : { id: blockId(out.concat(pool, have || [])), type }; if (type === "hero") b.withHours = L.withHours; out.push(b); });
+    // blocks this layout doesn't use: their own text, photo and story blocks stay before Contact; the rest are kept but hidden
+    pool.forEach(b => { if (!["text", "photo", "stories"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
+    return out;
+  }
+
+  function starter(layout) {
+    return {
+      version: 3, layout: layout || "mapfirst", timeZone: "America/New_York", look: { theme: "map", primary: "", accent: "", bg: "", banner: "", logo: "" },
+      text: {
+        brand: "{place}", brandSub: "", heroEyebrow: "Welcome to {place}", heroTitle: "Discover {place}.", heroSub: "Places to see, things to do, and what's happening this week.",
+        visitTitle: "Plan your visit", admission: "", hoursNote: "", ctaMap: "Explore the map", ctaEx: "See the exhibits",
+        address: "", phone: "", email: "", mail: "",
+        mapEyebrow: "The map", mapTitle: "Discover {place}", mapSub: "Tap a place to learn about it, or explore the whole map.", discoverTitle: "Places to discover", navMap: "Explore", exploreBtn: "Explore the map",
+        placesEyebrow: "Explore", placesTitle: "Take a look inside", placesSub: "Pick a place, then press Explore to walk through it.",
+        toursTitle: "Walk it your way", toursSub: "Pick a tour and the map leads the way.",
+        exEyebrow: "Exhibits", exTitle: "What you'll see", exSub: "",
+        whatsOn: "What's on", eventsTitle: "Coming up in {place}", eventsSub: "",
+        storiesEyebrow: "Stories", storiesTitle: "Stories from {place}", storiesSub: "The people, places and moments that made {place}.",
+        supEyebrow: "Support", supTitle: "Help keep {place} going", c1h: "Volunteer", c1p: "", c2h: "Donate", c2p: "", c3h: "Spread the word", c3p: "",
+        contactTitle: "Get in touch", contactBody: "", footer: "© {place}"
+      },
+      hours: DAYS.map(d => ({ day: d, closed: true, open: "10:00", close: "16:00" })),
+      closures: [], places: [],
+      blocks: presetBlocks(layout || "mapfirst", [{ id: "B1", type: "map", count: 6, categories: [] }]).filter(b => b.type !== "places" && b.type !== "exhibits" && b.type !== "tours" || b.type === "tours"),
+      map: { exhibitsFolder: "main", exhibits: "", tours: true },
+      link: { label: "", url: "" }
+    };
+  }
+
+  /* ---------- the live preview, shown where the map usually is ---------- */
+  let phone = false, arrange = true;
+  function previewUrl() {
+    const u = new URL("index.html", location.href);
+    u.searchParams.set("draft", "1");
+    if (ED.SAMPLE) u.searchParams.set("sample", ED.SAMPLE);
+    return u.toString();
+  }
+  function showPreview() {
+    if (ED.EVENT) return;
+    const wrap = document.querySelector(".ed-mapwrap"); if (!wrap) return;
+    let box = document.getElementById("edWebPrev");
+    if (!box) {
+      box = h("div", "ed-webprev"); box.id = "edWebPrev";
+      box.innerHTML = '<div class="ed-webprev-bar"><b>Website Preview</b><span>Updates as you edit. Visitors see it after you publish.</span><span class="ed-grow"></span>' +
+        '<button type="button" class="ed-btn ed-small" data-arr="1"></button><button type="button" class="ed-btn ed-small" data-size="1"></button><button type="button" class="ed-btn ed-small" data-open="1">Open in New Tab</button></div><div class="ed-webprev-stage"><iframe title="Website preview"></iframe></div>';
+      box.querySelector("[data-open]").addEventListener("click", ED.preview);
+      box.querySelector("[data-size]").addEventListener("click", () => { phone = !phone; sizeBtn(box); });
+      box.querySelector("[data-arr]").addEventListener("click", () => { arrange = !arrange; sizeBtn(box); const f = box.querySelector("iframe"); try { f.contentWindow.ETSWebsiteArrange(arrange); } catch (e) { /* not loaded yet */ } });
+      wrap.appendChild(box);
+    }
+    sizeBtn(box);
+    const f = box.querySelector("iframe"); if (f.getAttribute("src") !== previewUrl()) f.src = previewUrl();
+    box.hidden = false;
+  }
+  function sizeBtn(box) { box.classList.toggle("phone", phone); box.querySelector("[data-size]").textContent = phone ? "Computer Size" : "Phone Size"; const a = box.querySelector("[data-arr]"); a.textContent = arrange ? "Arranging: On" : "Arranging: Off"; a.classList.toggle("ed-primary", arrange); }
+  function hidePreview() { const box = document.getElementById("edWebPrev"); if (box) box.hidden = true; }
+  // a change made here reaches the preview through the browser's storage; a photo upload doesn't, so nudge it
+  function nudge() { const f = document.querySelector("#edWebPrev iframe"); try { if (f && f.contentWindow && f.contentWindow.ETSWebsiteRefresh) f.contentWindow.ETSWebsiteRefresh(); } catch (e) { /* fine */ } }
+
+  /* ---------- the panel ---------- */
+  ED.panel("website", {
+    title: "Website",
+    onShow: showPreview,
+    onHide: () => { hidePreview(); ED.closeInspector(); },
+    render(side) {
+      ui.head(side, "Website", "A simple website for your group: hours, events, how to reach you, and Explore buttons that open your maps. It's published along with the map.");
+      if (ED.EVENT) {
+        side.appendChild(h("div", "ed-teach", "<div><b>The website belongs to the main map</b><p>This folder's map can be opened from it: give a place on the website an Explore button that opens <b>" + esc(ED.EVENT) + "</b>.</p></div>"));
+        ui.buttons(side, [{ text: "Open the Main Map's Website", primary: true, onClick: () => { location.href = "edit.html?" + new URLSearchParams(Object.assign(ED.SAMPLE ? { sample: ED.SAMPLE } : {}, { panel: "website" })).toString(); } }]);
+        return;
+      }
+      let b0;
+      if (!has()) {
+        side.appendChild(h("div", "ed-teach", "<div><b>No website yet</b><p>Start one and fill in your hours and contact details. It doesn't need a map: add maps later and they get Explore buttons. Events come from Happenings, and exhibit cards and tours come straight from your maps, so nothing is typed twice.</p></div>"));
+        b0 = h("div", "ed-webthemes ed-layouts"); side.appendChild(h("div", "ed-label ed-sub", "Pick a Layout to Start With"));
+        b0.innerHTML = Object.entries(LAYOUTS).map(([k, L]) => '<button type="button" class="ed-webtheme" data-start="' + k + '">' + layoutArt(k) + "<b>" + esc(L.name) + "</b><small>" + esc(L.text) + "</small></button>").join("");
+        b0.querySelectorAll("[data-start]").forEach(x => x.addEventListener("click", () => { edit(d => Object.assign(d, starter(x.dataset.start)), "start the website"); ED.rerender(); }));
+        side.appendChild(b0);
+        ui.note(side, "Any layout can be changed later, and every block can be moved, hidden or added on the page itself.");
+        ui.buttons(side, [{ text: "Load a Website File…", onClick: loadFile }]);
+        return;
+      }
+      ensure();
+      side.appendChild(h("div", "ed-teach", "<div><b>Arrange it right on the page</b><p>In the preview, drag a block by its ⋮⋮ handle, use ↑ ↓ to move it, Hide or ✕ to take it away, and + Add a Block Here between blocks. Click any words to type over them, and use Change Photo on any picture. ⚙ opens a block's settings here.</p></div>"));
+      locationSection(side); layoutSection(side); blocksSection(side); hoursSection(side); placesSection(side); eventsSection(side); topSection(side); contactSection(side); exhibitsSection(side); supportSection(side); lookSection(side); fileSection(side);
+    }
+  });
+
+  /* ---------- where: the place's name, its outline, and the site's icon ---------- */
+  function outlineSvg(size, color) {
+    const o = ED.data.map && ED.data.map.outline; if (!o) return "";
+    const feats = o.type === "FeatureCollection" ? o.features : [o], rings = [];
+    feats.forEach(f => { const g = f && (f.geometry || f); if (!g) return; if (g.type === "Polygon") rings.push(g.coordinates[0]); else if (g.type === "MultiPolygon") g.coordinates.forEach(q => rings.push(q[0])); else if (g.type === "LineString") rings.push(g.coordinates); });
+    if (!rings.length) return "";
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, ls = 0, n = 0; rings.forEach(r => r.forEach(q => { ls += q[1]; n++; }));
+    const k = Math.cos(ls / n * Math.PI / 180), pr = q => [q[0] * k, -q[1]];
+    rings.forEach(r => r.forEach(q => { const [x, y] = pr(q); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }));
+    const sc = size / Math.max(maxX - minX, maxY - minY || 1e-9), ox = (size - (maxX - minX) * sc) / 2, oy = (size - (maxY - minY) * sc) / 2;
+    return '<svg viewBox="0 0 ' + size + " " + size + '" width="56" height="56"><path fill="' + esc(color) + '" d="' + rings.map(r => "M" + r.filter((_, i) => i % Math.max(1, Math.floor(r.length / 160)) === 0).map(q => { const [x, y] = pr(q); return ((x - minX) * sc + ox).toFixed(1) + " " + ((y - minY) * sc + oy).toFixed(1); }).join("L") + "Z").join("") + '"/></svg>';
+  }
+  function locationSection(side) {
+    const b = ui.section(side, "Your Place", { open: !String(ED.site("PLACE") || "").trim() || !(ED.data.map && ED.data.map.outline) });
+    ui.text(b, "Its Name", ED.site("PLACE"), v => { ED.setSite("PLACE", v.trim(), "place name"); ED.rerender(); }, "Shared with the map. Anywhere the website's wording says {place}, this name goes in.");
+    b.appendChild(h("div", "ed-label ed-sub", "Find It"));
+    const row = h("div", "ed-pick-row", '<input class="ed-input" data-q placeholder="A county, town or city, with its state"><button type="button" class="ed-btn" data-find>Find</button>');
+    const res = h("div", "ed-list su-res"); b.appendChild(row); b.appendChild(res);
+    const go = async () => {
+      const q = row.querySelector("[data-q]").value.trim(); if (!q) return;
+      res.innerHTML = '<div class="ed-empty">Looking…</div>';
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/search?format=geojson&polygon_geojson=1&limit=6&q=" + encodeURIComponent(q));
+        const hits = ((await r.json()).features || []).filter(f => /Polygon/.test(f.geometry.type));
+        res.innerHTML = hits.length ? "" : '<div class="ed-empty">Nothing found. Try adding the state, like "Union County, Indiana".</div>';
+        hits.forEach(f => { const nm = f.properties.display_name.split(",").slice(0, 3).join(","), bt = h("button", "ed-row", '<span class="ed-rt"><b>' + esc(nm) + "</b><small>" + esc(f.properties.type || "") + "</small></span>"); bt.type = "button";
+          bt.addEventListener("click", () => { if (ED.useArea) ED.useArea(f); else if (ED.useOutline) ED.useOutline(f, true); if (!String(ED.site("PLACE") || "").trim()) ED.setSite("PLACE", f.properties.name || nm.split(",")[0], "place name"); ED.rerender(); ED.toast("Got it. Its outline is the site's icon now, and the map starts there."); });
+          res.appendChild(bt); });
+      } catch (e) { res.innerHTML = '<div class="ed-empty">The search service couldn\'t be reached. Try again later, or draw the outline in the Map panel.</div>'; }
+    };
+    row.querySelector("[data-find]").addEventListener("click", go); row.querySelector("[data-q]").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    const L = W().look || {}, color = (L.primary || ED.site("BAR_COLOR") || "#0B7A75");
+    b.appendChild(h("div", "ed-label ed-sub", "The Site's Icon"));
+    const prev = h("div", "ed-webicon");
+    if (L.logo) { const nm = L.logo.split("/").pop(); prev.innerHTML = '<img alt="" src="' + esc(ED.mediaSrc(nm, ED.BASE + L.logo.slice(0, L.logo.length - nm.length))) + '"><span>Your logo, in the header and on the browser tab.</span>'; }
+    else { const o = outlineSvg(64, color); prev.innerHTML = o ? o + "<span>The outline of " + esc(ED.site("PLACE") || "your area") + ", in the header and on the browser tab. Add a logo to use that instead.</span>" : "<span>No outline yet. Find your place above, or add a logo.</span>"; }
+    b.appendChild(prev);
+    if (L.logo) ui.buttons(b, [{ text: "Use the Outline Instead", onClick: () => { setPath("look.logo", "", "site icon"); ED.rerender(); } }]);
+    ui.file(b, L.logo ? "Replace the Logo" : "Use a Logo Instead", "image/*,.svg", files => photoTo("look.logo", files[0], 512), "A square picture works best.");
+  }
+
+  /* ---------- layout: four arrangements of the same blocks ---------- */
+  function layoutArt(k) {
+    const r = (x, y, w, hh, f) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="2" fill="' + (f || "#c9c2b6") + '"/>';
+    const P = "#8a5a44", A = "#d9a441";
+    const art = {
+      classic: r(2, 2, 76, 22, P) + r(52, 6, 22, 14, "#fff") + r(2, 28, 76, 14, "#9fb7c2") + r(2, 46, 36, 10) + r(42, 46, 36, 10),
+      mapfirst: r(2, 2, 76, 30, "#9fb7c2") + r(10, 8, 40, 6, "#fff") + r(2, 36, 24, 10, A) + r(28, 36, 50, 10) + r(2, 50, 76, 6),
+      magazine: r(2, 2, 44, 6, "#333") + r(2, 11, 38, 3) + r(50, 2, 28, 24, P) + r(2, 30, 76, 1, "#333") + r(2, 34, 36, 22) + r(42, 34, 36, 22),
+      bento: r(2, 2, 76, 12, P) + r(2, 17, 18, 39, A) + r(23, 17, 55, 24, "#9fb7c2") + r(23, 44, 26, 12) + r(52, 44, 26, 12)
+    }[k];
+    return '<svg viewBox="0 0 80 58" class="ed-layart">' + art + "</svg>";
+  }
+  function layoutSection(side) {
+    const b = ui.section(side, "Layout", { open: false });
+    const cur = W().layout || "classic", g = h("div", "ed-webthemes ed-layouts");
+    g.innerHTML = Object.entries(LAYOUTS).map(([k, L]) => '<button type="button" class="ed-webtheme' + (k === cur ? " on" : "") + '" data-lay="' + k + '">' + layoutArt(k) + "<b>" + esc(L.name) + "</b><small>" + esc(L.text) + "</small></button>").join("");
+    g.querySelectorAll("[data-lay]").forEach(x => x.addEventListener("click", () => { edit(d => { d.layout = x.dataset.lay; d.blocks = presetBlocks(x.dataset.lay, d.blocks); }, LAYOUTS[x.dataset.lay].name + " layout"); ED.rerender(); }));
+    b.appendChild(g);
+    ui.note(b, "Picking a layout also puts the blocks in its usual order. Your own text, photo and story blocks stay; any block the layout doesn't use is hidden, not deleted. Undo puts everything back. After that, move anything you like on the preview.");
+  }
+
+  /* ---------- blocks: the page, top to bottom ---------- */
+  let selBlock = null;
+  function blocksSection(side) {
+    const list = W().blocks || [];
+    const b = ui.section(side, "Blocks", { badge: String(list.length), open: false });
+    ui.note(b, "The page, top to bottom. Arrange them here or right on the preview.");
+    ui.list(b, list.map(x => ({ id: x.id, title: TYPES[x.type] || x.type, sub: blockSub(x), badge: x.hidden ? "Hidden" : "", on: selBlock === x.id, color: x.hidden ? "#C9C2B6" : "var(--accent)" })), { empty: "No blocks. Add one below.", onPick: pickBlock });
+    const add = h("div", "ed-field"); add.innerHTML = '<span class="ed-label">Add a Block</span>';
+    const sel = document.createElement("select"); sel.className = "ed-input";
+    sel.innerHTML = '<option value="">Choose one…</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + k + '">' + esc(v) + "</option>").join("");
+    sel.addEventListener("change", () => { if (sel.value) { const id = addBlock(sel.value, list.length); pickBlock(id); } });
+    add.appendChild(sel); b.appendChild(add);
+  }
+  function blockSub(x) {
+    if (x.type === "text") return x.title || "No heading yet";
+    if (x.type === "photo") return x.caption || (x.photo ? "Photo" : "No photo yet");
+    if (x.type === "map") return (x.count || 6) + " random places" + ((x.categories || []).length ? " from " + x.categories.length + " categories" : "");
+    if (x.type === "stories") return x.series ? "Series: " + x.series : "All stories";
+    if (x.type === "hero") return x.withHours === false ? "Without the hours card" : "With the hours card";
+    return "";
+  }
+  const blockDefaults = {
+    map: { count: 6, categories: [] }, hero: { withHours: false },
+    text: { eyebrow: "", title: "A heading", body: "Type here. Click any words in the preview to change them.", button: "", link: "", flip: false, photo: "" },
+    photo: { photo: "", caption: "" }, stories: { count: 3, series: "", style: "cards" }
+  };
+  function addBlock(type, index) {
+    let id = null;
+    edit(d => { d.blocks = d.blocks || []; id = blockId(d.blocks); d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index)), 0, Object.assign({ id, type }, JSON.parse(JSON.stringify(blockDefaults[type] || {})))); }, "add a block");
+    ED.rerender(); return id;
+  }
+  function pickBlock(id) {
+    selBlock = id; ED.rerender();
+    ED.inspect(box => {
+      const list = W().blocks || [], i = list.findIndex(x => x.id === id), x = list[i];
+      if (!x) { ED.closeInspector(); return; }
+      const set = (k, label, again) => v => { edit(d => { const y = d.blocks.find(z => z.id === id); if (y) y[k] = v; }, label); if (again) { ED.rerender(); ED.rerenderInspector(); } };
+      ui.head(box, TYPES[x.type] || "Block");
+      ui.toggle(box, "Show It to Visitors", !x.hidden, v => set("hidden", "show or hide a block", true)(!v));
+      const go = (title, panelSection) => ui.note(box, title);
+      if (x.type === "hero") { ui.toggle(box, "Hours Card Beside the Headline", x.withHours !== false, set("withHours", "hours card", true), "Off shows a small Open Now badge instead."); words(box, [["heroEyebrow", "Small Label"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["ctaMap", "Map Button"], ["ctaEx", "Exhibits Button"]]); go("The banner photo is under Colors and Banner, or use Change Photo on the preview."); }
+      if (x.type === "hours") { words(box, [["visitTitle", "Heading"], ["admission", "Admission Badge"], ["hoursNote", "Note", "", true]]); go("The hours themselves are under Hours and Closed Days."); }
+      if (x.type === "map") {
+        ui.number(box, "How Many Random Places", x.count || 6, v => set("count", "how many places", true)(Math.max(1, Math.min(12, +v || 6))), "Up to 12. Only places with a photo are picked, and visitors get a new set each time.");
+        box.appendChild(h("div", "ed-label ed-sub", "Pick From These Categories"));
+        const cats = [...ED.data.cats.values()], on = new Set(x.categories || []);
+        if (!cats.length) ui.note(box, "No categories yet. All places with photos can be picked.");
+        cats.forEach(c => { const n = ED.data.items.filter(it => it.CATEGORY === c.CODE).length; const l = h("label", "ed-check", '<input type="checkbox"' + (on.has(c.CODE) ? " checked" : "") + "> " + esc(c.LABEL || c.CODE) + " <small>(" + n + ")</small>"); l.querySelector("input").addEventListener("change", ev => { const now = new Set(x.categories || []); if (ev.target.checked) now.add(c.CODE); else now.delete(c.CODE); set("categories", "categories")([...now]); x.categories = [...now]; }); box.appendChild(l); });
+        ui.note(box, "None ticked means every category.");
+        if (x.photo) ui.buttons(box, [{ text: "Show the Map Itself Again", onClick: () => set("photo", "map picture", true)("") }]);
+        ui.file(box, x.photo ? "Replace the Picture" : "Use a Picture Instead of the Map", "image/*", files => photoTo("blocks." + id + ".photo", files[0]), "Optional. Without one, visitors see a picture of the map itself.");
+        words(box, [["mapEyebrow", "Small Label"], ["mapTitle", "Heading"], ["mapSub", "Note", "", true], ["discoverTitle", "Above the Places"], ["exploreBtn", "Explore Button"], ["navMap", "Menu Word"]]);
+      }
+      if (x.type === "stories") {
+        ui.select(box, "Style", x.style || "cards", [["cards", "Cards side by side"], ["featured", "One big story, the rest beside it"]], set("style", "stories style", true));
+        ui.number(box, "How Many", x.count || 3, v => set("count", "how many stories", true)(Math.max(1, Math.min(12, +v || 3))), "In a series they go in series order; otherwise the newest added come first. The rest are under See All Stories.");
+        const series = [...new Set(ED.data.items.filter(it => /story/i.test(it.KIND || "")).map(it => it.SERIES).filter(Boolean))];
+        ui.select(box, "From", x.series || "", [["", "All stories"]].concat(series.map(sr => [sr, "Series: " + sr])), set("series", "stories series", true));
+        words(box, [["storiesEyebrow", "Small Label"], ["storiesTitle", "Heading"], ["storiesSub", "Note", "", true]]);
+        go("Stories are written in the Items panel (+ Story). In their text, a blank line starts a new paragraph, ## starts a heading, and **words** are bold.");
+      }
+      if (x.type === "text") {
+        ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
+        ui.text(box, "Heading", x.title, set("title", "heading", true));
+        ui.text(box, "Text", x.body, set("body", "text"), "A blank line starts a new paragraph.", { multi: true, rows: 6 });
+        ui.text(box, "Button Words", x.button, set("button", "button"), "Like View the Cemetery Survey, or How Can I Help?");
+        ui.text(box, "Button Link", x.link, set("link", "button link"), "", { placeholder: "https://…" });
+        ui.toggle(box, "Photo on the Right", !!x.flip, set("flip", "photo side"));
+        if (x.photo) ui.buttons(box, [{ text: "Remove the Photo", onClick: () => set("photo", "photo", true)("") }]);
+        ui.file(box, x.photo ? "Replace the Photo" : "Add a Photo", "image/*", files => photoTo("blocks." + id + ".photo", files[0]));
+      }
+      if (x.type === "photo") {
+        ui.text(box, "Caption", x.caption, set("caption", "caption"));
+        ui.file(box, x.photo ? "Replace the Photo" : "Add a Photo", "image/*", files => photoTo("blocks." + id + ".photo", files[0]), "A wide photo works best.");
+      }
+      if (x.type === "places") go("The places themselves are under Places to Explore.");
+      if (x.type === "tours" || x.type === "exhibits") go("Which map these come from is under Exhibit Cards and Tours.");
+      if (x.type === "events" || x.type === "whatsOn") { go("Events are your Happenings. Add and change them in the Happenings panel."); ui.buttons(box, [{ text: "Open Happenings", onClick: () => ED.show("happenings") }]); }
+      if (x.type === "support") go("Its wording is under Support, or click it on the preview.");
+      if (x.type === "contact") go("Its details are under Contact.");
+      ui.buttons(box, [
+        { text: "Done", primary: true, onClick: () => { selBlock = null; ED.closeInspector(); ED.rerender(); } },
+        { text: "Move Up", onClick: () => { moveBlock(id, -1); ED.rerenderInspector(); } },
+        { text: "Move Down", onClick: () => { moveBlock(id, 1); ED.rerenderInspector(); } },
+        { text: "Delete", danger: true, onClick: () => deleteBlock(id) }
+      ]);
+    });
+  }
+  function moveBlock(id, delta) { edit(d => { const i = d.blocks.findIndex(b => b.id === id), j = i + delta; if (i < 0 || j < 0 || j >= d.blocks.length) return; const [b] = d.blocks.splice(i, 1); d.blocks.splice(j, 0, b); }, "move a block"); ED.rerender(); }
+  function placeBlock(id, index) { edit(d => { const i = d.blocks.findIndex(b => b.id === id); if (i < 0) return; const [b] = d.blocks.splice(i, 1); d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index)), 0, b); }, "move a block"); ED.rerender(); }
+  function deleteBlock(id) {
+    const b = (W().blocks || []).find(x => x.id === id); if (!b) return;
+    ED.confirm("Delete This Block?", (TYPES[b.type] || "It") + " comes off the page. Undo brings it back. (To keep it for later, Hide it instead.)", "Delete", () => { edit(d => { d.blocks = d.blocks.filter(x => x.id !== id); }, "delete a block"); if (selBlock === id) { selBlock = null; ED.closeInspector(); } ED.rerender(); });
+  }
+  // a photo for any spot on the page: look.banner, look.logo, blocks.<id>.photo or places.<id>.photo
+  async function photoTo(path, file, max) {
+    const setIt = v => edit(d => {
+      const [a, b, c] = path.split(".");
+      if (a === "look") { d.look = d.look || {}; d.look[b] = v; }
+      else { const y = (d[a] || []).find(z => z.id === b); if (y) y[c] = v; }
+    }, "photo");
+    if (!file) { setIt(""); ED.rerender(); setTimeout(nudge, 50); return; }
+    try {
+      const out = await ED.shrinkPhoto(file, max || 1800, 0);
+      const name = ED.fileName("website-" + path.replace(/\W+/g, "-").toLowerCase(), out.ext), full = ED.mediaDir() + name;
+      ED.addPending(full, out.main); setIt(full.slice(ED.BASE.length)); ED.rerender(); setTimeout(nudge, 60);
+    } catch (e) { ED.toast(e.message || "That picture couldn't be used."); }
+  }
+
+  // a website file from before blocks: bring it up to date once (the preview reads it the same way)
+  function ensure() { if (has() && (!Array.isArray(W().blocks) || W().version !== 3)) { edit(d => upgrade(d), "update the website file"); ED.toast("Your website file now uses blocks and layouts. Publish to keep the update.", 5000); } }
+  /* ---------- what the preview calls while the page is being arranged by hand ---------- */
+  window.ETSWebsite = {
+    arrangeOn: () => arrange,
+    setText: (k, v) => { setPath("text." + k, v, "wording"); ED.rerender(); },
+    setBlockField: (id, f, v) => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y[f] = v; }, "wording"); ED.rerender(); },
+    moveBlock, placeBlock, deleteBlock,
+    toggleBlock: id => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y.hidden = !y.hidden; }, "show or hide a block"); ED.rerender(); },
+    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories"].includes(type)) pickBlock(id); },
+    openBlock: id => pickBlock(id),
+    setPhoto: (path, file) => photoTo(path, file)
+  };
+
+  function hoursSection(side) {
+    const b = ui.section(side, "Hours and Closed Days");
+    ui.note(b, "“Open now” and today's hours on the website work these out by themselves.");
+    const grid = h("div", "ed-hours");
+    const hrs = DAYS.map(d => (W().hours || []).find(x => x.day === d) || { day: d, closed: true, open: "10:00", close: "16:00" });
+    hrs.forEach(r => {
+      const row = h("div", "ed-hrow" + (r.closed ? " shut" : ""));
+      row.innerHTML = "<b>" + r.day.slice(0, 3) + '</b><input type="time" class="ed-input" data-k="open" value="' + esc(r.open) + '" aria-label="' + r.day + ' opens"' + (r.closed ? " disabled" : "") + '><span>to</span><input type="time" class="ed-input" data-k="close" value="' + esc(r.close) + '" aria-label="' + r.day + ' closes"' + (r.closed ? " disabled" : "") + '><label><input type="checkbox" data-k="closed"' + (r.closed ? " checked" : "") + "> Closed</label>";
+      row.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("change", () => {
+        const k = inp.dataset.k, v = k === "closed" ? inp.checked : inp.value;
+        edit(d => { d.hours = DAYS.map(x => (d.hours || []).find(y => y.day === x) || { day: x, closed: true, open: "10:00", close: "16:00" }); d.hours.find(y => y.day === r.day)[k] = v; }, r.day + " hours");
+        if (k === "closed") ED.rerender();
+      }));
+      grid.appendChild(row);
+    });
+    b.appendChild(grid);
+    if (!String(ED.site("TIME_ZONE") || "").trim()) ui.select(b, "Time Zone", W().timeZone || "America/New_York", ZONES, v => setPath("timeZone", v, "time zone"));
+    ui.text(b, "Admission", T("admission"), v => setPath("text.admission", v, "admission"), "A short badge on the hours card, like Free or $5 adults.");
+    ui.text(b, "Note Under the Hours", T("hoursNote"), v => setPath("text.hoursNote", v, "hours note"), "", { multi: true, rows: 2 });
+    b.appendChild(h("div", "ed-label ed-sub", "Closed Days"));
+    const list = (W().closures || []);
+    if (!list.length) ui.note(b, "None. Add one for a holiday or a snow day; it disappears after the date passes.");
+    list.forEach((c, i) => {
+      const row = h("div", "ed-closure");
+      row.innerHTML = '<input type="date" class="ed-input" value="' + esc(c.date) + '" aria-label="Closed on"><input class="ed-input" placeholder="Why (optional)" value="' + esc(c.note) + '" aria-label="Reason"><button type="button" class="ed-btn ed-small ed-danger" aria-label="Remove">✕</button>';
+      const [dt, nt] = row.querySelectorAll("input");
+      dt.addEventListener("change", () => edit(d => { d.closures[i].date = dt.value; }, "closed day"));
+      nt.addEventListener("change", () => edit(d => { d.closures[i].note = nt.value; }, "closed day"));
+      row.querySelector("button").addEventListener("click", () => { edit(d => { d.closures.splice(i, 1); }, "remove a closed day"); ED.rerender(); });
+      b.appendChild(row);
+    });
+    ui.buttons(b, [{ text: "+ Add a Closed Day", onClick: () => { edit(d => { (d.closures = d.closures || []).push({ date: today(), note: "" }); }, "add a closed day"); ED.rerender(); } }]);
+  }
+
+  /* places: the big picture and the cards under it. A list here, the details in the right-hand column */
+  let selPlace = null;
+  function placesSection(side) {
+    const list = W().places || [];
+    const b = ui.section(side, "Places to Explore", { badge: String(list.length) });
+    ui.note(b, "Hand-picked places, like buildings with their own inside view. The first shows in the big picture; the rest are cards under it that switch the picture. (The random places under the map come from the map itself.)");
+    const name = t => (targets().find(x => x[0] === t) || [t, t])[1];
+    ui.list(b, list.map((p, i) => ({ id: p.id, title: p.name || "(no name)", sub: (i === 0 ? "Shows first · " : "") + (p.explore ? "Explore: " + name(p.explore).replace(/^Inside: /, "inside ") : "Picture and card"), on: selPlace === p.id, color: p.explore ? "var(--accent)" : "#9AA5AD" })),
+      { empty: "No places yet.", onPick: pickPlace });
+    ui.buttons(b, [{ text: "+ Add a Place", onClick: () => { const id = newId("PL", list); edit(d => { (d.places = d.places || []).push({ id, name: "New Place", when: "", text: "", address: "", photo: "", explore: "" }); }, "add a place"); pickPlace(id); } }]);
+    words(b, [["placesEyebrow", "Small Label"], ["placesTitle", "Section Heading"], ["placesSub", "Section Note", "", true], ["exploreBtn", "Explore Button Words"]]);
+  }
+  function pickPlace(id) {
+    selPlace = id; ED.rerender();
+    ED.inspect(box => {
+      const arr = W().places || [], i = arr.findIndex(x => x.id === id), x = arr[i];
+      if (!x) { ED.closeInspector(); return; }
+      const set = (k, label) => v => { edit(d => { const y = d.places.find(z => z.id === id); if (y) y[k] = v; }, label); ED.rerender(); };
+      ui.head(box, "Place");
+      ui.text(box, "Name", x.name, set("name", "place name"));
+      ui.select(box, "Explore Opens", x.explore || "", targets(), set("explore", "explore button"), x.explore === "main" && !mapHasSomething() ? "The map has nothing on it yet, so the website hides this button until it does." : "Inside views are interiors made in the Items panel (Inside This Place).");
+      ui.text(box, "When It's Open", x.when, set("when", "place hours"), "Optional, like Sat & Sun, 10 AM – 3 PM.");
+      ui.text(box, "Description", x.text, set("text", "place description"), "", { multi: true });
+      ui.text(box, "Address", x.address, set("address", "place address"));
+      if (x.photo) {
+        const name = x.photo.split("/").pop();
+        box.appendChild(h("div", "ed-webbanner", '<img alt="This place\'s picture" src="' + esc(ED.mediaSrc(name, ED.BASE + x.photo.slice(0, x.photo.length - name.length))) + '">'));
+        ui.buttons(box, [{ text: "Remove the Picture", onClick: () => { set("photo", "picture")(""); setTimeout(nudge, 50); } }]);
+      }
+      ui.file(box, x.photo ? "Replace the Picture" : "Add a Picture", "image/*", async files => {
+        try {
+          const out = await ED.shrinkPhoto(files[0], 1600, 0);
+          const fname = ED.fileName("website-" + ED.slug(x.name || x.id), out.ext), path = ED.mediaDir() + fname;
+          ED.addPending(path, out.main); set("photo", "picture")(path.slice(ED.BASE.length)); setTimeout(nudge, 50);
+        } catch (e) { ED.toast(e.message); }
+      }, x.explore ? "Optional. Without one, the website shows a picture of the map itself." : "A photo of the building works well.");
+      ui.buttons(box, [
+        { text: "Done", primary: true, onClick: () => { selPlace = null; ED.closeInspector(); ED.rerender(); } },
+        { text: "Move Up", onClick: () => { if (i > 0) edit(d => { const [m] = d.places.splice(i, 1); d.places.splice(i - 1, 0, m); }, "move a place"); ED.rerender(); ED.rerenderInspector(); } },
+        { text: "Delete", danger: true, onClick: () => ED.confirm("Delete This Place?", "It comes off the website when you publish. Undo brings it back.", "Delete", () => { edit(d => { d.places = d.places.filter(z => z.id !== id); }, "delete a place"); selPlace = null; ED.closeInspector(); ED.rerender(); }) }
+      ]);
+    });
+  }
+
+  /* events come from Happenings */
+  function eventsSection(side) {
+    const b = ui.section(side, "Events and What's On", { open: false });
+    const n = ED.data.happenings.length;
+    ui.note(b, "The website lists your Happenings: " + (n ? n + " so far" : "none yet") + ". A strip across the top shows anything on now or this week. Add and change them in the Happenings panel; a happening doesn't need a place on the map.");
+    ui.buttons(b, [{ text: "Open Happenings", primary: true, onClick: () => ED.show("happenings") }]);
+    const old = W().events || [];
+    if (old.length) {
+      ui.note(b, "This website file has " + old.length + " event" + (old.length === 1 ? "" : "s") + " from before events moved to Happenings.");
+      ui.buttons(b, [{ text: "Move Them Into Happenings", onClick: () => { moveEvents(old); ED.rerender(); } }]);
+    }
+    words(b, [["whatsOn", "What's On Label"], ["eventsTitle", "Section Heading"], ["eventsSub", "Section Note"]]);
+  }
+  // "1 – 3 PM" or "10 AM – 3 PM" into 24-hour times; anything else stays in the description
+  function parseSpan(t) {
+    const m = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(String(t || "")); if (!m) return null;
+    const to24 = (h, mm, ap) => { h = +h % 12 + (/pm/i.test(ap) ? 12 : 0); return String(h).padStart(2, "0") + ":" + (mm || "00"); };
+    return [to24(m[1], m[2], m[3] || m[6]), to24(m[4], m[5], m[6])];
+  }
+  function moveEvents(old) {
+    ED.change("happenings.csv", f => old.forEach(e => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) return;
+      const span = parseSpan(e.time), next = new Date(e.date + "T12:00Z"); next.setUTCDate(next.getUTCDate() + 1);
+      const text = [span ? "" : e.time, e.where ? "At " + e.where + "." : "", e.text].filter(Boolean).join(" ");
+      f.rows.push(Object.assign(Object.fromEntries(f.cols.map(c => [c, ""])), { ID: ED.newId("HAP"), NAME: e.title + (e.badge ? " (" + e.badge + ")" : ""), COLOR: "#C2410C", TEXT: text, REPEAT: "once",
+        START: e.date + "T" + (span ? span[0] : "00:00"), END: span ? e.date + "T" + span[1] : next.toISOString().slice(0, 10) + "T00:00" }));
+    }), "move website events");
+    edit(d => { delete d.events; }, "move website events");
+    ED.toast("Moved. They're in the Happenings panel now.");
+  }
+
+  function words(b, list) { list.forEach(([k, label, help, multi]) => ui.text(b, label, T(k), v => setPath("text." + k, v, label.toLowerCase()), help || "", multi ? { multi: true, rows: 3 } : undefined)); }
+  function topSection(side) {
+    const b = ui.section(side, "Top of the Page", { open: false });
+    words(b, [["brand", "Name"], ["brandSub", "Under the Name", "Small text under the name, like the group that runs it."], ["heroEyebrow", "Small Label Above the Headline"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["visitTitle", "Hours Card Title"], ["ctaMap", "Explore Button"], ["ctaEx", "Exhibits Button"]]);
+  }
+  function contactSection(side) {
+    const b = ui.section(side, "Contact", { open: false });
+    words(b, [["address", "Address", "Used for the Directions button too.", true], ["phone", "Phone"], ["email", "Email"], ["mail", "Mailing Address", "Only if it's different, like a P.O. box."], ["contactTitle", "Contact Heading"], ["contactBody", "Contact Note", "", true], ["footer", "Bottom of the Page"]]);
+  }
+
+  /* exhibit cards and tours: from the whole map or one interior */
+  const CATS = new Map();       // folder -> [[code, label]] (an interior keeps its own categories)
+  async function folderCats(folder) {
+    if (CATS.has(folder)) return CATS.get(folder);
+    const read = async path => { try { const d = localStorage.getItem(ED.key("draft:" + path)); if (d != null) return d; } catch (e) {} try { const r = await fetch(path, { cache: "no-cache" }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
+    let ej = null; try { ej = JSON.parse(await read(ED.BASE + "events/" + folder + "/event.json") || "null"); } catch (e) { /* fine */ }
+    const over = (ej && ej.overrides) || [];
+    const text = await read(over.includes("categories.csv") ? ED.BASE + "events/" + folder + "/data/categories.csv" : ED.BASE + "data/categories.csv");
+    const rows = text ? ED.parseCSV(text).rows : [];
+    const out = rows.filter(r => r.CODE).map(r => [r.CODE, r.LABEL || r.CODE]);
+    CATS.set(folder, out); return out;
+  }
+  function exhibitsSection(side) {
+    const b = ui.section(side, "Exhibit Cards and Tours", { open: false });
+    const M = W().map || {}, folder = M.exhibitsFolder || "main";
+    ui.select(b, "Take Them From", folder, [["main", "The whole map"]].concat(targets().filter(t => t[0] && t[0] !== "main")), v => { setPath("map.exhibitsFolder", v, "exhibits map"); ED.rerender(); }, "Usually the museum's inside view.");
+    const holder = h("div"); b.appendChild(holder);
+    const draw = cats => {
+      holder.innerHTML = "";
+      const opts = [["", "None (no exhibit cards)"]].concat(cats);
+      if (M.exhibits && !cats.some(c => c[0] === M.exhibits)) opts.push([M.exhibits, M.exhibits + " (not on that map)"]);
+      ui.select(holder, "Exhibit Cards Come From Category", M.exhibits || "", opts, v => setPath("map.exhibits", v, "exhibit cards"), "Every place in this category becomes a card with its short description, first photo and a See It on the Map button.");
+    };
+    if (folder === "main") draw([...ED.data.cats.values()].map(c => [c.CODE, (c.LABEL || c.CODE) + " (" + ED.data.items.filter(i => i.CATEGORY === c.CODE).length + ")"]));
+    else { draw([]); folderCats(folder).then(draw); }
+    ui.toggle(b, "Show That Map's Tours", flag(M, "tours", true), v => setPath("map.tours", v, "tours section"), "Each tour gets a Start This Tour button.");
+    words(b, [["exEyebrow", "Exhibits: Small Label"], ["exTitle", "Exhibits: Heading"], ["exSub", "Exhibits: Note", "", true], ["toursTitle", "Tours: Heading"], ["toursSub", "Tours: Note", "", true]]);
+  }
+  function supportSection(side) {
+    const b = ui.section(side, "Support", { open: false });
+    words(b, [["supEyebrow", "Small Label"], ["supTitle", "Heading"], ["c1h", "First Box: Title"], ["c1p", "First Box: Text", "", true], ["c2h", "Second Box: Title"], ["c2p", "Second Box: Text", "", true], ["c3h", "Third Box: Title"], ["c3p", "Third Box: Text", "", true]]);
+    const L = W().link || {};
+    ui.text(b, "Extra Button: Words", L.label || "", v => setPath("link.label", v, "button words"), "Like Watch Our Videos.");
+    ui.text(b, "Extra Button: Link", L.url || "", v => setPath("link.url", v.trim(), "button link"), "Blank hides the button.", { placeholder: "https://…" });
+  }
+  function lookSection(side) {
+    const b = ui.section(side, "Colors and Banner", { open: false });
+    const L = W().look || {};
+    const sw = h("div", "ed-webthemes");
+    const mapC = /^#[0-9a-f]{6}$/i.test(ED.site("BAR_COLOR") || "") ? ED.site("BAR_COLOR") : "#0B7A75";
+    const themes = [["map", "Match the Map", mapC, "#d9a441", "#f4f1ea"]].concat(THEMES);
+    sw.innerHTML = themes.map(t => '<button type="button" class="ed-webtheme' + ((L.theme || "brick") === t[0] && !L.primary && !L.accent && !L.bg ? " on" : "") + '" data-t="' + t[0] + '"><span><i style="background:' + t[2] + '"></i><i style="background:' + t[3] + '"></i><i style="background:' + t[4] + '"></i></span>' + t[1] + "</button>").join("");
+    sw.querySelectorAll("[data-t]").forEach(x => x.addEventListener("click", () => { edit(d => { d.look = Object.assign(d.look || {}, { theme: x.dataset.t, primary: "", accent: "", bg: "" }); }, "website colors"); ED.rerender(); }));
+    b.appendChild(sw);
+    const base = themes.find(t => t[0] === (L.theme || "brick")) || THEMES[0];
+    ui.color(b, "Main Color", L.primary || base[2], v => { setPath("look.primary", v, "main color"); ED.rerender(); });
+    ui.color(b, "Accent Color", L.accent || base[3], v => { setPath("look.accent", v, "accent color"); ED.rerender(); });
+    ui.color(b, "Background", L.bg || base[4], v => { setPath("look.bg", v, "background color"); ED.rerender(); });
+    if (L.banner) {
+      const name = L.banner.split("/").pop(), src = ED.mediaSrc(name, ED.BASE + L.banner.slice(0, L.banner.length - name.length));
+      b.appendChild(h("div", "ed-webbanner", '<img alt="The banner photo" src="' + esc(src) + '">'));
+      ui.buttons(b, [{ text: "Remove the Banner Photo", onClick: () => { setPath("look.banner", "", "banner photo"); ED.rerender(); } }]);
+    }
+    ui.file(b, L.banner ? "Replace the Banner Photo" : "Add a Banner Photo", "image/*", async files => {
+      try {
+        const out = await ED.shrinkPhoto(files[0], 1800, 0);
+        const name = ED.fileName("website-banner", out.ext), path = ED.mediaDir() + name;
+        ED.addPending(path, out.main);
+        setPath("look.banner", path.slice(ED.BASE.length), "banner photo");
+        ED.rerender(); setTimeout(nudge, 50);
+      } catch (e) { ED.toast(e.message); }
+    }, "A wide photo works best. Without one, the banner is a drawing in your colors.");
+  }
+  function fileSection(side) {
+    const b = ui.section(side, "Back Up or Load", { open: false });
+    ui.buttons(b, [
+      { text: "Download website.json", onClick: () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(W(), null, 2) + "\n"], { type: "application/json" })); a.download = "website.json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); } },
+      { text: "Load a Website File…", onClick: loadFile }
+    ]);
+  }
+  function loadFile() {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+    inp.addEventListener("change", async () => {
+      const f = inp.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data || typeof data !== "object" || !data.text) throw new Error("That file isn't a website file.");
+        edit(d => { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, upgrade(data)); }, "load a website file");
+        ED.rerender(); ED.toast("Loaded. Publish to put it on the website.");
+      } catch (e) { ED.toast(e.message || "That file couldn't be read."); }
+    });
+    inp.click();
+  }
+})();

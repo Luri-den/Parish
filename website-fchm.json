@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "timeZone": "America/New_York",
+  "look": {
+    "theme": "brick",
+    "primary": "",
+    "accent": "",
+    "bg": "",
+    "banner": ""
+  },
+  "text": {
+    "brand": "Fayette County Historical Museum",
+    "brandSub": "Historic Connersville, Inc.",
+    "heroEyebrow": "Connersville, Indiana · Free admission",
+    "heroTitle": "Fayette County's story, under one roof.",
+    "heroSub": "Native American artifacts, a pioneer cabin, the Whitewater Canal and the cars and carriages Connersville built.",
+    "visitTitle": "Plan your visit",
+    "admission": "Free · donations welcome",
+    "hoursNote": "Group tours are available outside regular hours. Call to arrange one.",
+    "ctaMap": "Explore the museum",
+    "ctaEx": "See the exhibits",
+    "address": "200 West 5th Street\nConnersville, IN 47331",
+    "phone": "(765) 825-0946",
+    "email": "",
+    "mail": "P.O. Box 197, Connersville, IN 47331",
+    "mapEyebrow": "Explore",
+    "mapTitle": "Take a look around",
+    "mapSub": "Pick a place, then press Explore to walk through it on the map. See More steps out to the whole county.",
+    "navMap": "Explore",
+    "toursTitle": "Walk it your way",
+    "toursSub": "Pick a tour and the map leads you room by room. Go at your own pace.",
+    "exEyebrow": "Exhibits",
+    "exTitle": "What you'll see",
+    "exSub": "The museum covers every era of Fayette County, from its first people to its factories.",
+    "eventsTitle": "Coming up",
+    "eventsSub": "Special openings, programs and community events.",
+    "supEyebrow": "Support the museum",
+    "supTitle": "An all-volunteer museum",
+    "c1h": "Become a member",
+    "c1p": "Individual $25 · Family $35 per year. Dues keep the doors open and the exhibits growing.",
+    "c2h": "Donate",
+    "c2p": "The museum is funded entirely by dues and donations. Every gift helps preserve Fayette County's history.",
+    "c3h": "Volunteer",
+    "c3p": "Greet visitors, help with exhibits or research the collection. Stop by on a weekend or give us a call.",
+    "contactTitle": "Get in touch",
+    "contactBody": "Questions about a visit, a group tour, a donation or your family's history? Call during open hours or write to us.",
+    "footer": "Concept site prepared as a demonstration. Historic Connersville, Inc.",
+    "exploreBtn": "Explore",
+    "whatsOn": "What's on"
+  },
+  "hours": [
+    {
+      "day": "Monday",
+      "closed": true,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Tuesday",
+      "closed": true,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Wednesday",
+      "closed": true,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Thursday",
+      "closed": true,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Friday",
+      "closed": true,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Saturday",
+      "closed": false,
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "Sunday",
+      "closed": false,
+      "open": "10:00",
+      "close": "15:00"
+    }
+  ],
+  "closures": [],
+  "events": [
+    {
+      "id": "EV-001",
+      "title": "Holiday Weekend at the Museum",
+      "date": "2026-12-12",
+      "time": "10 AM – 3 PM",
+      "where": "Fayette County Historical Museum",
+      "text": "See the exhibits dressed for the season.",
+      "badge": "Sample"
+    },
+    {
+      "id": "EV-002",
+      "title": "Canal House Open Day",
+      "date": "2027-04-17",
+      "time": "",
+      "where": "Canal House",
+      "text": "Tour the 1842 headquarters of the Whitewater Canal Company.",
+      "badge": "Sample"
+    },
+    {
+      "id": "EV-003",
+      "title": "Family History Afternoon",
+      "date": "2027-05-15",
+      "time": "1 – 3 PM",
+      "where": "Fayette County Historical Museum",
+      "text": "Bring your questions about Fayette County ancestors.",
+      "badge": "Sample"
+    },
+    {
+      "id": "EV-004",
+      "title": "Built in Connersville Day",
+      "date": "2027-06-12",
+      "time": "",
+      "where": "Fayette County Historical Museum",
+      "text": "A closer look at the cars and carriages made in Connersville.",
+      "badge": "Sample"
+    }
+  ],
+  "sections": {
+    "whatsOn": true,
+    "events": true,
+    "places": true,
+    "support": true
+  },
+  "map": {
+    "exhibitsFolder": "museum",
+    "exhibits": "EXHIBIT",
+    "tours": true
+  },
+  "link": {
+    "label": "",
+    "url": ""
+  },
+  "places": [
+    {
+      "id": "PL-001",
+      "name": "Fayette County Historical Museum",
+      "when": "Sat & Sun, 10 AM – 3 PM",
+      "text": "Displays covering every part of the county's history, from its first people to its factories.",
+      "address": "200 West 5th Street, Connersville",
+      "photo": "",
+      "explore": "museum"
+    },
+    {
+      "id": "PL-002",
+      "name": "Canal House",
+      "when": "Open at various times during the year",
+      "text": "Built in 1842 as the headquarters of the Whitewater Canal Company.",
+      "address": "",
+      "photo": "",
+      "explore": "canal-house"
+    },
+    {
+      "id": "PL-003",
+      "name": "1st Ward Hose House",
+      "when": "Call for visiting times",
+      "text": "A historic fire hose house cared for by Historic Connersville.",
+      "address": "",
+      "photo": "",
+      "explore": ""
+    },
+    {
+      "id": "PL-004",
+      "name": "Fayette County",
+      "when": "",
+      "text": "See the museum and its sites on the full county map, with the rest of Fayette County's history.",
+      "address": "",
+      "photo": "",
+      "explore": "main"
+    }
+  ]
+}
