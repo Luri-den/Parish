@@ -1,0 +1,148 @@
+{
+  "version": 3,
+  "layout": "classic",
+  "timeZone": "America/New_York",
+  "look": {
+    "theme": "map",
+    "primary": "",
+    "accent": "",
+    "bg": "",
+    "banner": "",
+    "logo": ""
+  },
+  "text": {
+    "brand": "{place}",
+    "brandSub": "",
+    "heroEyebrow": "Welcome to {place}",
+    "heroTitle": "Discover {place}",
+    "heroSub": "Wetlands, Wildlife, and Wonder",
+    "visitTitle": "Plan your visit",
+    "admission": "",
+    "hoursNote": "",
+    "ctaMap": "Explore the Map",
+    "ctaEx": "See the exhibits",
+    "address": "",
+    "phone": "",
+    "email": "Plot Curbing",
+    "mail": "",
+    "mapEyebrow": "The map",
+    "mapTitle": "Discover {place}",
+    "mapSub": "Tap a place to learn about it, or explore the whole map.",
+    "discoverTitle": "Places to discover",
+    "navMap": "Explore",
+    "exploreBtn": "Explore the map",
+    "placesEyebrow": "Explore",
+    "placesTitle": "Take a look inside",
+    "placesSub": "Pick a place, then press Explore to walk through it.",
+    "toursTitle": "Walk it your way",
+    "toursSub": "Pick a tour and the map leads the way.",
+    "exEyebrow": "Exhibits",
+    "exTitle": "What you'll see",
+    "exSub": "",
+    "whatsOn": "What's on",
+    "eventsTitle": "Coming up in {place}",
+    "eventsSub": "",
+    "storiesEyebrow": "Stories",
+    "storiesTitle": "Stories from {place}",
+    "storiesSub": "The people, places and moments that made {place}.",
+    "supEyebrow": "Support",
+    "supTitle": "Help keep {place} going",
+    "c1h": "Volunteer",
+    "c1p": "",
+    "c2h": "Donate",
+    "c2p": "",
+    "c3h": "Spread the Word",
+    "c3p": "",
+    "contactTitle": "Get in Touch",
+    "contactBody": "",
+    "footer": "© {place}"
+  },
+  "hours": [
+    {
+      "day": "Monday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Tuesday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Wednesday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Thursday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Friday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Saturday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "Sunday",
+      "closed": true,
+      "open": "10:00",
+      "close": "16:00"
+    }
+  ],
+  "closures": [],
+  "places": [],
+  "blocks": [
+    {
+      "id": "B2",
+      "type": "whatsOn"
+    },
+    {
+      "id": "B3",
+      "type": "hero",
+      "withHours": true
+    },
+    {
+      "id": "B1",
+      "type": "map",
+      "count": 6,
+      "categories": []
+    },
+    {
+      "id": "B5",
+      "type": "tours"
+    },
+    {
+      "id": "B7",
+      "type": "events"
+    },
+    {
+      "id": "B8",
+      "type": "support"
+    },
+    {
+      "id": "B9",
+      "type": "contact"
+    }
+  ],
+  "map": {
+    "exhibitsFolder": "main",
+    "exhibits": "",
+    "tours": true
+  },
+  "link": {
+    "label": "",
+    "url": ""
+  }
+}
