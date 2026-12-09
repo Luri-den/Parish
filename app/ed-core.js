@@ -52,7 +52,7 @@
   const COLS = {
     "site.csv": ["KEY", "VALUE"],
     "items.csv": ["ID", "KIND", "PART_OF", "NAME", "OTHER_NAMES", "ADDRESS", "YEAR_START", "YEAR_END", "LAT", "LONG", "CATEGORY", "MAJOR", "TEXT", "BLURB", "SOURCE", "CREDIT", "SERIES", "ORDER", "CHECKIN", "RADIUS", "INSIDE", "FLOOR", "ICON", "ICON_COLOR", "EFFECT", "WEBSITE", "PHONE", "HOURS", "ORG", "SHAPE", "SHOW_MEMBERS", "MEMORY_LINK", "TAGS", "STAFF_NOTE"],
-    "categories.csv": ["CODE", "LABEL", "COLOR", "ICON", "SHAPE", "FILL", "FILL_COLOR", "FILL_COLOR2", "RANKED"],
+    "categories.csv": ["CODE", "LABEL", "COLOR", "ICON", "SHAPE", "FILL", "FILL_COLOR", "FILL_COLOR2", "RANKED", "START_OFF"],
     "media.csv": ["ITEM_ID", "ORDER", "KIND", "FILE", "THUMB", "CAPTION", "CREDIT", "TRANSCRIPT", "SECONDS", "ANIMATION"],
     "passport.csv": ["TYPE", "ID", "TITLE", "CATEGORY", "ICON", "STARS", "RANKS", "NEEDS", "HINT", "BUTTON", "SCOPE", "TARGET", "COUNT", "REWARD", "CODE", "ORDER"],
     "tags.csv": ["CODE", "LABEL", "GROUP"],
@@ -906,7 +906,7 @@
   };
   const APP_FILES = ["index.html", "map.html", "edit.html", "tools.html", "sw.js", "manifest.json", "icon-192.png", "icon-512.png",
     "app/core.js", "app/style.css", "app/happenings.js", "app/tours.js", "app/nearme.js", "app/oldmaps.js", "app/passport.js", "app/interiors.js", "app/welcome.js", "app/welcome-themes.js", "app/offline.js",
-    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-website.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
+    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-website.js", "app/hours.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
     "app/vendor/maplibre-gl.js", "app/vendor/maplibre-gl.css"];
   ED.APP_FILES = APP_FILES;
   ED.backupZip = say => publishZip(true, say || (() => {}));

@@ -63,7 +63,7 @@
     return d;
   }
 
-  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map and Places to Discover", places: "Places to Explore", stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and Photo", photo: "Big Photo", support: "Support", contact: "Contact" };
+  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map and Places to Discover", places: "Places to Explore", stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and Photo", photo: "Big Photo", plan: "Plan Your Visit", support: "Support", contact: "Contact" };
   const LAYOUTS = {
     classic: { name: "Classic", text: "A welcome header with the hours beside it, then everything else down the page.", order: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"], withHours: true },
     mapfirst: { name: "Map First", text: "The map is the header, with the place name over it. Made for visitors deciding where to go.", order: ["map", "whatsOn", "hours", "events", "stories", "places", "exhibits", "tours", "support", "contact"], withHours: false },
@@ -75,7 +75,7 @@
     const L = LAYOUTS[name] || LAYOUTS.classic, pool = (have || []).slice(), out = [];
     L.order.forEach(type => { const i = pool.findIndex(b => b.type === type); const b = i >= 0 ? pool.splice(i, 1)[0] : { id: blockId(out.concat(pool, have || [])), type }; if (type === "hero") b.withHours = L.withHours; out.push(b); });
     // blocks this layout doesn't use: their own text, photo and story blocks stay before Contact; the rest are kept but hidden
-    pool.forEach(b => { if (!["text", "photo", "stories"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
+    pool.forEach(b => { if (!["text", "photo", "stories", "plan"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
     return out;
   }
 
@@ -123,12 +123,21 @@
       box.querySelector("[data-size]").addEventListener("click", () => { phone = !phone; sizeBtn(box); });
       box.querySelector("[data-arr]").addEventListener("click", () => { arrange = !arrange; sizeBtn(box); const f = box.querySelector("iframe"); try { f.contentWindow.ETSWebsiteArrange(arrange); } catch (e) { /* not loaded yet */ } });
       wrap.appendChild(box);
+      if (window.ResizeObserver) new ResizeObserver(() => fitPreview(box)).observe(box.querySelector(".ed-webprev-stage"));
     }
     sizeBtn(box);
     const f = box.querySelector("iframe"); if (f.getAttribute("src") !== previewUrl()) f.src = previewUrl();
     box.hidden = false;
   }
-  function sizeBtn(box) { box.classList.toggle("phone", phone); box.querySelector("[data-size]").textContent = phone ? "Computer Size" : "Phone Size"; const a = box.querySelector("[data-arr]"); a.textContent = arrange ? "Arranging: On" : "Arranging: Off"; a.classList.toggle("ed-primary", arrange); }
+  // on a computer the preview is drawn at a real desktop width (1280) and shrunk to fit, so tiles side by side look the way visitors see them
+  const DESK = 1280;
+  function fitPreview(box) {
+    const st = box.querySelector(".ed-webprev-stage"), f = box.querySelector("iframe"); if (!st || !f) return;
+    if (phone || st.clientWidth >= DESK) { f.style.width = f.style.height = f.style.transform = ""; return; }
+    const k = st.clientWidth / DESK;
+    f.style.width = DESK + "px"; f.style.height = Math.round(st.clientHeight / k) + "px"; f.style.transform = "scale(" + k + ")";
+  }
+  function sizeBtn(box) { box.classList.toggle("phone", phone); fitPreview(box); box.querySelector("[data-size]").textContent = phone ? "Computer Size" : "Phone Size"; const a = box.querySelector("[data-arr]"); a.textContent = arrange ? "Arranging: On" : "Arranging: Off"; a.classList.toggle("ed-primary", arrange); }
   function hidePreview() { const box = document.getElementById("edWebPrev"); if (box) box.hidden = true; }
   // a change made here reaches the preview through the browser's storage; a photo upload doesn't, so nudge it
   function nudge() { const f = document.querySelector("#edWebPrev iframe"); try { if (f && f.contentWindow && f.contentWindow.ETSWebsiteRefresh) f.contentWindow.ETSWebsiteRefresh(); } catch (e) { /* fine */ } }
@@ -243,12 +252,14 @@
     if (x.type === "map") return (x.count || 6) + " random places" + ((x.categories || []).length ? " from " + x.categories.length + " categories" : "");
     if (x.type === "stories") return x.series ? "Series: " + x.series : "All stories";
     if (x.type === "hero") return x.withHours === false ? "Without the hours card" : "With the hours card";
+    if (x.type === "plan") { const n = (x.cats || []).length; return n ? n + (n === 1 ? " category" : " categories") : "Categories hidden on the map"; }
     return "";
   }
   const blockDefaults = {
     map: { count: 6, categories: [] }, hero: { withHours: false },
     text: { eyebrow: "", title: "A heading", body: "Type here. Click any words in the preview to change them.", button: "", link: "", flip: false, photo: "" },
-    photo: { photo: "", caption: "" }, stories: { count: 3, series: "", style: "cards" }
+    photo: { photo: "", caption: "" }, stories: { count: 3, series: "", style: "cards" },
+    plan: { eyebrow: "Plan your visit", title: "Eat, stay and explore in {place}", sub: "", cats: [], perGroup: 6, openFirst: true }
   };
   function addBlock(type, index) {
     let id = null;
@@ -301,7 +312,35 @@
       }
       if (x.type === "places") go("The places themselves are under Places to Explore.");
       if (x.type === "tours" || x.type === "exhibits") go("Which map these come from is under Exhibit Cards and Tours.");
+      if (x.type === "whatsOn") ui.select(box, "When Nothing Is On This Week", String(x.ahead || 90), [["30", "Show what's coming in the next month"], ["60", "…in the next 2 months"], ["90", "…in the next 3 months"], ["180", "…in the next 6 months"], ["365", "…in the next year"]], v => set("ahead", "what's on look-ahead", true)(+v), "The strip shows this week first. With nothing this week, it shows the next few coming up, with their dates.");
+      if (x.type === "events") ui.select(box, "Count Beside Events in the Menu", String(x.badge == null ? 7 : x.badge), [["0", "No count"], ["7", "Events in the next 7 days"], ["14", "…the next 14 days"], ["30", "…the next 30 days"]], v => set("badge", "events count", true)(+v), "A small number beside Events in the menu. It hides itself at zero.");
       if (x.type === "events" || x.type === "whatsOn") { go("Events are your Happenings. Add and change them in the Happenings panel."); ui.buttons(box, [{ text: "Open Happenings", onClick: () => ED.show("happenings") }]); }
+      if (x.type === "plan") {
+        ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
+        ui.text(box, "Heading", x.title, set("title", "heading", true));
+        ui.text(box, "Note", x.sub, set("sub", "note"), "", { multi: true, rows: 2 });
+        box.appendChild(h("div", "ed-label ed-sub", "Categories, in This Order"));
+        const cats = [...ED.data.cats.values()], chosen = (x.cats || []).filter(c => ED.data.cats.has(c));
+        if (!cats.length) ui.note(box, "No categories yet. Make some in the Items panel, like Food and Lodging.");
+        const order = chosen.concat(cats.map(c => c.CODE).filter(c => !chosen.includes(c)));
+        order.forEach(code => {
+          const c = ED.data.cats.get(code), on = chosen.includes(code), n = ED.data.items.filter(it => it.CATEGORY === code).length, k = chosen.indexOf(code);
+          const l = h("div", "ed-check ed-planrow", '<label><input type="checkbox"' + (on ? " checked" : "") + '> <i style="background:' + esc(c.COLOR || "#888") + '"></i>' + esc(c.LABEL || code) + " <small>(" + n + ")" + (ED.yes(c.START_OFF) ? " · hidden on the map" : "") + "</small></label>" + (on && k > 0 ? '<button type="button" class="ed-btn ed-small" title="Move up">↑</button>' : ""));
+          l.querySelector("input").addEventListener("change", ev => set("cats", "plan categories", true)(ev.target.checked ? chosen.concat(code) : chosen.filter(z => z !== code)));
+          const up = l.querySelector("button"); if (up) up.addEventListener("click", () => { const a = chosen.slice(); a.splice(k, 1); a.splice(k - 1, 0, code); set("cats", "plan categories", true)(a); });
+          box.appendChild(l);
+        });
+        ui.note(box, "None ticked means every category marked Hidden on the Map Until Turned On. These categories stay out of the random Places to Discover.");
+        ui.number(box, "Places Shown per Category", x.perGroup || 6, v => set("perGroup", "places per category", true)(Math.max(1, Math.min(24, +v || 6))), "The rest are under Show All.");
+        ui.toggle(box, "Open Places First", x.openFirst !== false, set("openFirst", "open places first", true), "Off lists them A to Z.");
+        go("Each place shows its photo, its Short Preview (or the start of its text), its address and today's hours, with Open or Closed right now. Set a place's hours in the Items panel with Set Day by Day.");
+      }
+      // every block: the menu, and (Bento and Magazine) how wide it is
+      const navUsual = { hero: "Visit", hours: "Visit", map: "Explore", places: "Places", exhibits: "Exhibits", stories: "Stories", events: "Events", plan: "Plan Your Visit", support: "Support", contact: "Contact" };
+      box.appendChild(h("div", "ed-label ed-sub", "In the Menu"));
+      ui.toggle(box, "Show in the Menu", !x.noMenu, v => set("noMenu", "menu", true)(!v), navUsual[x.type] ? "" : "Give it menu words below and it gets a link in the menu.");
+      if (!x.noMenu) ui.text(box, "Show in Menu As", x.menu || "", set("menu", "menu words", true), navUsual[x.type] ? "Blank = " + navUsual[x.type] + "." : "Like Plan Your Visit or Getting Here. Blank = not in the menu.", { placeholder: navUsual[x.type] || "Menu words" });
+      if (["bento", "magazine"].includes(W().layout)) ui.select(box, "Width", String(x.w || ""), [["", "Usual for this block"], ["1", "¼ of the page"], ["2", "½ of the page"], ["3", "¾ of the page"], ["4", "Full width"]], v => set("w", "block width", true)(+v || 0), "Blocks sit side by side when they fit. Or drag the handle on a block's right edge in the preview. Phones always show one block per row.");
       if (x.type === "support") go("Its wording is under Support, or click it on the preview.");
       if (x.type === "contact") go("Its details are under Contact.");
       ui.buttons(box, [
@@ -342,7 +381,7 @@
     setBlockField: (id, f, v) => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y[f] = v; }, "wording"); ED.rerender(); },
     moveBlock, placeBlock, deleteBlock,
     toggleBlock: id => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y.hidden = !y.hidden; }, "show or hide a block"); ED.rerender(); },
-    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories"].includes(type)) pickBlock(id); },
+    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories", "plan"].includes(type)) pickBlock(id); },
     openBlock: id => pickBlock(id),
     setPhoto: (path, file) => photoTo(path, file)
   };

@@ -1091,6 +1091,13 @@
     $("zoneTop").hidden = false;
   }
 
+  // Categories marked START_OFF (like Food or Lodging on a history map) start switched off for each visitor, once.
+  // A visitor who turns one on keeps it on; a category marked later still starts off for them the first time.
+  function startOff() {
+    const off = [...DATA.cats.values()].filter(c => yes(c.START_OFF)).map(c => c.CODE), seen = new Set(store.get("off_seen", []));
+    const fresh = off.filter(c => !seen.has(c)); if (!fresh.length) return;
+    fresh.forEach(c => HIDDEN.add(c)); store.set("hidden_cats", [...HIDDEN]); store.set("off_seen", [...seen, ...fresh]);
+  }
   function saveHidden() { store.set("hidden_cats", [...HIDDEN]); refreshMarkerVisibility(); renderControls(); refreshOpenMenu(); }
 
   // Pop-up menus
@@ -1276,6 +1283,7 @@
     initTheme();
     await loadAll();
     applyLook();
+    startOff();
     if (window.ETS_LIB) await window.ETS_LIB;       // the map library, from this site or unpkg
     makeMap();
     // Extras load only when the site has something for them (and never in safe mode)
