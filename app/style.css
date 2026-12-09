@@ -352,7 +352,7 @@ body.band .chip, body.band .pill { box-shadow: none; }
 
 /* ---------- Near Me ---------- */
 .round-near.on svg { stroke: #2F7DE1; } .round-near.follow { background: #2F7DE1; } .round-near.follow svg { stroke: #fff; }
-.here-dot { width: 22px; height: 22px; border-radius: 999px; background: #2F7DE1; border: 4px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 2px 8px rgba(0,0,0,.3); position: relative; }
+.here-dot { width: 22px; height: 22px; border-radius: 999px; background: #2F7DE1; border: 4px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 2px 8px rgba(0,0,0,.3); position: absolute; }
 .here-dot.pretend { width: 30px; height: 30px; cursor: grab; border-style: dashed; }
 .hd-wedge { display: none; position: absolute; left: 50%; top: 50%; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 16px solid rgba(47,125,225,.55); transform: translate(-50%, -150%) rotate(var(--h, 0deg)); transform-origin: 50% 150%; }
 .here-dot.has-heading .hd-wedge { display: block; }

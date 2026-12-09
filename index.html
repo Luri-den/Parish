@@ -782,6 +782,7 @@ body.arrange .phbtn{display:flex}
   const RAW = k => (W && W.text && W.text[k] != null ? W.text[k] : "");
   const T = k => fill(RAW(k));
   const blocks = () => (W.blocks || []);
+  // full: the photo itself (up to 1600px), for anything bigger than a small icon. thumb: the 200px preview, only for small icons and lists.
   const mainPhotos = id => (MEDIA.get(id) || []).filter(m => !m.KIND || /photo|image/i.test(m.KIND)).map(m => ({ full: mediaUrl(BASE + "media/" + m.FILE), thumb: mediaUrl(BASE + "media/" + (m.THUMB || m.FILE)), caption: m.CAPTION || "" }));
 
   /* ---------- the site's icon: their logo, or the map's badge (the area's outline unless a logo or icon is picked) ---------- */
@@ -973,7 +974,7 @@ body.arrange .phbtn{display:flex}
     const L = layout(), asHero = isFirst && L === "mapfirst", has = MAPS.main, photo = b.photo ? mediaUrl(BASE + b.photo) : "";
     const pic = photo ? '<img alt="" src="' + esc(photo) + '">' : has ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl("main", stillOpts(b))) + '"></iframe>' : '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)">' + (arranging ? "The map has nothing on it yet. Add places in the Items panel." : "") + "</div>";
     const ids = pick(b), cards = ids.map(id => ITEMS.find(i => i.ID === id)).filter(Boolean);
-    const cardHtml = cards.map(i => { const c = CATS.get(i.CATEGORY) || {}, ph = mainPhotos(i.ID)[0]; return '<button type="button" class="rp" data-item="' + esc(i.ID) + '"><div class="t" style="background-image:url(' + esc(JSON.stringify(ph ? ph.thumb : "")) + ')"></div><div class="n">' + esc(i.NAME) + '<span class="k"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL || "") + "</span></div></button>"; }).join("");
+    const cardHtml = cards.map(i => { const c = CATS.get(i.CATEGORY) || {}, ph = mainPhotos(i.ID)[0]; return '<button type="button" class="rp" data-item="' + esc(i.ID) + '"><div class="t" style="background-image:url(' + esc(JSON.stringify(ph ? ph.full : "")) + ')"></div><div class="n">' + esc(i.NAME) + '<span class="k"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL || "") + "</span></div></button>"; }).join("");
     return '<section class="block" id="discover"><div class="wrap mapwrap">' + (asHero ? "" : head("mapEyebrow", "mapTitle", "mapSub")) +
       '<div class="bigmap' + (asHero ? " hero-map" : "") + '">' + pic + (asHero ? '<div class="shade"></div><div class="htitle">' + (T("heroEyebrow") || arranging ? e("heroEyebrow", "div", "eyebrow") : "") + e("heroTitle", "h1") + e("heroSub", "p") + blurb() + "</div>" : "") +
       (has ? '<button type="button" class="cover" data-explore="main" aria-label="' + esc(T("exploreBtn") || "Explore") + '"><span class="xbtn">' + svg(SVG.explore) + esc(T("exploreBtn") || "Explore the map") + "</span></button>" : "") + phBtn("blocks." + b.id + ".photo", !!photo) + "</div>" +
@@ -991,7 +992,7 @@ body.arrange .phbtn{display:flex}
     else { const k = spotOrder[b.id] || (spotOrder[b.id] = {}); l.forEach(i => { if (k[i.ID] == null) k[i.ID] = Math.random(); }); l.sort((x, y) => k[x.ID] - k[y.ID]); }
     l = l.slice(0, Math.max(1, Math.min(30, +b.count || 8)));
     return '<section class="block spots"><div class="wrap"><div class="head"><div>' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + (b.sub || arranging ? ef(b, "sub", "p", "sub", true) : "") + "</div></div>" +
-      '<div class="spotstrip">' + l.map(it => { const ph = mainPhotos(it.ID)[0]; return '<button type="button" class="spot" data-item="' + esc(it.ID) + '"><img alt="" loading="lazy" src="' + esc(ph.thumb) + '"><span class="sn">' + svg(SVG.pin) + esc(it.NAME) + "</span></button>"; }).join("") + "</div></div></section>";
+      '<div class="spotstrip">' + l.map(it => { const ph = mainPhotos(it.ID)[0]; return '<button type="button" class="spot" data-item="' + esc(it.ID) + '"><img alt="" loading="lazy" src="' + esc(ph.full) + '"><span class="sn">' + svg(SVG.pin) + esc(it.NAME) + "</span></button>"; }).join("") + "</div></div></section>";
   };
   /* ---------- Plan Your Visit: places to eat, stay and so on, by category, with Open Now from their hours ---------- */
   // categories used by Plan Your Visit, or marked Hidden on the Map Until Turned On: they stay out of the random places to discover
@@ -1047,7 +1048,7 @@ body.arrange .phbtn{display:flex}
   };
   function storyCard(i) {
     const ph = mainPhotos(i.ID)[0], k = [...String(i.ID)].reduce((a, c) => a + c.charCodeAt(0), 0);
-    return '<a class="st" href="#/story/' + encodeURIComponent(i.ID) + '"><div class="t" style="' + (ph ? "background-image:url(" + esc(JSON.stringify(ph.thumb)) + ")" : "background-image:linear-gradient(135deg," + GRADS[k % GRADS.length] + ")") + '">' + (ph ? "" : svg('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6M8 11h6"/>', 1.6)) + '</div><div class="in">' + (i.SERIES ? '<div class="sr">' + esc(i.SERIES) + "</div>" : "") + "<h3>" + esc(i.NAME) + "</h3><p>" + esc(clip(plain(i.BLURB || i.TEXT), 150)) + '</p><span class="rd">Read the story →</span></div></a>';
+    return '<a class="st" href="#/story/' + encodeURIComponent(i.ID) + '"><div class="t" style="' + (ph ? "background-image:url(" + esc(JSON.stringify(ph.full)) + ")" : "background-image:linear-gradient(135deg," + GRADS[k % GRADS.length] + ")") + '">' + (ph ? "" : svg('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6M8 11h6"/>', 1.6)) + '</div><div class="in">' + (i.SERIES ? '<div class="sr">' + esc(i.SERIES) + "</div>" : "") + "<h3>" + esc(i.NAME) + "</h3><p>" + esc(clip(plain(i.BLURB || i.TEXT), 150)) + '</p><span class="rd">Read the story →</span></div></a>';
   }
   R.stories = b => {
     const l = storyList(b.series);
@@ -1067,7 +1068,7 @@ body.arrange .phbtn{display:flex}
       "<h1>" + esc(i.NAME) + '</h1><div class="by">' + (yrs ? "<span>" + esc(yrs) + "</span>" : "") + (i.CREDIT ? "<span>By " + esc(i.CREDIT) + "</span>" : "") + "</div>" +
       (ph[0] ? '<figure><img alt="' + esc(ph[0].caption || "") + '" src="' + esc(ph[0].full) + '">' + (ph[0].caption ? "<figcaption>" + esc(ph[0].caption) + "</figcaption>" : "") + "</figure>" : "") +
       '<div class="abody">' + paragraphs(i.TEXT || i.BLURB) + "</div>" +
-      (ph.length > 1 ? '<div class="gal">' + ph.slice(1).map((p, j) => '<button type="button" data-gal="' + (j + 1) + '" aria-label="' + esc(p.caption || "Photo") + '" style="background-image:url(' + esc(JSON.stringify(p.thumb)) + ')"></button>').join("") + "</div>" : "") +
+      (ph.length > 1 ? '<div class="gal">' + ph.slice(1).map((p, j) => '<button type="button" data-gal="' + (j + 1) + '" aria-label="' + esc(p.caption || "Photo") + '" style="background-image:url(' + esc(JSON.stringify(p.full)) + ')"></button>').join("") + "</div>" : "") +
       '<div class="aacts">' + (onMap ? '<button type="button" class="btn solid" data-showin="main" data-id="' + esc(i.ID) + '">See Where It Happened</button>' : "") + (i.INSIDE ? '<button type="button" class="btn ghost" data-explore="' + esc(String(i.INSIDE).toLowerCase()) + '">Step Inside</button>' : "") + "</div>" +
       (i.SOURCE ? '<div class="src"><b>Source:</b> ' + esc(i.SOURCE) + "</div>" : "") +
       (prev || next ? '<div class="series">' + (prev ? '<a href="#/story/' + encodeURIComponent(prev.ID) + '"><small>← Before</small>' + esc(prev.NAME) + "</a>" : "<span></span>") + (next ? '<a class="nx" href="#/story/' + encodeURIComponent(next.ID) + '"><small>Next →</small>' + esc(next.NAME) + "</a>" : "") + "</div>" : "");
@@ -1080,7 +1081,7 @@ body.arrange .phbtn{display:flex}
     TOURS.map(t => '<article class="tour"><div class="n">' + (t.type === "trail" ? "Trail" : "Tour") + (t.stops ? " · " + t.stops + " stops" : "") + "</div><h3>" + esc(t.title) + "</h3>" + (t.text ? "<p>" + esc(t.text) + "</p>" : "") + '<button class="btn solid" data-tour="' + esc(t.id) + '">Start this ' + (t.type === "trail" ? "trail" : "tour") + " →</button></article>").join("") + "</div></div></section>";
   R.exhibits = () => !EX.length ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Exhibits: pick a map and category in the editor under Exhibit Cards and Tours. This block hides itself until there are some.</p></div></section>' : "") :
     '<section class="block" id="exhibits"><div class="wrap">' + head("exEyebrow", "exTitle", "exSub") + '<div class="exhibits">' +
-    EX.map((x, i) => { const ph = x.photos[0], bg = ph ? "background-image:url(" + esc(JSON.stringify(ph.thumb)) + ")" : "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
+    EX.map((x, i) => { const ph = x.photos[0], bg = ph ? "background-image:url(" + esc(JSON.stringify(ph.full)) + ")" : "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
       return '<article class="ex" data-exhibit="' + esc(x.item.ID) + '" style="cursor:pointer"><div class="pic" style="' + bg + '">' + (ph ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + SVG.frame + "</svg>") + '</div><div class="txt"><h3>' + esc(x.item.NAME) + "</h3>" + ((x.item.BLURB || x.item.TEXT) ? "<p>" + esc(clip(x.item.BLURB || x.item.TEXT, 170)) + "</p>" : "") + '<button class="go" data-show="' + esc(x.item.ID) + '">See it on the map →</button></div></article>'; }).join("") + '</div><div class="swipe-hint">Swipe for more →</div></div></section>';
   function eventCard(x) {
     const h = x.h, st = x.st, start = st.start;
