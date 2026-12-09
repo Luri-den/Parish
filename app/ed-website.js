@@ -409,6 +409,12 @@
         ui.toggle(box, "Open Places First", x.openFirst !== false, set("openFirst", "open places first", true), "Off lists them A to Z.");
         go("Each place shows its photo, its Short Preview (or the start of its text), its address and today's hours, with Open or Closed right now. Set a place's hours in the Items panel with Set Day by Day.");
       }
+      // every block: its own background
+      if (!["whatsOn"].includes(x.type)) {
+        const v = x.bg || "", custom = /^#/.test(v);
+        ui.select(box, "Background", custom ? "custom" : v, [["", "The page (usual)"], ["paper", "The box color"], ["primary", "The main color"], ["accent", "The accent color"], ["dark", "Dark"], ["custom", "Pick a color…"]], nv => { set("bg", "block background", true)(nv === "custom" ? (custom ? v : "#2f4a3a") : nv); }, "Text on it turns light or dark by itself so it stays readable.");
+        if (custom) ui.color(box, "Its Color", v, set("bg", "block background", true));
+      }
       // every block: the menu, and (Bento and Magazine) how wide it is
       const navUsual = { hero: "Visit", hours: "Visit", map: "Explore", places: "Places", exhibits: "Exhibits", stories: "Stories", events: "Events", plan: "Plan Your Visit", spots: "Photo Spots", support: "Support", contact: "Contact" };
       box.appendChild(h("div", "ed-label ed-sub", "In the Menu"));
@@ -627,7 +633,10 @@
     const base = themes.find(t => t[0] === (L.theme || "brick")) || THEMES[0];
     ui.color(b, "Main Color", L.primary || base[2], v => { setPath("look.primary", v, "main color"); ED.rerender(); });
     ui.color(b, "Accent Color", L.accent || base[3], v => { setPath("look.accent", v, "accent color"); ED.rerender(); });
-    ui.color(b, "Background", L.bg || base[4], v => { setPath("look.bg", v, "background color"); ED.rerender(); });
+    ui.color(b, "Page Background", L.bg || base[4], v => { setPath("look.bg", v, "background color"); ED.rerender(); }, "Text turns light by itself on a dark background.");
+    ui.color(b, "Box and Card Color", L.paper || "#fffdf8", v => { setPath("look.paper", v, "box color"); ED.rerender(); }, "The cards, boxes and Bento tiles, and the bar at the top.");
+    if (L.primary || L.accent || L.bg || L.paper) ui.buttons(b, [{ text: "Back to the Theme's Colors", onClick: () => { edit(d => { d.look = Object.assign(d.look || {}, { primary: "", accent: "", bg: "", paper: "" }); }, "theme colors"); ED.rerender(); } }]);
+    ui.note(b, "Any one block can have its own background too: ⚙ on the block, then Background.");
     if (L.banner) {
       const name = L.banner.split("/").pop(), src = ED.mediaSrc(name, ED.BASE + L.banner.slice(0, L.banner.length - name.length));
       b.appendChild(h("div", "ed-webbanner", '<img alt="The banner photo" src="' + esc(src) + '">'));

@@ -34,9 +34,15 @@ html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* boxes and cards use the box color, with their own readable text */
+.status,.visit,.mapbox,.placeholder .msg,.event,.pchip,.pv,.ex,.tour,.site-card,.card,nav.main,.stage .xbtn,.pcard,.pc,.ov-bar,.shuffle,.rp,.imodal .box,.cbox,.st,.article .series a,.lay-bento .blk,.addhere button,header.site{--ink:var(--paper-ink,#1f1c1a);--muted:var(--paper-muted,#645d55);--line:var(--paper-line,#e4dacb);color:var(--ink)}
+.blk.has-bg .eyebrow{color:var(--primary)}
+:is(.status,.visit,.mapbox,.event,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st,.imodal .box) .eyebrow{color:var(--paper-label,var(--primary))}
+.blk.has-bg :is(.status,.visit,.mapbox,.event,.pchip,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st){--primary:var(--primary-base);--primary-ink:#fff}
+.blk.has-bg section.block{background:transparent}
 h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-.01em}
 h2{font-size:clamp(28px,4vw,42px);font-weight:700}
-.eyebrow{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--label,var(--primary))}
 .sub{color:var(--muted);max-width:640px;margin:10px 0 0}
 .concept{background:#1f1c1a;color:#f3efe6;font-size:13px;text-align:center;padding:7px 14px}
 .concept b{color:var(--accent)}
@@ -268,7 +274,7 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
 .notset h1{font-size:34px;color:var(--ink);margin-bottom:12px}
 
 /* What's On strip */
-.whatson{background:var(--ink);color:#fff}
+.whatson{background:#1f1c1a;color:#fff}
 .whatson .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
 .whatson .wrap::-webkit-scrollbar{display:none}
 .whatson b.lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
@@ -926,7 +932,23 @@ body.arrange .phbtn{display:flex}
   function colors() {
     const L = W.look || {}, map = /^#[0-9a-f]{6}$/i.test(SITE.BAR_COLOR || "") ? SITE.BAR_COLOR : "#0B7A75";
     const t = L.theme === "map" ? { primary: map, accent: "#d9a441", bg: mix(map, "#faf7f1", .93) } : (THEMES[L.theme] || THEMES.brick);
-    return { primary: L.primary || t.primary, accent: L.accent || t.accent, bg: L.bg || t.bg };
+    return { primary: L.primary || t.primary, accent: L.accent || t.accent, bg: L.bg || t.bg, paper: L.paper || "#fffdf8" };
+  }
+  // text that stays readable on any color: dark text on light colors, light text on dark ones
+  function lum(hex) { const p = [1, 3, 5].map(i => parseInt(String(hex).slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * p[0] + .7152 * p[1] + .0722 * p[2]; }
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function inkFor(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || "")) hex = "#fffdf8";
+    const dark = contrast(hex, "#1f1c1a") < contrast(hex, "#ffffff"), ink = dark ? "#f7f3ec" : "#1f1c1a";
+    return { ink, muted: mix(ink, hex, .32), line: dark ? mix(hex, "#ffffff", .2) : mix(hex, "#000000", .11), dark };
+  }
+  // a block's own background: the page (usual), the box color, the main or accent color, dark, or any color
+  function blockBg(b) {
+    const c = colors(), v = b.bg || "";
+    const hex = v === "paper" ? c.paper : v === "primary" ? c.primary : v === "accent" ? c.accent : v === "dark" ? "#1f1c1a" : /^#[0-9a-f]{6}$/i.test(v) ? v : "";
+    if (!hex) return "";
+    const k = inkFor(hex), pri = contrast(c.primary, hex) < 3 ? k.ink : c.primary;
+    return "--bg:" + hex + ";background:" + hex + ";--ink:" + k.ink + ";--muted:" + k.muted + ";--line:" + k.line + ";color:" + k.ink + ";--primary:" + pri + ";--primary-ink:" + (pri === c.primary ? "#fff" : hex) + ";";
   }
   function mix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, "0")).join(""); }
 
@@ -1177,7 +1199,8 @@ body.arrange .phbtn{display:flex}
     const sizes = arranging && wide ? '<span class="bsize" role="group" aria-label="Width">' + [1, 2, 3, 4].map(n => '<button type="button" data-w="' + esc(b.id) + "|" + n + '" class="' + (n === w ? "on" : "") + '" title="' + (n === 4 ? "Full width" : QUARTER[n] + " of the width") + '">' + QUARTER[n] + "</button>").join("") + "</span>" : "";
     const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <small>Drag</small></span><b draggable="true" data-grip="' + esc(b.id) + '">' + esc(TYPES[b.type] || b.type) + "</b>" + '<button type="button" data-info="' + esc(b.id) + '" title="What is this block?" aria-label="What is this block?">?</button>' + sizes + '<button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
     const rsz = arranging && wide ? '<span class="rsz" data-rsz="' + esc(b.id) + '" title="Drag to make it wider or narrower" aria-hidden="true"></span>' : "";
-    return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + (wide && +b.w ? " wq" + w : "") + '" data-blk="' + esc(b.id) + '" data-w="' + w + '" id="blk-' + esc(b.id) + '">' + tools + inner + rsz + "</div>";
+    const bgs = blockBg(b);
+    return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + (wide && +b.w ? " wq" + w : "") + (bgs ? " has-bg" : "") + '" data-blk="' + esc(b.id) + '" data-w="' + w + '" id="blk-' + esc(b.id) + '"' + (bgs ? ' style="' + esc(bgs) + '"' : "") + ">" + tools + inner + rsz + "</div>";
   }
   const shown = {};      // block id -> the html showing, so unchanged blocks (and their map pictures) aren't redrawn
   function renderBlocks() {
@@ -1227,7 +1250,12 @@ body.arrange .phbtn{display:flex}
   }
   function applyLook() {
     const c = colors(), r = document.documentElement.style;
-    r.setProperty("--primary", c.primary); r.setProperty("--accent", c.accent); r.setProperty("--bg", c.bg);
+    r.setProperty("--primary", c.primary); r.setProperty("--accent", c.accent); r.setProperty("--bg", c.bg); r.setProperty("--paper", c.paper); r.setProperty("--primary-base", c.primary);
+    const kb = inkFor(c.bg), kp = inkFor(c.paper);
+    r.setProperty("--label", contrast(c.primary, c.bg) >= 3 ? c.primary : contrast(c.accent, c.bg) >= 3 ? c.accent : kb.ink);
+    r.setProperty("--paper-label", contrast(c.primary, c.paper) >= 3 ? c.primary : kp.ink);
+    r.setProperty("--ink", kb.ink); r.setProperty("--muted", kb.muted); r.setProperty("--line", kb.line);
+    r.setProperty("--paper-ink", kp.ink); r.setProperty("--paper-muted", kp.muted); r.setProperty("--paper-line", kp.line);
     document.body.className = document.body.className.replace(/\blay-\w+|\bno-hours\b|\barrange\b/g, "").replace(/\s+/g, " ").trim() + " lay-" + layout() + (arranging ? " arrange" : "") + (blocks().some(b => b.type === "hours" && (!b.hidden || arranging)) ? "" : " no-hours");
     document.title = T("brand") || placeName() || "Welcome";
     const lg = logo(), mark = $("mark");
