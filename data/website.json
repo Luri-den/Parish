@@ -1,13 +1,13 @@
 {
   "version": 3,
-  "layout": "classic",
+  "layout": "bento",
   "timeZone": "America/New_York",
   "look": {
     "theme": "map",
     "primary": "",
     "accent": "",
     "bg": "",
-    "banner": "",
+    "banner": "media/website-look-banner-2.webp",
     "logo": ""
   },
   "text": {
@@ -16,7 +16,7 @@
     "heroEyebrow": "Welcome to {place}",
     "heroTitle": "Discover {place}",
     "heroSub": "Wetlands, Wildlife, and Wonder",
-    "visitTitle": "Plan your visit",
+    "visitTitle": "Plan Your Visit",
     "admission": "",
     "hoursNote": "",
     "ctaMap": "Explore the Map",
@@ -25,12 +25,12 @@
     "phone": "",
     "email": "Plot Curbing",
     "mail": "",
-    "mapEyebrow": "The map",
+    "mapEyebrow": "The Map",
     "mapTitle": "Discover {place}",
     "mapSub": "Tap a place to learn about it, or explore the whole map.",
-    "discoverTitle": "Places to discover",
+    "discoverTitle": "Places to Discover",
     "navMap": "Explore",
-    "exploreBtn": "Explore the map",
+    "exploreBtn": "Explore the Map",
     "placesEyebrow": "Explore",
     "placesTitle": "Take a look inside",
     "placesSub": "Pick a place, then press Explore to walk through it.",
@@ -55,7 +55,8 @@
     "c3p": "",
     "contactTitle": "Get in Touch",
     "contactBody": "",
-    "footer": "© {place}"
+    "footer": "© {place}",
+    "heroBlurb": "From fertile farmland and sprawling wildlife refuges to rolling, pine-covered hills, Catahoula Parish offers a wide range of sights and activities for visitors."
   },
   "hours": [
     {
@@ -105,13 +106,18 @@
   "places": [],
   "blocks": [
     {
+      "id": "B3",
+      "type": "hero",
+      "withHours": false,
+      "w": 4
+    },
+    {
       "id": "B2",
       "type": "whatsOn"
     },
     {
-      "id": "B3",
-      "type": "hero",
-      "withHours": true
+      "id": "B11",
+      "type": "hours"
     },
     {
       "id": "B1",
@@ -120,16 +126,28 @@
       "categories": []
     },
     {
-      "id": "B5",
-      "type": "tours"
-    },
-    {
       "id": "B7",
       "type": "events"
     },
     {
+      "id": "B5",
+      "type": "tours"
+    },
+    {
+      "id": "B6",
+      "type": "places"
+    },
+    {
+      "id": "B10",
+      "type": "exhibits"
+    },
+    {
       "id": "B8",
       "type": "support"
+    },
+    {
+      "id": "B4",
+      "type": "stories"
     },
     {
       "id": "B9",
