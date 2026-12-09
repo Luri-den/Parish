@@ -84,7 +84,7 @@
       version: 3, layout: layout || "mapfirst", timeZone: "America/New_York", look: { theme: "map", primary: "", accent: "", bg: "", banner: "", logo: "" },
       text: {
         brand: "{place}", brandSub: "", heroEyebrow: "Welcome to {place}", heroTitle: "Discover {place}.", heroSub: "Places to see, things to do, and what's happening this week.", heroBlurb: "",
-        visitTitle: "Plan your visit", admission: "", hoursNote: "", ctaMap: "Explore the map", ctaEx: "See the exhibits",
+        visitTitle: "Hours and info", admission: "", hoursNote: "", ctaMap: "Explore the map", ctaEx: "See the exhibits",
         address: "", phone: "", email: "", mail: "",
         mapEyebrow: "The map", mapTitle: "Discover {place}", mapSub: "Tap a place to learn about it, or explore the whole map.", discoverTitle: "Places to discover", navMap: "Explore", exploreBtn: "Explore the map",
         placesEyebrow: "Explore", placesTitle: "Take a look inside", placesSub: "Pick a place, then press Explore to walk through it.",
@@ -263,7 +263,7 @@
   };
   function addBlock(type, index) {
     let id = null;
-    edit(d => { d.blocks = d.blocks || []; id = blockId(d.blocks); d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index)), 0, Object.assign({ id, type }, JSON.parse(JSON.stringify(blockDefaults[type] || {})))); }, "add a block");
+    edit(d => { d.blocks = d.blocks || []; id = blockId(d.blocks); if (type === "plan" && d.text && /^plan your visit$/i.test(String(d.text.visitTitle || "").trim())) d.text.visitTitle = "Hours and info"; d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index)), 0, Object.assign({ id, type }, JSON.parse(JSON.stringify(blockDefaults[type] || {})))); }, "add a block");
     ED.rerender(); return id;
   }
   function pickBlock(id) {
@@ -284,6 +284,7 @@
         if (!cats.length) ui.note(box, "No categories yet. All places with photos can be picked.");
         cats.forEach(c => { const n = ED.data.items.filter(it => it.CATEGORY === c.CODE).length; const l = h("label", "ed-check", '<input type="checkbox"' + (on.has(c.CODE) ? " checked" : "") + "> " + esc(c.LABEL || c.CODE) + " <small>(" + n + ")</small>"); l.querySelector("input").addEventListener("change", ev => { const now = new Set(x.categories || []); if (ev.target.checked) now.add(c.CODE); else now.delete(c.CODE); set("categories", "categories")([...now]); x.categories = [...now]; }); box.appendChild(l); });
         ui.note(box, "None ticked means every category.");
+        if (!x.photo) ui.select(box, "Map Picture Colors", x.mapTheme || "day", [["day", "Always Day"], ["night", "Always Night"], ["visitor", "Visitor's Choice"]], set("mapTheme", "map picture colors", true), "Visitor's Choice follows their device's dark mode, or what they picked on the map. The full map they Explore still follows their choice.");
         if (x.photo) ui.buttons(box, [{ text: "Show the Map Itself Again", onClick: () => set("photo", "map picture", true)("") }]);
         ui.file(box, x.photo ? "Replace the Picture" : "Use a Picture Instead of the Map", "image/*", files => photoTo("blocks." + id + ".photo", files[0]), "Optional. Without one, visitors see a picture of the map itself.");
         if (W().layout === "mapfirst") words(box, [["heroEyebrow", "Header: Small Label"], ["heroTitle", "Header: Headline", "", true], ["heroSub", "Header: Under the Headline", "", true], ["heroBlurb", "Header: Blurb", "A few sentences over the map or photo. Blank = none.", true]]);

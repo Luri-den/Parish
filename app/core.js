@@ -244,8 +244,8 @@
   // Day / Night: the visitor's own choice is remembered; otherwise it follows the phone's setting.
   let NIGHT = false;
   function initTheme() {
-    const saved = store.get("theme", null);
-    NIGHT = saved ? saved === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const saved = store.get("theme", null), asked = Q.get("theme");       // ?theme=day or night: this view only (the website's map picture)
+    NIGHT = asked === "day" || asked === "night" ? asked === "night" : saved ? saved === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = NIGHT ? "night" : "day";
   }
   function setNight(on) {

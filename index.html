@@ -534,7 +534,12 @@ body.arrange .blk:not(:hover) .btools{opacity:.35}
 .bsize{display:inline-flex;background:rgba(255,255,255,.08);border-radius:9px;padding:2px;gap:2px}
 .bsize button{min-width:30px;height:26px;font-size:12px}
 .bsize button.on{background:var(--accent);color:#1f1c1a}
-.blk.wq1 .btools b,.blk.wq1 .btools .grip small{display:none}
+.blk[data-w="1"] .btools b,.blk[data-w="1"] .btools .grip small{display:none}
+.blk[data-w="1"] .btools{left:8px;right:8px;max-width:none;justify-content:center}
+.blk[data-w="1"] .btools button,.blk[data-w="1"] .btools .grip{min-width:26px;height:26px;padding:0 6px}
+.blk[data-w="1"] .bsize button{min-width:24px}
+body.arrange .blk[data-w="1"]{padding-top:74px}
+body.arrange .blk[data-w="1"] .btools{top:8px}
 .rsz{display:none;position:absolute;top:0;bottom:0;right:-4px;width:14px;cursor:ew-resize;z-index:8}
 .rsz::after{content:"";position:absolute;top:50%;left:5px;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
 body.arrange .rsz{display:block}
@@ -936,7 +941,7 @@ body.arrange .phbtn{display:flex}
       '<div class="btns">' + (firstMap ? '<a href="#blk-' + esc(firstMap.id) + '" class="btn solid">' + e("ctaMap") + " →</a>" : (MAPS.main ? '<button type="button" class="btn solid" data-explore="main">' + e("ctaMap") + " →</button>" : "")) + (firstEx ? '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>" : "") + "</div></div>" +
       (withHours ? visitCard() : "") + "</div></div></section>";
   };
-  R.hours = () => '<section class="block hoursblk" id="visit-hours"><div class="wrap"><div class="hrow2"><div class="hlead"><div class="eyebrow">Visit</div>' + e("visitTitle", "h2") + (T("address") ? '<p class="sub">' + esc(T("address").replace(/\n/g, ", ")) + "</p>" : "") + "</div>" + visitCard() + "</div></div></section>";
+  R.hours = () => !anyHours() && !T("address") && !T("phone") ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Hours and Visiting: no hours, address or phone yet (Hours and Closed Days, and Contact, in the panel). Visitors don\'t see this block until there are. If there\'s no visitor center or office, delete it.</p></div></section>' : "") : '<section class="block hoursblk" id="visit-hours"><div class="wrap"><div class="hrow2"><div class="hlead"><div class="eyebrow">Visit</div>' + e("visitTitle", "h2") + (T("address") ? '<p class="sub">' + esc(T("address").replace(/\n/g, ", ")) + "</p>" : "") + "</div>" + visitCard() + "</div></div></section>";
   // the map and a handful of random places from it
   const picks = {};       // block id -> the places picked for this visit
   function candidates(b) {
