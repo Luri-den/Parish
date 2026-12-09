@@ -117,6 +117,14 @@
       "w": 0
     },
     {
+      "id": "B1",
+      "type": "map",
+      "count": 6,
+      "categories": [],
+      "w": 3,
+      "bg": "primary"
+    },
+    {
       "id": "B11",
       "type": "plan",
       "eyebrow": "Plan your visit",
@@ -127,14 +135,6 @@
       "openFirst": true,
       "w": 1,
       "bg": ""
-    },
-    {
-      "id": "B1",
-      "type": "map",
-      "count": 6,
-      "categories": [],
-      "w": 3,
-      "bg": "primary"
     },
     {
       "id": "B7",
