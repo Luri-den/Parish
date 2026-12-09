@@ -151,12 +151,22 @@
       "type": "exhibits"
     },
     {
-      "id": "B8",
-      "type": "support"
-    },
-    {
       "id": "B4",
       "type": "stories"
+    },
+    {
+      "id": "B12",
+      "type": "spots",
+      "eyebrow": "Photo spots",
+      "title": "Best Views",
+      "sub": "",
+      "count": 8,
+      "order": "random",
+      "w": 2
+    },
+    {
+      "id": "B8",
+      "type": "support"
     },
     {
       "id": "B9",
