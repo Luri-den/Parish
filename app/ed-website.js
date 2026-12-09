@@ -63,7 +63,7 @@
     return d;
   }
 
-  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map + Random Places", places: "Hand-Picked Places", stories: "Stories", tours: "Tours and Trails", exhibits: "Exhibit Cards", events: "Events", text: "Text and Photo", photo: "Big Photo", plan: "Plan Your Visit", spots: "Photo Spots", support: "Support", contact: "Contact" };
+  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map + Random Places", places: "Hand-Picked Places", stories: "Stories", tours: "Tours and Trails", exhibits: "Exhibit Cards", events: "Events", text: "Text and Photo", cards: "Boxes with Buttons", photo: "Big Photo", plan: "Plan Your Visit", spots: "Photo Spots", support: "Support", contact: "Contact" };
   // what each block is, in three short lines: what visitors see, where it gets its content, and where to change it
   const INFO = {
     hero: ["The top of the page: a small label, the headline, a line under it, a short blurb and buttons. Can have the hours card beside it.", "The words you type, and the banner photo.", "Click the words on the preview. Photo and colors: Colors and Banner."],
@@ -75,7 +75,8 @@
     tours: ["Your tours and trails, each with a Start button that opens it on the map.", "The Tours panel (tours and trails both).", "The Tours panel."],
     exhibits: ["Cards for exhibits, each opening its card.", "Places in one category on one map (often an inside map).", "Exhibit Cards and Tours, in this panel."],
     events: ["Upcoming happenings, newest first, and the count beside Events in the menu.", "Your Happenings.", "The Happenings panel. The menu count: this block's settings."],
-    text: ["Your own words, with an optional photo and button. Good for an intro, Getting Here, or How Can I Help.", "Typed on the page.", "Click the words on the preview. Photo and button: this block's settings."],
+    text: ["Your own words, with an optional photo and buttons. Good for an intro, Getting Here, or How Can I Help.", "Typed on the page.", "Click the words on the preview. Photo and buttons: this block's settings."],
+    cards: ["A heading, then a row of boxes. Each box has a title, text, an optional photo and its own button. Good for ways to help, or links to other projects like a cemetery survey.", "Typed on the page.", "Click the words on the preview. Boxes, photos and buttons: this block's settings."],
     photo: ["One big photo with a caption.", "The photo you add.", "Change Photo on the preview."],
     plan: ["Places to eat, stay and so on, by category, with today's hours and Open or Closed right now.", "Places in the categories you pick (usually ones Hidden on the Map Until Turned On).", "The places: Items panel (hours: Set Day by Day). Categories: this block's settings."],
     spots: ["A strip of photos from your Photo Spots, like Best Views. Tap one for its card and See It on the Map.", "Items with Kind: Photo Spot that have a photo.", "Items → + Photo Spot. How many and the order: this block's settings."],
@@ -94,7 +95,7 @@
     const L = LAYOUTS[name] || LAYOUTS.classic, pool = (have || []).slice(), out = [];
     L.order.forEach(type => { const i = pool.findIndex(b => b.type === type); const b = i >= 0 ? pool.splice(i, 1)[0] : { id: blockId(out.concat(pool, have || [])), type }; if (type === "hero") b.withHours = L.withHours; out.push(b); });
     // blocks this layout doesn't use: their own text, photo and story blocks stay before Contact; the rest are kept but hidden
-    pool.forEach(b => { if (!["text", "photo", "stories", "plan", "spots"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
+    pool.forEach(b => { if (!["text", "photo", "stories", "plan", "spots", "cards"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
     return out;
   }
 
@@ -267,6 +268,7 @@
   }
   function blockSub(x) {
     if (x.type === "text") return x.title || "No heading yet";
+    if (x.type === "cards") { const n = (x.cards || []).length; return (x.title ? x.title + " · " : "") + n + (n === 1 ? " box" : " boxes"); }
     if (x.type === "photo") return x.caption || (x.photo ? "Photo" : "No photo yet");
     if (x.type === "map") return (x.count || 6) + " random places" + ((x.categories || []).length ? " from " + x.categories.length + " categories" : "");
     if (x.type === "stories") return x.series ? "Series: " + x.series : "All stories";
@@ -277,7 +279,8 @@
   }
   const blockDefaults = {
     map: { count: 6, categories: [] }, hero: { withHours: false },
-    text: { eyebrow: "", title: "A heading", body: "Type here. Click any words in the preview to change them.", button: "", link: "", flip: false, photo: "" },
+    text: { eyebrow: "", title: "A heading", body: "Type here. Click any words in the preview to change them.", buttons: [], flip: false, photo: "" },
+    cards: { eyebrow: "Get involved", title: "How can I help?", sub: "", buttons: [], cards: [{ title: "Volunteer", text: "A sentence or two about this.", button: "", link: "", photo: "" }, { title: "Share a story", text: "A sentence or two about this.", button: "", link: "", photo: "" }, { title: "Record a cemetery", text: "A sentence or two about this.", button: "", link: "", photo: "" }] },
     photo: { photo: "", caption: "" }, stories: { count: 3, series: "", style: "cards" },
     spots: { eyebrow: "Photo spots", title: "Best views in {place}", sub: "", count: 8, order: "random" },
     plan: { eyebrow: "Plan your visit", title: "Eat, stay and explore in {place}", sub: "", cats: [], perGroup: 6, openFirst: true }
@@ -286,6 +289,21 @@
     let id = null;
     edit(d => { d.blocks = d.blocks || []; id = blockId(d.blocks); if (type === "plan" && d.text && /^plan your visit$/i.test(String(d.text.visitTitle || "").trim())) d.text.visitTitle = "Hours and info"; d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index)), 0, Object.assign({ id, type }, JSON.parse(JSON.stringify(blockDefaults[type] || {})))); }, "add a block");
     ED.rerender(); return id;
+  }
+  // a list of buttons on a block: words and a link each, up to 4 (older files had one: button + link)
+  function buttonsEditor(box, x, id, title, help) {
+    const list = (x.buttons || []).slice(); if (x.button && x.link && !list.some(b => b.link === x.link)) list.unshift({ label: x.button, link: x.link });
+    const save = (l, label) => { edit(d => { const y = d.blocks.find(z => z.id === id); if (!y) return; y.buttons = l; delete y.button; delete y.link; }, label); ED.rerender(); ED.rerenderInspector(); };
+    box.appendChild(h("div", "ed-label ed-sub", title));
+    if (help) ui.note(box, help);
+    list.forEach((b, i) => {
+      const row = h("div", "ed-btnedit");
+      ui.text(row, "Button " + (i + 1) + ": Words", b.label, v => { const l = list.slice(); l[i] = Object.assign({}, l[i], { label: v }); save(l, "button words"); });
+      ui.text(row, "Button " + (i + 1) + ": Link", b.link, v => { const l = list.slice(); l[i] = Object.assign({}, l[i], { link: v.trim() }); save(l, "button link"); }, "", { placeholder: "https://…" });
+      ui.buttons(row, [i > 0 ? { text: "↑", onClick: () => { const l = list.slice(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; save(l, "moved a button"); } } : null, { text: "Remove", danger: true, onClick: () => save(list.filter((_, k) => k !== i), "removed a button") }].filter(Boolean));
+      box.appendChild(row);
+    });
+    if (list.length < 4) ui.buttons(box, [{ text: "+ Add a Button", onClick: () => save(list.concat({ label: "Learn more", link: "" }), "added a button") }]);
   }
   function pickBlock(id) {
     selBlock = id; ED.rerender();
@@ -324,8 +342,7 @@
         ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
         ui.text(box, "Heading", x.title, set("title", "heading", true));
         ui.text(box, "Text", x.body, set("body", "text"), "A blank line starts a new paragraph.", { multi: true, rows: 6 });
-        ui.text(box, "Button Words", x.button, set("button", "button"), "Like View the Cemetery Survey, or How Can I Help?");
-        ui.text(box, "Button Link", x.link, set("link", "button link"), "", { placeholder: "https://…" });
+        buttonsEditor(box, x, id, "Buttons", "Like View the Cemetery Survey, or How Can I Help? The first button stands out; the rest are outlined.");
         ui.toggle(box, "Photo on the Right", !!x.flip, set("flip", "photo side"));
         if (x.photo) ui.buttons(box, [{ text: "Remove the Photo", onClick: () => set("photo", "photo", true)("") }]);
         ui.file(box, x.photo ? "Replace the Photo" : "Add a Photo", "image/*", files => photoTo("blocks." + id + ".photo", files[0]));
@@ -339,6 +356,30 @@
       if (x.type === "whatsOn") ui.select(box, "When Nothing Is On This Week", String(x.ahead || 90), [["30", "Show what's coming in the next month"], ["60", "…in the next 2 months"], ["90", "…in the next 3 months"], ["180", "…in the next 6 months"], ["365", "…in the next year"]], v => set("ahead", "what's on look-ahead", true)(+v), "The strip shows this week first. With nothing this week, it shows the next few coming up, with their dates.");
       if (x.type === "events") ui.select(box, "Count Beside Events in the Menu", String(x.badge == null ? 7 : x.badge), [["0", "No count"], ["7", "Events in the next 7 days"], ["14", "…the next 14 days"], ["30", "…the next 30 days"]], v => set("badge", "events count", true)(+v), "A small number beside Events in the menu. It hides itself at zero.");
       if (x.type === "events" || x.type === "whatsOn") { go("Events are your Happenings. Add and change them in the Happenings panel."); ui.buttons(box, [{ text: "Open Happenings", onClick: () => ED.show("happenings") }]); }
+      if (x.type === "cards") {
+        ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
+        ui.text(box, "Heading", x.title, set("title", "heading", true));
+        ui.text(box, "Note", x.sub, set("sub", "note"), "", { multi: true, rows: 2 });
+        const cards = x.cards || [];
+        box.appendChild(h("div", "ed-label ed-sub", "Boxes (" + cards.length + ")"));
+        const setCard = (i, k, label, again) => v => { edit(d => { const y = d.blocks.find(z => z.id === id); if (y && y.cards && y.cards[i]) y.cards[i][k] = v; }, label); if (again) { ED.rerender(); ED.rerenderInspector(); } };
+        const moveCard = (i, to) => { edit(d => { const y = d.blocks.find(z => z.id === id); if (!y || !y.cards) return; const [c] = y.cards.splice(i, 1); if (to >= 0) y.cards.splice(to, 0, c); }, to >= 0 ? "moved a box" : "removed a box"); ED.rerender(); ED.rerenderInspector(); };
+        cards.forEach((c, i) => {
+          const card = h("details", "ed-cardrow"); if (cards.length <= 2 || !c.title) card.open = true;
+          card.innerHTML = "<summary><b>" + esc(c.title || "Box " + (i + 1)) + "</b>" + (c.link ? ' <small>· button</small>' : "") + "</summary>";
+          const inner = h("div", "ed-cardin"); card.appendChild(inner);
+          ui.text(inner, "Title", c.title, setCard(i, "title", "box title", true));
+          ui.text(inner, "Text", c.text, setCard(i, "text", "box text"), "", { multi: true, rows: 3 });
+          ui.text(inner, "Button Words", c.button, setCard(i, "button", "box button", true), "Blank = no button.");
+          ui.text(inner, "Button Link", c.link, setCard(i, "link", "box link", true), "A web address (https://…), an email (mailto:…) or a phone number (tel:…).", { placeholder: "https://…" });
+          ui.file(inner, c.photo ? "Replace the Photo" : "Add a Photo (Optional)", "image/*", files => photoTo("blocks." + id + ".cards." + i + ".photo", files[0]));
+          ui.buttons(inner, [i > 0 ? { text: "↑ Move Up", onClick: () => moveCard(i, i - 1) } : null, i < cards.length - 1 ? { text: "↓ Move Down", onClick: () => moveCard(i, i + 1) } : null, c.photo ? { text: "Remove Photo", onClick: () => setCard(i, "photo", "removed photo", true)("") } : null, { text: "Remove Box", danger: true, onClick: () => moveCard(i, -1) }].filter(Boolean));
+          box.appendChild(card);
+        });
+        if (cards.length < 8) ui.buttons(box, [{ text: "+ Add a Box", onClick: () => { edit(d => { const y = d.blocks.find(z => z.id === id); if (y) (y.cards = y.cards || []).push({ title: "New box", text: "", button: "", link: "", photo: "" }); }, "added a box"); ED.rerender(); ED.rerenderInspector(); } }]);
+        ui.note(box, "Up to 4 boxes sit side by side; more wrap to a new row. On phones they stack.");
+        buttonsEditor(box, x, id, "Buttons Under the Boxes", "Optional. For a link that goes with the whole section.");
+      }
       if (x.type === "spots") {
         ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
         ui.text(box, "Heading", x.title, set("title", "heading", true), "Like Best Views, or Picture This. {place} becomes your place's name.");
@@ -395,7 +436,7 @@
     const setIt = v => edit(d => {
       const [a, b, c] = path.split(".");
       if (a === "look") { d.look = d.look || {}; d.look[b] = v; }
-      else { const y = (d[a] || []).find(z => z.id === b); if (y) y[c] = v; }
+      else { const y = (d[a] || []).find(z => z.id === b); if (!y) return; const ks = path.split(".").slice(2), last = ks.pop(), o = ks.reduce((q, k) => q == null ? q : q[k], y); if (o != null) o[last] = v; }
     }, "photo");
     if (!file) { setIt(""); ED.rerender(); setTimeout(nudge, 50); return; }
     try {
@@ -411,10 +452,10 @@
   window.ETSWebsite = {
     arrangeOn: () => arrange,
     setText: (k, v) => { setPath("text." + k, v, "wording"); ED.rerender(); },
-    setBlockField: (id, f, v) => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y[f] = v; }, "wording"); ED.rerender(); },
+    setBlockField: (id, f, v) => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (!y) return; const ks = String(f).split("."), last = ks.pop(); const o = ks.reduce((a, k) => a == null ? a : a[k], y); if (o != null) o[last] = v; }, "wording"); ED.rerender(); },
     moveBlock, placeBlock, deleteBlock,
     toggleBlock: id => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y.hidden = !y.hidden; }, "show or hide a block"); ED.rerender(); },
-    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories", "plan", "spots"].includes(type)) pickBlock(id); },
+    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories", "plan", "spots", "cards"].includes(type)) pickBlock(id); },
     info: () => ({ types: TYPES, info: INFO }),
     openBlock: id => pickBlock(id),
     setPhoto: (path, file) => photoTo(path, file)

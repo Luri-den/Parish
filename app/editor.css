@@ -408,3 +408,10 @@ body.tut-running .ed-gs { display: none; }
 /* a block's three-line explanation at the top of its settings */
 .ed-binfo { background: var(--soft, #f3efe7); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; display: grid; gap: 7px; font-size: 13px; line-height: 1.4; }
 .ed-binfo b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #8a8175); }
+
+/* Boxes with Buttons, and button lists, in a block's settings */
+.ed-cardrow { border: 1px solid var(--line, #e3ddd2); border-radius: 10px; margin: 0 0 8px; background: #fff; }
+.ed-cardrow > summary { padding: 9px 12px; cursor: pointer; font-size: 14px; }
+.ed-cardrow > summary small { color: var(--muted, #8a8175); }
+.ed-cardin { padding: 0 12px 10px; }
+.ed-btnedit { border-left: 3px solid var(--line, #e3ddd2); padding-left: 10px; margin: 0 0 10px; }
