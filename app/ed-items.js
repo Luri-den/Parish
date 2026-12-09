@@ -62,7 +62,7 @@
 
     const cs = ui.section(side, "Categories", { open: false, badge: String(D.cats.size) });
     ui.note(cs, "Each place can belong to one category. A category sets the marker's color, icon and shape, and gets its own chip on the map.");
-    ui.list(cs, [...D.cats.values()].map(c => ({ id: c.CODE, title: c.LABEL || c.CODE, sub: D.items.filter(i => i.CATEGORY === c.CODE).length + " items" + (ED.yes(c.RANKED) ? " · Ranked" : ""), color: c.COLOR, icon: c.ICON ? ED.iconUrl(c.ICON, 40) : "" })), { empty: "No categories yet.", teach: "categories", onPick: code => editCategory(code) });
+    ui.list(cs, [...D.cats.values()].map(c => ({ id: c.CODE, title: c.LABEL || c.CODE, sub: D.items.filter(i => i.CATEGORY === c.CODE).length + " items" + (ED.yes(c.START_OFF) ? " · Starts off" : "") + (ED.yes(c.RANKED) ? " · Ranked" : ""), color: c.COLOR, icon: c.ICON ? ED.iconUrl(c.ICON, 40) : "" })), { empty: "No categories yet.", teach: "categories", onPick: code => editCategory(code) });
     ui.buttons(cs, [{ text: "+ New Category", onClick: () => newCategory() }]);
     if (ED.tags) ED.tags.listSection(side);
   }
@@ -353,6 +353,43 @@
     ED.rerenderInspector();
   }
 
+  /* ---------- a place's hours: typed, or set day by day; the website reads them for Open Now ---------- */
+  function hoursField(sec, it) {
+    const H = window.ETSHours;
+    const check = h("div", "ed-hcheck");
+    const show = v => {
+      const w = H && H.parse(v);
+      if (!String(v || "").trim()) { check.className = "ed-hcheck"; check.textContent = "Blank: no hours shown."; return; }
+      if (!w) { check.className = "ed-hcheck bad"; check.textContent = "The website shows these words as they are, but can't tell if it's open now. Use Set Day by Day, or write it like: Mon–Fri 11 AM – 9 PM; Sat 8 AM – 2 PM; Sun Closed"; return; }
+      const st = H.status(w, H.wallNow(ED.site("TIME_ZONE") || undefined));
+      check.className = "ed-hcheck ok"; check.textContent = "✓ Reads as: " + H.format(w) + ". Right now: " + st.text + ".";
+    };
+    const f = ED.ui.text(sec, "Hours", it.HOURS, v => { set(it, "HOURS", v, "hours"); show(v); }, "", { placeholder: "Mon–Fri 11 AM – 9 PM; Sat 8 AM – 2 PM; Sun Closed", live: show });
+    f.appendChild(check); show(it.HOURS);
+    const btn = h("button", "ed-btn ed-small", "Set Day by Day"); btn.type = "button"; f.appendChild(btn);
+    btn.addEventListener("click", () => {
+      const now = (H && H.parse(it.HOURS)) || H.NAMES.map(() => [[540, 1020]]);
+      const hm = m => { m = m % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+      const rows = H.NAMES.map((d, i) => { const s = now[i][0], s2 = now[i][1]; return '<div class="ed-hrow' + (now[i].length ? "" : " shut") + '" data-d="' + i + '"><b>' + d + '</b><input type="time" class="ed-input" data-a value="' + (s ? hm(s[0]) : "09:00") + '"><span>to</span><input type="time" class="ed-input" data-b value="' + (s ? hm(s[1]) : "17:00") + '"><label><input type="checkbox" data-x' + (now[i].length ? "" : " checked") + '> Closed</label>' +
+        '<label><input type="checkbox" data-two' + (s2 ? " checked" : "") + '> 2nd</label><span class="ed-h2"' + (s2 ? "" : " hidden") + '><input type="time" class="ed-input" data-c value="' + (s2 ? hm(s2[0]) : "17:00") + '"><span>to</span><input type="time" class="ed-input" data-e value="' + (s2 ? hm(s2[1]) : "21:00") + '"></span></div>'; }).join("");
+      ED.modal("<h2>Hours for " + esc(it.NAME || "this place") + '</h2><p class="ed-note">A closing time earlier than the opening time means it closes after midnight. Tick 2nd for a second shift, like lunch and dinner.</p><div class="ed-hours ed-hours-wide">' + rows + '</div><div class="ed-btnrow"><button type="button" class="ed-btn" data-copy>Copy Monday to Tue–Fri</button><button type="button" class="ed-btn" data-clear>No Hours</button><span class="ed-grow"></span><button type="button" class="ed-btn ed-primary" data-ok>Use These Hours</button></div>', (m, close) => {
+        m.querySelectorAll(".ed-hrow").forEach(r => {
+          const sync = () => { const x = r.querySelector("[data-x]").checked; r.classList.toggle("shut", x); r.querySelectorAll("input[type=time]").forEach(t => t.disabled = x); r.querySelector(".ed-h2").hidden = !r.querySelector("[data-two]").checked; };
+          r.addEventListener("change", sync); sync();
+        });
+        m.querySelector("[data-copy]").addEventListener("click", () => { const src = m.querySelector('[data-d="0"]'); for (let i = 1; i <= 4; i++) { const r = m.querySelector('[data-d="' + i + '"]'); ["x", "two"].forEach(k => { r.querySelector("[data-" + k + "]").checked = src.querySelector("[data-" + k + "]").checked; }); ["a", "b", "c", "e"].forEach(k => { r.querySelector("[data-" + k + "]").value = src.querySelector("[data-" + k + "]").value; }); r.dispatchEvent(new Event("change")); } });
+        const done = v => { set(it, "HOURS", v, "hours"); close(); ED.rerenderInspector(); };
+        m.querySelector("[data-clear]").addEventListener("click", () => done(""));
+        m.querySelector("[data-ok]").addEventListener("click", () => {
+          const toM = v => { const [a, b] = String(v || "0:0").split(":").map(Number); return a * 60 + (b || 0); };
+          const sh = (a, b) => { a = toM(a); b = toM(b); if (b <= a) b += 1440; return [a, b]; };
+          const week = [...m.querySelectorAll(".ed-hrow")].map(r => r.querySelector("[data-x]").checked ? [] : [sh(r.querySelector("[data-a]").value, r.querySelector("[data-b]").value)].concat(r.querySelector("[data-two]").checked ? [sh(r.querySelector("[data-c]").value, r.querySelector("[data-e]").value)] : []));
+          done(H.format(week));
+        });
+      }, { wide: true });
+    });
+  }
+
   /* ---------- everything else about an item ---------- */
   function detailsSection(box, it) {
     const kind = it.KIND || "place";
@@ -362,7 +399,7 @@
     t(story ? "The Story" : "Text", "TEXT", story ? "Write it like an article: leave a blank line between paragraphs, start a line with ## for a heading, and put **two stars** around words to make them bold. On the website it gets its own page." : "The main description on the card. Leave a blank line between paragraphs. ## starts a heading and **two stars** make words bold.", { multi: true, rows: story ? 16 : 6 });
     t("Short Preview", "BLURB", "One or two sentences used in the welcome showcase and tour stops. Blank = the first sentence of the text.", { multi: true, rows: 2 });
     t("Other Names", "OTHER_NAMES", "Shown as Also Known As, and found by search.");
-    if (kind === "place") { t("Address", "ADDRESS"); t("Website", "WEBSITE", "", { placeholder: "example.org" }); t("Phone", "PHONE"); t("Hours", "HOURS", "", { placeholder: "Sat 8 AM – 1 PM" }); t("Organization", "ORG", "Who runs it, if that helps visitors."); }
+    if (kind === "place") { t("Address", "ADDRESS"); t("Website", "WEBSITE", "", { placeholder: "example.org" }); t("Phone", "PHONE"); hoursField(sec, it); t("Organization", "ORG", "Who runs it, if that helps visitors."); }
     const yr = h("div", "ed-grid2"); sec.appendChild(yr);
     ui.text(yr, "Year Opened", it.YEAR_START, v => set(it, "YEAR_START", v, "year"), "", { placeholder: "1888" });
     ui.text(yr, "Year Closed", it.YEAR_END, v => set(it, "YEAR_END", v, "year"), "", { placeholder: "blank if still here" });
@@ -486,6 +523,7 @@
       ui.select(box, "Marker Shape", c.SHAPE, shapeOptions("Circle"), v => setc("SHAPE", v), "Draw your own shape in Tools.");
       ui.select(box, "Fill (When a Place Has No Photo)", c.FILL, [["", "Icon on the Color"]].concat(PATTERNS.map(p => [p, title(p)])), v => { setc("FILL", v); ED.rerenderInspector(); }, "A color or pattern instead of the icon.");
       if (c.FILL) { const g = h("div", "ed-grid2"); box.appendChild(g); ui.color(g, "Fill Color", c.FILL_COLOR, v => setc("FILL_COLOR", v)); ui.color(g, "Pattern Color", c.FILL_COLOR2, v => setc("FILL_COLOR2", v)); }
+      ui.toggle(box, "Hidden on the Map Until Turned On", ED.yes(c.START_OFF), on => setc("START_OFF", on ? "yes" : ""), "For things like Food or Lodging: they start switched off so the map stays uncrowded. Visitors can turn them on, and opening one of these places shows its category. They still show in the website's Plan Your Visit block.");
       ui.toggle(box, "Ranked", ED.yes(c.RANKED), on => setc("RANKED", on ? "yes" : ""), "Passport ranks only count categories marked Ranked (when any are).");
       const n = ED.data.items.filter(i => i.CATEGORY === code).length;
       ui.buttons(box, [{ text: "Delete…", danger: true, onClick: () => {
