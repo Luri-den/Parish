@@ -13,10 +13,10 @@
   "text": {
     "brand": "{place}",
     "brandSub": "",
-    "heroEyebrow": "Welcome to {place}",
+    "heroEyebrow": "WELCOME TO {PLACE}",
     "heroTitle": "Discover {place}",
     "heroSub": "Wetlands, Wildlife, and Wonder",
-    "visitTitle": "Plan Your Visit",
+    "visitTitle": "Hours and info",
     "admission": "",
     "hoursNote": "",
     "ctaMap": "Explore the Map",
@@ -46,7 +46,7 @@
     "storiesTitle": "Stories from {place}",
     "storiesSub": "The people, places and moments that made {place}.",
     "supEyebrow": "Support",
-    "supTitle": "Help keep {place} going",
+    "supTitle": "Help Keep {place} Going",
     "c1h": "Volunteer",
     "c1p": "",
     "c2h": "Donate",
@@ -113,17 +113,26 @@
     },
     {
       "id": "B2",
-      "type": "whatsOn"
+      "type": "whatsOn",
+      "w": 0
     },
     {
       "id": "B11",
-      "type": "hours"
+      "type": "plan",
+      "eyebrow": "Plan your visit",
+      "title": "Eat, Stay,  and Explore",
+      "sub": "",
+      "cats": [],
+      "perGroup": 6,
+      "openFirst": true,
+      "w": 1
     },
     {
       "id": "B1",
       "type": "map",
       "count": 6,
-      "categories": []
+      "categories": [],
+      "w": 3
     },
     {
       "id": "B7",
