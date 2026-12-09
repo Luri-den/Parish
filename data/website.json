@@ -6,7 +6,7 @@
     "theme": "map",
     "primary": "",
     "accent": "",
-    "bg": "",
+    "bg": "#F4F1EA",
     "banner": "media/website-look-banner-2.webp",
     "logo": ""
   },
@@ -125,14 +125,16 @@
       "cats": [],
       "perGroup": 6,
       "openFirst": true,
-      "w": 1
+      "w": 1,
+      "bg": ""
     },
     {
       "id": "B1",
       "type": "map",
       "count": 6,
       "categories": [],
-      "w": 3
+      "w": 3,
+      "bg": "primary"
     },
     {
       "id": "B7",
@@ -140,7 +142,8 @@
     },
     {
       "id": "B5",
-      "type": "tours"
+      "type": "tours",
+      "bg": "paper"
     },
     {
       "id": "B6",
@@ -152,7 +155,8 @@
     },
     {
       "id": "B4",
-      "type": "stories"
+      "type": "stories",
+      "bg": ""
     },
     {
       "id": "B13",
