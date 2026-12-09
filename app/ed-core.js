@@ -261,6 +261,7 @@
     for (const p of [ED.mediaDir() + file, BASE + "media/" + file]) if (PENDING.has(p)) return ED.mediaSrc(file, p.slice(0, p.length - file.length));
     return "";
   };
+  const SEC_OPEN = new Map();      // panel + section title -> open or closed, for this visit
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file isn't a picture this browser can read.")); i.src = src; });
   const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(b => res(b), type, q));
   // Shrink a photo on this device: the photo (longest side maxSide) and a small thumbnail, both WebP (JPEG on old browsers)
@@ -495,6 +496,10 @@
   ED.ui = {
     section(parent, title, opts) {
       const d = h("details", "ed-sec"); d.open = !opts || opts.open !== false;
+      // remember what the person opened or closed, so redrawing the panel (like clicking a block's ⚙) doesn't undo it
+      const key = (ED.current ? ED.current() : "") + "|" + String(title).replace(/\s*\(.*$/, "").replace(/\d+/g, "").trim();
+      if (SEC_OPEN.has(key) && !(opts && opts.open === true)) d.open = SEC_OPEN.get(key);
+      d.addEventListener("toggle", () => SEC_OPEN.set(key, d.open));
       const help = helpFor(title);
       d.innerHTML = "<summary>" + esc(title) + (opts && opts.badge ? ' <span class="ed-pill">' + esc(opts.badge) + "</span>" : "") + (help ? '<button type="button" class="ed-q" aria-label="What is ' + esc(title.replace(/\s*\(.*$/, "")) + '?" aria-expanded="false">?</button>' : "") + "</summary>";
       const body = h("div", "ed-sec-body"); d.appendChild(body); parent.appendChild(d);

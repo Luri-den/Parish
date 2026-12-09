@@ -945,7 +945,8 @@ body.arrange .phbtn{display:flex}
   // a block's own background: the page (usual), the box color, the main or accent color, dark, or any color
   function blockBg(b) {
     const c = colors(), v = b.bg || "";
-    const hex = v === "paper" ? c.paper : v === "primary" ? c.primary : v === "accent" ? c.accent : v === "dark" ? "#1f1c1a" : /^#[0-9a-f]{6}$/i.test(v) ? v : "";
+    if (v === "paper" && layout() === "bento") return "";            // a Bento tile already uses the box color
+    const hex = v === "page" ? (layout() === "bento" ? c.bg : "") : v === "paper" ? c.paper : v === "primary" ? c.primary : v === "accent" ? c.accent : v === "dark" ? "#1f1c1a" : /^#[0-9a-f]{6}$/i.test(v) ? v : "";
     if (!hex) return "";
     const k = inkFor(hex), pri = contrast(c.primary, hex) < 3 ? k.ink : c.primary;
     return "--bg:" + hex + ";background:" + hex + ";--ink:" + k.ink + ";--muted:" + k.muted + ";--line:" + k.line + ";color:" + k.ink + ";--primary:" + pri + ";--primary-ink:" + (pri === c.primary ? "#fff" : hex) + ";";

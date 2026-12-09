@@ -412,7 +412,9 @@
       // every block: its own background
       if (!["whatsOn"].includes(x.type)) {
         const v = x.bg || "", custom = /^#/.test(v);
-        ui.select(box, "Background", custom ? "custom" : v, [["", "The page (usual)"], ["paper", "The box color"], ["primary", "The main color"], ["accent", "The accent color"], ["dark", "Dark"], ["custom", "Pick a color…"]], nv => { set("bg", "block background", true)(nv === "custom" ? (custom ? v : "#2f4a3a") : nv); }, "Text on it turns light or dark by itself so it stays readable.");
+        const bento = W().layout === "bento", cur = custom ? "custom" : bento ? (v === "paper" ? "" : v) : (v === "page" ? "" : v);
+        const first = bento ? [["", "The box color (usual for Bento tiles)"], ["page", "The page color (blends into the page)"]] : [["", "The page color (usual)"], ["paper", "The box color"]];
+        ui.select(box, "Background", cur, first.concat([["primary", "The main color"], ["accent", "The accent color"], ["dark", "Dark"], ["custom", "Pick a color…"]]), nv => { set("bg", "block background", true)(nv === "custom" ? (custom ? v : "#2f4a3a") : nv); }, "Text on it turns light or dark by itself so it stays readable. The page and box colors themselves are set in Colors and Banner.");
         if (custom) ui.color(box, "Its Color", v, set("bg", "block background", true));
       }
       // every block: the menu, and (Bento and Magazine) how wide it is
@@ -468,7 +470,7 @@
   };
 
   function hoursSection(side) {
-    const b = ui.section(side, "Hours and Closed Days");
+    const b = ui.section(side, "Hours and Closed Days", { open: false });
     ui.note(b, "“Open now” and today's hours on the website work these out by themselves.");
     const grid = h("div", "ed-hours");
     const hrs = DAYS.map(d => (W().hours || []).find(x => x.day === d) || { day: d, closed: true, open: "10:00", close: "16:00" });
@@ -505,7 +507,7 @@
   let selPlace = null;
   function placesSection(side) {
     const list = W().places || [];
-    const b = ui.section(side, "Hand-Picked Places", { badge: String(list.length) });
+    const b = ui.section(side, "Hand-Picked Places", { open: false, badge: String(list.length) });
     ui.note(b, "Hand-picked places, like buildings with their own inside view. The first shows in the big picture; the rest are cards under it that switch the picture. (The random places under the map come from the map itself.)");
     const name = t => (targets().find(x => x[0] === t) || [t, t])[1];
     ui.list(b, list.map((p, i) => ({ id: p.id, title: p.name || "(no name)", sub: (i === 0 ? "Shows first · " : "") + (p.explore ? "Explore: " + name(p.explore).replace(/^Inside: /, "inside ") : "Picture and card"), on: selPlace === p.id, color: p.explore ? "var(--accent)" : "#9AA5AD" })),
