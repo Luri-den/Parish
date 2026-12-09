@@ -139,7 +139,6 @@ textarea.ed-input { resize: vertical; line-height: 1.45; }
 .ed-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(10,14,16,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .ed-modal { position: relative; width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
 .ed-modal.wide { max-width: 680px; }
-.ed-modal.wide:has(.ed-hours-wide) { max-width: 860px; }
 .ed-modal h2 { margin: 0 40px 8px 0; font-size: 22px; } .ed-modal h3 { margin: 18px 0 8px; font-size: 16px; }
 .ed-changes, .ed-probs { margin: 0; padding-left: 18px; font-size: 14px; } .ed-changes li, .ed-probs li { margin: 4px 0; }
 .ed-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); margin-bottom: 12px; }
@@ -364,10 +363,9 @@ body.tut-running .ed-gs { display: none; }
 .ed-webprev-bar span { color: var(--muted); }
 .ed-webprev-bar .ed-grow { flex: 1; }
 .ed-webprev-stage { flex: 1; display: flex; justify-content: center; overflow: auto; padding: 0; }
-.ed-webprev-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; flex: none; }
-.ed-webprev:not(.phone) .ed-webprev-stage { overflow: hidden; justify-content: flex-start; }
+.ed-webprev-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
 .ed-webprev.phone .ed-webprev-stage { padding: 16px 0; }
-.ed-webprev.phone .ed-webprev-stage iframe { transform: none !important; width: 390px; max-width: 100%; height: 100%; border-radius: 22px; box-shadow: var(--shadow); border: 8px solid #222; }
+.ed-webprev.phone .ed-webprev-stage iframe { width: 390px; max-width: 100%; height: 100%; border-radius: 22px; box-shadow: var(--shadow); border: 8px solid #222; }
 .ed-hours { display: grid; gap: 6px; margin-bottom: 12px; }
 .ed-hrow { display: grid; grid-template-columns: 38px 1fr auto 1fr auto; gap: 6px; align-items: center; font-size: 13px; }
 .ed-hrow .ed-input { padding: 6px; min-width: 0; }
@@ -391,16 +389,3 @@ body.tut-running .ed-gs { display: none; }
 .ed-layouts .ed-webtheme { display: flex; flex-direction: column; gap: 4px; }
 .ed-layouts .ed-webtheme small { font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .ed-layart { width: 100%; height: auto; border-radius: 6px; background: #f4f1ea; margin-bottom: 4px; }
-
-/* a place's hours: the check under the box, and the day-by-day window */
-.ed-hcheck { font-size: 12px; margin: 6px 0; color: var(--muted, #6b6459); line-height: 1.4; }
-.ed-hcheck.ok { color: #1f6f43; }
-.ed-hcheck.bad { color: #9a5b00; }
-.ed-hours-wide .ed-hrow { grid-template-columns: 38px 122px auto 122px auto auto 1fr; }
-.ed-hours-wide .ed-h2 { display: flex; gap: 6px; align-items: center; }
-.ed-hours-wide .ed-h2[hidden] { display: none; }
-.ed-hours-wide .ed-h2 .ed-input { width: 122px; }
-@media (max-width: 640px) { .ed-hours-wide .ed-hrow { grid-template-columns: 38px 1fr auto 1fr; } .ed-hours-wide .ed-hrow label, .ed-hours-wide .ed-h2 { grid-column: 2 / -1; } }
-.ed-planrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ed-planrow label { display: flex; align-items: center; gap: 6px; }
-.ed-planrow i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }

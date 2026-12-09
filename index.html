@@ -53,7 +53,6 @@ nav.main{display:flex;gap:4px}
 nav.main a{text-decoration:none;font-weight:600;font-size:15px;padding:9px 13px;border-radius:999px;white-space:nowrap}
 nav.main a:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
 nav.main a.cta{background:var(--primary);color:var(--primary-ink)}
-nav.main .nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--accent);color:#1f1c1a;font-size:12px;font-weight:800;line-height:1;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
 .hdr-r{display:flex;align-items:center;gap:6px}
 .callbtn{display:none;width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);place-items:center}
 .callbtn svg{width:20px;height:20px}
@@ -129,42 +128,6 @@ section.block{padding:80px 0}
 .event p{margin:0;font-size:15px}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;font-family:var(--body)}
 .empty{color:var(--muted);font-style:italic}
-/* Plan Your Visit */
-.plan .pchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-.pchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 13.5px var(--body);text-decoration:none;cursor:pointer}
-.pchip b{width:10px;height:10px;border-radius:50%}
-.pchip i{width:9px;height:9px;border-radius:50%;background:#9b958c}
-.pchip.on{background:#1f6f43;border-color:#1f6f43;color:#fff}
-.pchip.on i{background:#7ee2a8}
-.pgs{display:grid;gap:26px}
-.pgh{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 10px}
-.pgh i{width:14px;height:14px;border-radius:4px;flex:none}
-.pgh small{font:500 13px var(--body);color:var(--muted)}
-.pvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
-.pv{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto;gap:4px 12px;align-items:start;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;font-family:var(--body);color:var(--ink);transition:box-shadow .15s,transform .15s}
-.pv:hover{box-shadow:0 8px 22px rgba(0,0,0,.08);transform:translateY(-1px)}
-.pv .pt{grid-row:1/3;width:72px;height:72px;border-radius:10px;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font:800 26px var(--display)}
-.pv .pb{display:flex;flex-direction:column;gap:3px;min-width:0}
-.pv .pn{font-weight:700;font-size:16px;line-height:1.2}
-.pv .pd{font-size:13.5px;color:var(--muted);line-height:1.35}
-.pv .pm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
-.pv .pm span{display:inline-flex;align-items:center;gap:4px}
-.pv .pm svg{width:13px;height:13px}
-.pv .po{grid-column:2}
-.po{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--body);color:#8a2a1d}
-.po i{width:8px;height:8px;border-radius:50%;background:#c2412d;flex:none}
-.po.open{color:#1f6f43}.po.open i{background:#22a35a;box-shadow:0 0 0 3px rgba(34,163,90,.18)}
-.po.soon{color:#9a5b00}.po.soon i{background:#e09a1a;box-shadow:none}
-.pmore{margin-top:10px;border:0;background:none;color:var(--primary);font:700 14px var(--body);cursor:pointer;padding:4px 0}
-.lay-bento .blk-plan .pvs{grid-template-columns:1fr}
-/* a narrow tile: a compact list */
-.blk-plan.wq1 .pv,.blk-plan.wq2 .pv{grid-template-columns:44px 1fr}
-.blk-plan.wq1 .pv .pt,.blk-plan.wq2 .pv .pt{width:44px;height:44px;font-size:18px;border-radius:8px}
-.blk-plan.wq1 .pv .pd{display:none}
-.blk-plan.wq1 .pv .pm span:first-child{display:none}
-.blk-plan.wq1 .pvs,.blk-plan.wq2 .pvs{grid-template-columns:1fr;gap:8px}
-.blk-plan.wq1 .pgh{font-size:17px}
-.blk-plan.wq1 .pchip{padding:6px 10px;font-size:12.5px}
 .more{display:inline-flex;margin-top:22px;font-weight:700;color:var(--primary);text-decoration:none}
 
 /* exhibits */
@@ -497,7 +460,7 @@ body.ov-open{overflow:hidden}
 .lay-bento .blk-photo .pblock{aspect-ratio:auto;height:100%;min-height:260px;border-radius:0}
 .lay-bento .blk-photo section.block{padding:0;height:100%}
 .lay-bento .blk-photo .wrap{padding:0;height:100%}
-@media (max-width:1000px){ .lay-bento #blocks{grid-template-columns:repeat(2,minmax(0,1fr))} .lay-bento .blk,.lay-bento .blk-hours,.lay-bento .blk-map,.lay-bento.no-hours .blk-map{grid-column:span 2;grid-row:auto} .lay-bento .blk-events,.lay-bento .blk-stories,.lay-bento .blk-tours,.lay-bento .blk-support,.lay-bento .blk-contact,.lay-bento .blk-text,.lay-bento .blk-photo,.lay-bento .blk-plan,.lay-bento .blk.wq1,.lay-bento .blk.wq2{grid-column:span 1} .lay-bento .blk.wq3,.lay-bento .blk.wq4{grid-column:span 2} }
+@media (max-width:1000px){ .lay-bento #blocks{grid-template-columns:repeat(2,minmax(0,1fr))} .lay-bento .blk-hours{grid-column:span 2;grid-row:auto} .lay-bento .blk-map{grid-column:span 2;grid-row:auto} }
 @media (max-width:900px){ .lay-bento .blk-map .bigmap{height:auto;aspect-ratio:4/3} }
 @media (max-width:700px){ .lay-bento #blocks{grid-template-columns:minmax(0,1fr);padding:12px} .lay-bento .blk{grid-column:span 1!important} }
 
@@ -517,37 +480,6 @@ body.arrange .blk:not(:hover) .btools{opacity:.35}
 .blk.dragging{opacity:.4}
 .blk.drop-before{box-shadow:0 -6px 0 0 var(--accent)}
 .blk.drop-after{box-shadow:0 6px 0 0 var(--accent)}
-.blk.drop-side.drop-before{box-shadow:-8px 0 0 0 var(--accent)}
-.blk.drop-side.drop-after{box-shadow:8px 0 0 0 var(--accent)}
-.blk.dragging{opacity:.45}
-.btools{flex-wrap:wrap;max-width:calc(100% - 16px);justify-content:flex-end}
-.btools .grip small{font-size:11px;letter-spacing:0;margin-left:4px;opacity:.8}
-.btools b[draggable]{cursor:grab}
-.bsize{display:inline-flex;background:rgba(255,255,255,.08);border-radius:9px;padding:2px;gap:2px}
-.bsize button{min-width:30px;height:26px;font-size:12px}
-.bsize button.on{background:var(--accent);color:#1f1c1a}
-.blk.wq1 .btools b,.blk.wq1 .btools .grip small{display:none}
-.rsz{display:none;position:absolute;top:0;bottom:0;right:-4px;width:14px;cursor:ew-resize;z-index:8}
-.rsz::after{content:"";position:absolute;top:50%;left:5px;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
-body.arrange .rsz{display:block}
-body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}
-.rsztip{position:absolute;top:50%;right:18px;transform:translateY(-50%);background:#1f1c1a;color:#fff;font:700 14px var(--body);padding:8px 12px;border-radius:10px;z-index:9;pointer-events:none}
-@media (max-width:900px){ body.arrange .rsz,.bsize{display:none} }
-/* widths picked by hand (Bento) */
-.lay-bento .blk.wq1{grid-column:span 1;grid-row:auto}
-.lay-bento .blk.wq2{grid-column:span 2;grid-row:auto}
-.lay-bento .blk.wq3{grid-column:span 3;grid-row:auto}
-.lay-bento .blk.wq4{grid-column:span 4;grid-row:auto}
-.lay-bento .blk.wq1 .wrap{padding:0 18px}
-/* Magazine, with blocks side by side */
-.lay-magazine #blocks.cols{display:grid;gap:0;grid-template-columns:minmax(22px,1fr) repeat(4,minmax(0,259px)) minmax(22px,1fr);align-items:stretch}
-.lay-magazine #blocks.cols > .addhere{grid-column:1/-1}
-.lay-magazine .blk.part .wrap{max-width:none;padding:0 16px}
-.lay-magazine .blk.part.rowstart .wrap{padding-left:0}
-.lay-magazine .blk.part.rowend .wrap{padding-right:0}
-.lay-magazine .blk.part:not(.rowstart) section.block{border-left:1px solid var(--line)}
-.lay-magazine .blk.part section.block{height:100%;box-sizing:border-box}
-@media (max-width:900px){ .lay-magazine #blocks.cols{display:block} .lay-magazine .blk.part .wrap{padding:0 22px} .lay-magazine .blk.part section.block{border-left:0} }
 .addhere{display:none;justify-content:center;margin:0;position:relative;z-index:5;height:0}
 body.arrange .addhere{display:flex}
 .addhere button{transform:translateY(-50%);border:2px dashed var(--accent);background:var(--paper);color:var(--ink);font:700 13px var(--body);border-radius:999px;padding:6px 14px;cursor:pointer;opacity:.0;transition:opacity .15s}
@@ -611,7 +543,6 @@ body.arrange .phbtn{display:flex}
 </div>
 <div class="draftbar" id="draftBar" hidden>Preview: unpublished changes</div>
 
-<script src="app/hours.js"></script>
 <script>
 (function () {
   "use strict";
@@ -645,7 +576,7 @@ body.arrange .phbtn{display:flex}
   /* the block types a page can have (the editor uses the same list) */
   const TYPES = {
     whatsOn: "What's On strip", hero: "Welcome header", hours: "Hours and visiting", map: "Map and places to discover", places: "Places to explore",
-    stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and photo", photo: "Big photo", plan: "Plan your visit", support: "Support", contact: "Contact"
+    stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and photo", photo: "Big photo", support: "Support", contact: "Contact"
   };
   const LAYOUTS = {
     classic: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"],
@@ -907,14 +838,10 @@ body.arrange .phbtn{display:flex}
       '<div class="vbtns">' + (T("address") ? '<a class="btn solid" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(T("address").replace(/\n/g, ", ")) + '" target="_blank" rel="noopener">Directions</a>' : "") + (phone ? '<a class="btn ghost" href="' + esc(tel) + '">Call</a>' : "") + "</div></div></aside>";
   }
   const R = {};
-  // this week's happenings; with none this week, the next ones coming up (marked with their dates), up to the block's limit
-  R.whatsOn = b => {
-    const now = wallNow(), all = upcoming(), ahead = Math.max(7, +(b && b.ahead) || 90);
-    let soon = all.filter(x => x.st.state === "now" || (x.st.start != null && x.st.start - now <= 7 * DAY)).slice(0, 4), later = false;
-    if (!soon.length) { soon = all.filter(x => x.st.start != null && x.st.start - now <= ahead * DAY).slice(0, 3); later = soon.length > 0; }
+  R.whatsOn = () => {
+    const now = wallNow(), soon = upcoming().filter(x => x.st.state === "now" || (x.st.start != null && x.st.start - now <= 7 * DAY)).slice(0, 4);
     if (!soon.length && !arranging) return "";
-    const tag = x => x.st.state === "now" ? "NOW" : later ? fmt(x.st.start, { month: "short", day: "numeric" }).toUpperCase() : fmt(x.st.start, { weekday: "short" }).toUpperCase();
-    return '<div class="whatson"><div class="wrap"><b class="lbl">' + esc(later ? T("comingUp") || "Coming up" : T("whatsOn") || "What's on") + "</b>" + (soon.length ? soon.map(x => '<a class="won" href="#events"><i class="' + (x.st.state === "now" ? "now" : "") + '">' + esc(tag(x)) + "</i>" + esc(x.h.name) + (x.st.state === "now" && x.st.end && !x.st.ongoing ? " · until " + esc(fTime(x.st.end)) : "") + "</a>").join("") : '<span class="won">Nothing coming up in the next ' + ahead + " days. The strip hides itself until something is.</span>") + "</div></div>";
+    return '<div class="whatson"><div class="wrap"><b class="lbl">' + esc(T("whatsOn") || "What's on") + "</b>" + (soon.length ? soon.map(x => '<a class="won" href="#events"><i class="' + (x.st.state === "now" ? "now" : "") + '">' + (x.st.state === "now" ? "NOW" : esc(fmt(x.st.start, { weekday: "short" }).toUpperCase())) + "</i>" + esc(x.h.name) + (x.st.state === "now" && x.st.end && !x.st.ongoing ? " · until " + esc(fTime(x.st.end)) : "") + "</a>").join("") : '<span class="won">Nothing on this week. The strip hides itself until something is.</span>') + "</div></div>";
   };
   R.hero = b => {
     const L = W.look || {}, src = L.banner ? mediaUrl(BASE + L.banner) : "", st = openStatus(), withHours = b.withHours !== false && (anyHours() || T("address") || T("phone"));
@@ -930,8 +857,8 @@ body.arrange .phbtn{display:flex}
   // the map and a handful of random places from it
   const picks = {};       // block id -> the places picked for this visit
   function candidates(b) {
-    const cats = (b.categories || []).filter(Boolean), skip = cats.length ? new Set() : planCats();
-    return ITEMS.filter(i => i.ID && i.NAME && (!i.KIND || /^place$/i.test(i.KIND)) && i.LAT && (i.LONG || i.LNG) && mainPhotos(i.ID).length && (cats.length ? cats.includes(i.CATEGORY) : !skip.has(i.CATEGORY)));
+    const cats = (b.categories || []).filter(Boolean);
+    return ITEMS.filter(i => i.ID && i.NAME && (!i.KIND || /^place$/i.test(i.KIND)) && i.LAT && (i.LONG || i.LNG) && mainPhotos(i.ID).length && (!cats.length || cats.includes(i.CATEGORY)));
   }
   function pick(b, again) {
     if (picks[b.id] && !again) return picks[b.id];
@@ -948,43 +875,6 @@ body.arrange .phbtn{display:flex}
       (has ? '<button type="button" class="cover" data-explore="main" aria-label="' + esc(T("exploreBtn") || "Explore") + '"><span class="xbtn">' + svg(SVG.explore) + esc(T("exploreBtn") || "Explore the map") + "</span></button>" : "") + phBtn("blocks." + b.id + ".photo", !!photo) + "</div>" +
       (cards.length ? '<div class="rpwrap"><div class="rphead">' + e("discoverTitle", "b") + '<button type="button" class="shuffle" data-shuffle="' + esc(b.id) + '">↻ Show Others</button></div><div class="rplaces">' + cardHtml + "</div></div>" : "") +
       "</div></section>";
-  };
-  /* ---------- Plan Your Visit: places to eat, stay and so on, by category, with Open Now from their hours ---------- */
-  // categories used by Plan Your Visit, or marked Hidden on the Map Until Turned On: they stay out of the random places to discover
-  function planCats() {
-    const out = new Set([...CATS.values()].filter(c => /^(y|yes|true|1|on)$/i.test(String(c.START_OFF || "").trim())).map(c => c.CODE));
-    blocks().filter(b => b.type === "plan" && !b.hidden).forEach(b => planGroups(b).forEach(c => out.add(c)));
-    return out;
-  }
-  const planGroups = b => { const l = (b.cats || []).filter(c => CATS.has(c)); return l.length ? l : [...CATS.values()].filter(c => /^(y|yes|true|1|on)$/i.test(String(c.START_OFF || "").trim())).map(c => c.CODE); };
-  const planState = {};          // block id -> { open: only open now, more: Set of categories showing everything }
-  const placeHours = it => { const w = window.ETSHours && window.ETSHours.parse(it.HOURS); return w ? window.ETSHours.status(w, wallNow()) : null; };
-  const placeTown = it => { const a = String(it.ADDRESS || "").split(/\n|,/).map(x => x.trim()).filter(Boolean).filter(x => !/^([A-Z]{2}|[A-Za-z]+)?\s*\d{5}(-\d{4})?$/.test(x) && !/^(LA|Louisiana|IN|Indiana|USA|United States)$/i.test(x)); return a.slice(0, 2).join(", "); };
-  R.plan = b => {
-    const groups = planGroups(b), st = planState[b.id] || (planState[b.id] = { open: false, more: new Set() }), per = Math.max(1, Math.min(24, +b.perGroup || 6));
-    const items = c => ITEMS.filter(i => i.ID && i.NAME && (!i.KIND || /^place$/i.test(i.KIND)) && i.CATEGORY === c);
-    if (!groups.length || !groups.some(c => items(c).length)) return arranging ? '<section class="block plan"><div class="wrap">' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + '<p class="empty">Plan Your Visit: pick its categories with the gear button (like Food and Lodging), then add those places on the map. This block hides itself until there are some.</p></div></section>' : "";
-    const row = it => {
-      const c = CATS.get(it.CATEGORY) || {}, ph = mainPhotos(it.ID)[0], hs = placeHours(it), town = placeTown(it), blurb = clip(plain(it.BLURB || it.TEXT), 120);
-      return '<button type="button" class="pv" data-item="' + esc(it.ID) + '"><span class="pt" style="' + (ph ? "background-image:url(" + esc(JSON.stringify(ph.thumb)) + ")" : "background:" + esc(c.COLOR || "var(--primary)")) + '">' + (ph ? "" : esc((it.NAME || "?").trim()[0].toUpperCase())) + '</span><span class="pb"><span class="pn">' + esc(it.NAME) + "</span>" +
-        (blurb ? '<span class="pd">' + esc(blurb) + "</span>" : "") + '<span class="pm">' + (town ? "<span>" + svg(SVG.pin) + esc(town) + "</span>" : "") + (hs ? '<span class="ph2">' + esc(hs.today.replace(/^Today: /, "Today ")) + "</span>" : it.HOURS ? '<span class="ph2">' + esc(clip(it.HOURS, 40)) + "</span>" : "") + "</span></span>" +
-        (hs ? '<span class="po' + (hs.open ? " open" : "") + (hs.soon ? " soon" : "") + '"><i></i>' + esc(hs.text.replace(/ · /, " · ")) + "</span>" : "") + "</button>";
-    };
-    const body = groups.map(code => {
-      const c = CATS.get(code) || {}, all = items(code).map(it => ({ it, hs: placeHours(it) }));
-      let l = st.open ? all.filter(x => x.hs && x.hs.open) : all;
-      if (b.openFirst !== false) l = l.slice().sort((x, y) => (y.hs && y.hs.open ? 1 : 0) - (x.hs && x.hs.open ? 1 : 0) || String(x.it.NAME).localeCompare(y.it.NAME)); else l = l.slice().sort((x, y) => String(x.it.NAME).localeCompare(y.it.NAME));
-      if (!all.length) return "";
-      const showAll = st.more.has(code), cut = showAll ? l : l.slice(0, per);
-      return '<div class="pg" id="plan-' + esc(b.id) + "-" + esc(code) + '"><h3 class="pgh"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL || code) + "<small>" + all.length + (all.length === 1 ? " place" : " places") + "</small></h3>" +
-        (cut.length ? '<div class="pvs">' + cut.map(x => row(x.it)).join("") + "</div>" : '<p class="empty">None open right now.</p>') +
-        (l.length > per ? '<button type="button" class="pmore" data-planmore="' + esc(b.id) + "|" + esc(code) + '">' + (showAll ? "Show fewer" : "Show all " + l.length) + "</button>" : "") + "</div>";
-    }).join("");
-    const anyHours = groups.some(code => items(code).some(it => placeHours(it)));
-    return '<section class="block plan"><div class="wrap"><div class="head"><div>' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + (b.sub || arranging ? ef(b, "sub", "p", "sub", true) : "") + "</div></div>" +
-      '<div class="pchips">' + (anyHours ? '<button type="button" class="pchip' + (st.open ? " on" : "") + '" data-planopen="' + esc(b.id) + '" aria-pressed="' + st.open + '"><i></i>Open now</button>' : "") +
-      (groups.length > 1 ? groups.filter(code => items(code).length).map(code => { const c = CATS.get(code) || {}; return '<a class="pchip" href="#plan-' + esc(b.id) + "-" + esc(code) + '"><b style="background:' + esc(c.COLOR || "var(--accent)") + '"></b>' + esc(c.LABEL || code) + "</a>"; }).join("") : "") + "</div>" +
-      '<div class="pgs">' + body + "</div></div></section>";
   };
   let current = null;
   const places = () => (W.places || []).filter(p => p && p.name);
@@ -1078,23 +968,14 @@ body.arrange .phbtn{display:flex}
   /* ---------- putting the page together ---------- */
   let arranging = false;
   const layout = () => (W.layout in LAYOUTS ? W.layout : "classic");
-  // how wide a block is, in quarters of the page: its own setting (Bento and Magazine only), or the layout's usual width for it
-  const WIDE_LAYOUTS = new Set(["bento", "magazine"]);
-  const HALF = new Set(["events", "stories", "tours", "support", "contact", "text", "photo", "plan"]);
-  function usualW(b) { if (layout() !== "bento") return 4; if (b.type === "hours") return 1; if (b.type === "map") return blocks().some(x => x.type === "hours" && (!x.hidden || arranging)) ? 3 : 4; return HALF.has(b.type) ? 2 : 4; }
-  const widthOf = b => WIDE_LAYOUTS.has(layout()) && +b.w >= 1 && +b.w <= 4 ? +b.w : usualW(b);
-  const QUARTER = ["", "¼", "½", "¾", "Full"];
   function blockHtml(b, isFirst) {
     const r = R[b.type]; if (!r) return "";
     if (b.hidden && !arranging) return "";
     let inner = r(b, isFirst);
     if (!inner && !arranging) return "";
     if (!inner) inner = '<section class="block"><div class="wrap"><p class="empty">' + esc(TYPES[b.type]) + ": nothing to show right now, so visitors don't see this block.</p></div></section>";
-    const wide = WIDE_LAYOUTS.has(layout()), w = widthOf(b);
-    const sizes = arranging && wide ? '<span class="bsize" role="group" aria-label="Width">' + [1, 2, 3, 4].map(n => '<button type="button" data-w="' + esc(b.id) + "|" + n + '" class="' + (n === w ? "on" : "") + '" title="' + (n === 4 ? "Full width" : QUARTER[n] + " of the width") + '">' + QUARTER[n] + "</button>").join("") + "</span>" : "";
-    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <small>Drag</small></span><b draggable="true" data-grip="' + esc(b.id) + '">' + esc(TYPES[b.type] || b.type) + "</b>" + sizes + '<button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
-    const rsz = arranging && wide ? '<span class="rsz" data-rsz="' + esc(b.id) + '" title="Drag to make it wider or narrower" aria-hidden="true"></span>' : "";
-    return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + (wide && +b.w ? " wq" + w : "") + '" data-blk="' + esc(b.id) + '" data-w="' + w + '" id="blk-' + esc(b.id) + '">' + tools + inner + rsz + "</div>";
+    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move" aria-hidden="true">⋮⋮</span><b>' + esc(TYPES[b.type] || b.type) + '</b><button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
+    return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + '" data-blk="' + esc(b.id) + '" id="blk-' + esc(b.id) + '">' + tools + inner + "</div>";
   }
   const shown = {};      // block id -> the html showing, so unchanged blocks (and their map pictures) aren't redrawn
   function renderBlocks() {
@@ -1120,27 +1001,6 @@ body.arrange .phbtn{display:flex}
       els.forEach((el, i) => el.before(add(blocks().findIndex(b => b.id === el.dataset.blk))));
       box.appendChild(add(blocks().length));
     }
-    placeMagazine();
-  }
-  // Magazine: blocks narrower than the page sit side by side on the same column lines as the full-width text
-  function placeMagazine(override) {
-    const box = $("blocks"), els = [...box.querySelectorAll(":scope > .blk")];
-    const on = layout() === "magazine" && els.some(el => +(override && override[el.dataset.blk] || el.dataset.w) < 4);
-    box.classList.toggle("cols", on);
-    let col = 0, row = [];
-    const endRow = () => { if (row.length) { row[0].classList.add("rowstart"); row[row.length - 1].classList.add("rowend"); } row = []; };
-    els.forEach(el => {
-      el.classList.remove("part", "rowstart", "rowend");
-      if (!on) { el.style.gridColumn = ""; return; }
-      const w = +(override && override[el.dataset.blk] || el.dataset.w) || 4;
-      if (w >= 4) { endRow(); col = 0; el.style.gridColumn = "1 / -1"; return; }
-      if (col + w > 4) { endRow(); col = 0; }
-      el.style.gridColumn = (col + 2) + " / span " + w; el.classList.add("part"); row.push(el);
-      const gap = el.previousElementSibling; if (gap && gap.classList.contains("addhere") && col > 0) gap.style.display = "none";
-      col += w;
-      if (col >= 4) { endRow(); col = 0; }
-    });
-    endRow();
   }
   function applyLook() {
     const c = colors(), r = document.documentElement.style;
@@ -1155,32 +1015,10 @@ body.arrange .phbtn{display:flex}
     $("footHours").textContent = hoursSummary(); $("footPhone").textContent = phone; $("footPhone").href = "tel:" + phone.replace(/[^\d+]/g, "");
     $("footer").textContent = T("footer");
   }
-  // the menu: the blocks on the page, in page order. Each block can have its own menu words (Show in Menu As) or stay out of the menu.
-  const NAV_DEFAULT = {          // type -> [where it goes, its usual menu words] for the blocks that are in the menu unless left out
-    hero: () => ["#visit", "Visit"], hours: () => ["#visit-hours", "Visit"], map: () => ["#discover", T("navMap") || "Explore"],
-    places: () => ["#map", T("placesEyebrow") && T("placesEyebrow") !== (T("navMap") || "Explore") ? T("placesEyebrow") : "Places"],
-    exhibits: () => ["#exhibits", T("exEyebrow") || "Exhibits"], stories: () => ["#stories", T("storiesEyebrow") || "Stories"], events: () => ["#events", "Events"],
-    plan: b => ["#blk-" + b.id, "Plan Your Visit"], support: () => ["#support", "Support"]
-  };
-  function eventCount() {        // happenings on now or starting within the next few days (the Events block's setting; 0 = no count)
-    const b = blocks().find(x => x.type === "events" && !x.hidden), days = b && b.badge != null ? +b.badge : 7;
-    if (!days) return 0;
-    const now = wallNow(); return upcoming().filter(x => !x.st.ongoing && (x.st.state === "now" || (x.st.start != null && x.st.start - now <= days * DAY))).length;
-  }
   function renderNav() {
-    const onPage = b => !b.hidden && document.querySelector('[data-blk="' + CSS.escape(b.id) + '"]');
-    const seen = new Set(), links = [];
-    blocks().forEach(b => {
-      if (!onPage(b) || b.noMenu || b.type === "contact") return;
-      const d = NAV_DEFAULT[b.type], words = (b.menu || "").trim();
-      if (!d && !words) return;
-      const [href0, label0] = d ? d(b) : [], href = d ? href0 : "#blk-" + b.id, label = words || label0;
-      if (seen.has(label.toLowerCase())) return; seen.add(label.toLowerCase());
-      links.push([href, label, b.type === "events"]);
-    });
-    const n = links.some(l => l[2]) ? eventCount() : 0, c = blocks().find(b => b.type === "contact");
-    $("nav").innerHTML = links.map(l => '<a href="' + esc(l[0]) + '">' + esc(l[1]) + (l[2] && n ? '<span class="nbadge" aria-label="' + n + (n === 1 ? " event" : " events") + ' coming up">' + n + "</span>" : "") + "</a>").join("") +
-      (c && onPage(c) && !c.noMenu ? '<a href="#contact" class="cta">' + esc((c.menu || "").trim() || "Contact") + "</a>" : "");
+    const has = t => blocks().some(b => b.type === t && !b.hidden) && document.querySelector(".blk-" + t);
+    const links = [has("hero") || has("hours") ? ["#visit" + (has("hero") ? "" : "-hours"), "Visit"] : null, has("map") ? ["#discover", T("navMap") || "Explore"] : null, has("places") ? ["#map", (T("placesEyebrow") && T("placesEyebrow") !== (T("navMap") || "Explore")) || !has("map") ? T("placesEyebrow") || "Places" : "Places"] : null, has("exhibits") ? ["#exhibits", T("exEyebrow") || "Exhibits"] : null, has("stories") ? ["#stories", T("storiesEyebrow") || "Stories"] : null, has("events") ? ["#events", "Events"] : null, has("support") ? ["#support", "Support"] : null].filter(Boolean);
+    $("nav").innerHTML = links.map(l => '<a href="' + l[0] + '">' + esc(l[1]) + "</a>").join("") + (has("contact") ? '<a href="#contact" class="cta">Contact</a>' : "");
   }
   function renderEventsView() { const l = upcoming(); $("eventsAll").innerHTML = l.length ? l.map(eventCard).join("") : '<p class="empty">Nothing coming up right now.</p>'; }
   function renderAll() {
@@ -1194,13 +1032,13 @@ body.arrange .phbtn{display:flex}
   function openItem(item, photos, folder) {
     const c = (folder === "main" ? CATS.get(item.CATEGORY) : null) || {}, ph = photos || [];
     const yrs = [item.YEAR_START, item.YEAR_END].filter(Boolean).join("–");
-    const facts = [["Address", item.ADDRESS], ["Hours", item.HOURS && (() => { const w = window.ETSHours && window.ETSHours.parse(item.HOURS); if (!w) return esc(item.HOURS); const hs = window.ETSHours.status(w, wallNow()); return '<span class="po' + (hs.open ? " open" : "") + (hs.soon ? " soon" : "") + '"><i></i>' + esc(hs.text) + "</span><br>" + esc(window.ETSHours.format(w)); })()], ["Phone", item.PHONE && '<a href="tel:' + esc(item.PHONE.replace(/[^\d+]/g, "")) + '">' + esc(item.PHONE) + "</a>"], ["Website", item.WEBSITE && '<a href="' + esc(/^https?:/i.test(item.WEBSITE) ? item.WEBSITE : "https://" + item.WEBSITE) + '" target="_blank" rel="noopener">' + esc(item.WEBSITE.replace(/^https?:\/\//, "")) + "</a>"]].filter(f => f[1]);
+    const facts = [["Address", item.ADDRESS], ["Hours", item.HOURS], ["Phone", item.PHONE && '<a href="tel:' + esc(item.PHONE.replace(/[^\d+]/g, "")) + '">' + esc(item.PHONE) + "</a>"], ["Website", item.WEBSITE && '<a href="' + esc(/^https?:/i.test(item.WEBSITE) ? item.WEBSITE : "https://" + item.WEBSITE) + '" target="_blank" rel="noopener">' + esc(item.WEBSITE.replace(/^https?:\/\//, "")) + "</a>"]].filter(f => f[1]);
     const m = $("itemModal");
     m.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(item.NAME) + '"><button type="button" class="x" data-close aria-label="Close">✕</button>' +
       (ph.length ? '<div class="ph" id="imPh" style="background-image:url(' + esc(JSON.stringify(ph[0].full)) + ')"></div>' + (ph.length > 1 ? '<div class="thumbs">' + ph.map((p, i) => '<button type="button" class="' + (i ? "" : "on") + '" data-ph="' + i + '" style="background-image:url(' + esc(JSON.stringify(p.thumb)) + ')" aria-label="Photo ' + (i + 1) + '"></button>').join("") + "</div>" : "") : "") +
       '<div class="in">' + (c.LABEL ? '<div class="cat"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL) + "</div>" : "") + "<h3>" + esc(item.NAME) + "</h3>" + (yrs ? '<div class="yrs">' + esc(yrs) + "</div>" : "") +
       ((item.TEXT || item.BLURB) ? '<div class="body">' + paragraphs(item.TEXT || item.BLURB) + "</div>" : "") +
-      (facts.length ? '<dl class="facts">' + facts.map(f => "<dt>" + f[0] + "</dt><dd>" + (f[0] === "Phone" || f[0] === "Website" || f[0] === "Hours" ? f[1] : esc(f[1])) + "</dd>").join("") + "</dl>" : "") +
+      (facts.length ? '<dl class="facts">' + facts.map(f => "<dt>" + f[0] + "</dt><dd>" + (f[0] === "Phone" || f[0] === "Website" ? f[1] : esc(f[1])) + "</dd>").join("") + "</dl>" : "") +
       '<div class="acts"><button type="button" class="btn solid" data-showin="' + esc(folder) + '" data-id="' + esc(item.ID) + '">' + svg(SVG.pin) + " See It on the Map</button>" + (item.INSIDE ? '<button type="button" class="btn ghost" data-explore="' + esc(String(item.INSIDE).toLowerCase()) + '">Step Inside</button>' : "") + "</div></div></div>";
     m.querySelectorAll("[data-ph]").forEach(bn => bn.addEventListener("click", () => { $("imPh").style.backgroundImage = "url(" + JSON.stringify(ph[+bn.dataset.ph].full) + ")"; m.querySelectorAll("[data-ph]").forEach(x => x.classList.toggle("on", x === bn)); }));
     modalFrom = document.activeElement; m.hidden = false; document.body.classList.add("ov-open"); setTimeout(() => m.querySelector(".x").focus(), 30);
@@ -1253,8 +1091,6 @@ body.arrange .phbtn{display:flex}
     const t = ev.target;
     if (arranging && t.closest("[data-edit-t],[data-edit-f]")) { const a = t.closest("a"); if (a) ev.preventDefault(); return; }
     const pc = t.closest("[data-place]"); if (pc) { current = pc.dataset.place; renderBlocks(); return; }
-    const po = t.closest("[data-planopen]"); if (po) { const st = planState[po.dataset.planopen]; if (st) { st.open = !st.open; renderBlocks(); } return; }
-    const pm = t.closest("[data-planmore]"); if (pm) { const [id, code] = pm.dataset.planmore.split("|"), st = planState[id]; if (st) { st.more.has(code) ? st.more.delete(code) : st.more.add(code); renderBlocks(); } return; }
     const sh = t.closest("[data-shuffle]"); if (sh) { const b = blocks().find(x => x.id === sh.dataset.shuffle); if (b) { pick(b, true); renderBlocks(); } return; }
     const it = t.closest("[data-item]"); if (it) { const i = ITEMS.find(x => x.ID === it.dataset.item); if (i) openItem(i, mainPhotos(i.ID), "main"); return; }
     const exh = t.closest("[data-exhibit]"); if (exh && !t.closest("[data-show]")) { const x = EX.find(y => y.item.ID === exh.dataset.exhibit); if (x) openItem(x.item, x.photos, x.folder); return; }
@@ -1273,8 +1109,7 @@ body.arrange .phbtn{display:flex}
       if (!arranging) return;
       const t = ev.target, b = sel => t.closest(sel);
       let x;
-      if ((x = b("[data-w]")) && x.tagName === "BUTTON") { const [id, n] = x.dataset.w.split("|"); A().setBlockField(id, "w", +n); }
-      else if ((x = b("[data-up]"))) { A().moveBlock(x.dataset.up, -1); }
+      if ((x = b("[data-up]"))) { A().moveBlock(x.dataset.up, -1); }
       else if ((x = b("[data-down]"))) { A().moveBlock(x.dataset.down, 1); }
       else if ((x = b("[data-set]"))) { A().openBlock(x.dataset.set); }
       else if ((x = b("[data-hide]"))) { A().toggleBlock(x.dataset.hide); }
@@ -1298,38 +1133,10 @@ body.arrange .phbtn{display:flex}
     // dragging blocks
     let dragId = null;
     document.addEventListener("dragstart", ev => { const g = ev.target.closest && ev.target.closest("[data-grip]"); if (!g) return; dragId = g.dataset.grip; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", dragId); } catch (e) {} const el = g.closest(".blk"); el.classList.add("dragging"); try { ev.dataTransfer.setDragImage(el, 40, 20); } catch (e) {} });
-    document.addEventListener("dragover", ev => {
-      if (!dragId) return;
-      if (ev.clientY < 70) window.scrollBy(0, -18); else if (ev.clientY > innerHeight - 70) window.scrollBy(0, 18);       // keep going past the edge of the preview
-      const el = ev.target.closest && ev.target.closest(".blk"); $$(".drop-before,.drop-after,.drop-side").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-side"));
-      if (!el || el.dataset.blk === dragId) { if (ev.target.closest && ev.target.closest("#blocks")) ev.preventDefault(); return; }
-      ev.preventDefault();
-      const r = el.getBoundingClientRect(), side = WIDE_LAYOUTS.has(layout()) && +el.dataset.w < 4 && innerWidth > 900;      // a narrow block: drop beside it
-      const after = side ? ev.clientX - r.left > r.width / 2 : ev.clientY - r.top > r.height / 2;
-      el.classList.add(after ? "drop-after" : "drop-before"); if (side) el.classList.add("drop-side");
-    });
+    document.addEventListener("dragover", ev => { if (!dragId) return; const el = ev.target.closest && ev.target.closest(".blk"); $$(".drop-before,.drop-after").forEach(x => x.classList.remove("drop-before", "drop-after")); if (!el || el.dataset.blk === dragId) return; ev.preventDefault(); const r = el.getBoundingClientRect(), after = layout() === "bento" ? (ev.clientX - r.left > r.width / 2 || ev.clientY - r.top > r.height * .75) : ev.clientY - r.top > r.height / 2; el.classList.add(after ? "drop-after" : "drop-before"); });
     document.addEventListener("drop", ev => { if (!dragId) return; ev.preventDefault(); const el = document.querySelector(".drop-before,.drop-after"); if (el) { const ids = blocks().map(b => b.id).filter(id => id !== dragId); let i = ids.indexOf(el.dataset.blk); if (el.classList.contains("drop-after")) i++; A().placeBlock(dragId, i); } endDrag(); });
     document.addEventListener("dragend", endDrag);
-    function endDrag() { dragId = null; $$(".dragging,.drop-before,.drop-after,.drop-side").forEach(x => x.classList.remove("dragging", "drop-before", "drop-after", "drop-side")); }
-    // the handle on a block's right edge: drag to make it ¼, ½, ¾ or full width
-    document.addEventListener("pointerdown", ev => {
-      const g = ev.target.closest && ev.target.closest("[data-rsz]"); if (!g || !arranging) return;
-      ev.preventDefault();
-      const el = g.closest(".blk"), id = g.dataset.rsz, box = $("blocks"), cs = getComputedStyle(box);
-      const inner = layout() === "magazine" ? Math.min(1036, box.clientWidth - 44) : box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const gap = layout() === "bento" ? parseFloat(cs.columnGap) || 16 : 0, quarter = (inner + gap) / 4, left = el.getBoundingClientRect().left, start = +el.dataset.w;
-      const tip = document.createElement("div"); tip.className = "rsztip"; el.appendChild(tip);
-      let n = start;
-      const show = () => {
-        tip.textContent = QUARTER[n] + (n < 4 ? " width" : " width");
-        el.className = el.className.replace(/\bwq\d\b/g, "").trim() + " wq" + n; el.dataset.w = n;
-        if (layout() === "magazine") placeMagazine();
-      };
-      const move = e => { const k = Math.max(1, Math.min(4, Math.round((e.clientX - left + gap) / quarter))); if (k !== n) { n = k; show(); } };
-      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); tip.remove(); document.body.classList.remove("resizing"); if (n !== start) A().setBlockField(id, "w", n); };
-      document.body.classList.add("resizing"); show();
-      addEventListener("pointermove", move); addEventListener("pointerup", up);
-    });
+    function endDrag() { dragId = null; $$(".dragging,.drop-before,.drop-after").forEach(x => x.classList.remove("dragging", "drop-before", "drop-after")); }
   }
   function rawFor(el) { if (el.dataset.editT) return RAW(el.dataset.editT); const [id, f] = el.dataset.editF.split(":"); const b = blocks().find(x => x.id === id); return b ? String(b[f] || "") : ""; }
   function addMenu(anchor, index) {
@@ -1361,7 +1168,7 @@ body.arrange .phbtn{display:flex}
     if (t) requestAnimationFrame(() => scrollToEl(t));
   }
   addEventListener("hashchange", route);
-  setInterval(() => { if (W && W.text) { renderBlocks(); renderNav(); } }, 60000);
+  setInterval(() => { if (W && W.text) renderBlocks(); }, 60000);
   if (DRAFT) {
     $("draftBar").hidden = false;
     let t = 0;
