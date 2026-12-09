@@ -340,6 +340,14 @@ body.ov-open{overflow:hidden}
 .bigmap .htitle{position:absolute;left:0;right:0;top:0;padding:40px 22px 0;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45);pointer-events:none}
 .bigmap .htitle h1{font-size:clamp(36px,5.5vw,66px);font-weight:800;max-width:900px}
 .bigmap .htitle p{font-size:18px;max-width:620px;margin:10px 0 0}
+.bigmap .htitle .eyebrow{color:#fff;opacity:.92;margin-bottom:8px}
+.hblurb{white-space:pre-line;font-size:16.5px!important;line-height:1.55;max-width:560px!important;margin-top:14px!important;opacity:.95}
+.bigmap .htitle .hblurb{background:rgba(0,0,0,.28);padding:12px 14px;border-radius:12px;backdrop-filter:blur(2px);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+body.arrange .hblurb:empty::before{content:"Click to add a short blurb about the place";opacity:.7;font-style:italic}
+body.arrange .bigmap .htitle{pointer-events:auto;z-index:4;right:auto}
+body.arrange .bigmap .htitle [data-edit-t]{position:relative}
+body.arrange .bigmap .htitle .hblurb:empty{background:rgba(0,0,0,.18);outline:1px dashed rgba(255,255,255,.6)}
+@media (max-width:600px){ .bigmap .htitle .hblurb{font-size:15px!important;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden} }
 .bigmap .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 45%);pointer-events:none}
 .rphead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
 .rphead b{font-family:var(--display);font-size:22px}
@@ -916,12 +924,14 @@ body.arrange .phbtn{display:flex}
     const tag = x => x.st.state === "now" ? "NOW" : later ? fmt(x.st.start, { month: "short", day: "numeric" }).toUpperCase() : fmt(x.st.start, { weekday: "short" }).toUpperCase();
     return '<div class="whatson"><div class="wrap"><b class="lbl">' + esc(later ? T("comingUp") || "Coming up" : T("whatsOn") || "What's on") + "</b>" + (soon.length ? soon.map(x => '<a class="won" href="#events"><i class="' + (x.st.state === "now" ? "now" : "") + '">' + esc(tag(x)) + "</i>" + esc(x.h.name) + (x.st.state === "now" && x.st.end && !x.st.ongoing ? " · until " + esc(fTime(x.st.end)) : "") + "</a>").join("") : '<span class="won">Nothing coming up in the next ' + ahead + " days. The strip hides itself until something is.</span>") + "</div></div>";
   };
+  // a few sentences under the tagline, over the header photo (hidden when empty; while arranging, a spot to click and type)
+  const blurb = () => T("heroBlurb") || arranging ? e("heroBlurb", "p", "hblurb") : "";
   R.hero = b => {
     const L = W.look || {}, src = L.banner ? mediaUrl(BASE + L.banner) : "", st = openStatus(), withHours = b.withHours !== false && (anyHours() || T("address") || T("phone"));
     const firstMap = blocks().find(x => x.type === "map" && !x.hidden), firstEx = EX.length && blocks().some(x => x.type === "exhibits" && !x.hidden);
     return '<section class="hero' + (src ? " has-photo" : "") + '" id="visit">' +
       (src ? '<div class="photo" style="background-image:url(' + esc(JSON.stringify(src)) + ')"></div>' : '<div class="art">' + HERO_ART + "</div>") + phBtn("look.banner", !!src) +
-      '<div class="wrap"><div class="hgrid"' + (withHours ? "" : ' style="grid-template-columns:1fr"') + '><div class="htext">' + e("heroEyebrow", "div", "eyebrow") + e("heroTitle", "h1") + e("heroSub", "p") +
+      '<div class="wrap"><div class="hgrid"' + (withHours ? "" : ' style="grid-template-columns:1fr"') + '><div class="htext">' + e("heroEyebrow", "div", "eyebrow") + e("heroTitle", "h1") + e("heroSub", "p") + blurb() +
       (anyHours() && !withHours ? '<div class="status' + (st.open ? " open" : "") + '"><i></i><span>' + esc(st.text) + "</span></div>" : "") +
       '<div class="btns">' + (firstMap ? '<a href="#blk-' + esc(firstMap.id) + '" class="btn solid">' + e("ctaMap") + " →</a>" : (MAPS.main ? '<button type="button" class="btn solid" data-explore="main">' + e("ctaMap") + " →</button>" : "")) + (firstEx ? '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>" : "") + "</div></div>" +
       (withHours ? visitCard() : "") + "</div></div></section>";
@@ -944,7 +954,7 @@ body.arrange .phbtn{display:flex}
     const ids = pick(b), cards = ids.map(id => ITEMS.find(i => i.ID === id)).filter(Boolean);
     const cardHtml = cards.map(i => { const c = CATS.get(i.CATEGORY) || {}, ph = mainPhotos(i.ID)[0]; return '<button type="button" class="rp" data-item="' + esc(i.ID) + '"><div class="t" style="background-image:url(' + esc(JSON.stringify(ph ? ph.thumb : "")) + ')"></div><div class="n">' + esc(i.NAME) + '<span class="k"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL || "") + "</span></div></button>"; }).join("");
     return '<section class="block" id="discover"><div class="wrap mapwrap">' + (asHero ? "" : head("mapEyebrow", "mapTitle", "mapSub")) +
-      '<div class="bigmap' + (asHero ? " hero-map" : "") + '">' + pic + (asHero ? '<div class="shade"></div><div class="htitle">' + e("heroTitle", "h1") + e("heroSub", "p") + "</div>" : "") +
+      '<div class="bigmap' + (asHero ? " hero-map" : "") + '">' + pic + (asHero ? '<div class="shade"></div><div class="htitle">' + (T("heroEyebrow") || arranging ? e("heroEyebrow", "div", "eyebrow") : "") + e("heroTitle", "h1") + e("heroSub", "p") + blurb() + "</div>" : "") +
       (has ? '<button type="button" class="cover" data-explore="main" aria-label="' + esc(T("exploreBtn") || "Explore") + '"><span class="xbtn">' + svg(SVG.explore) + esc(T("exploreBtn") || "Explore the map") + "</span></button>" : "") + phBtn("blocks." + b.id + ".photo", !!photo) + "</div>" +
       (cards.length ? '<div class="rpwrap"><div class="rphead">' + e("discoverTitle", "b") + '<button type="button" class="shuffle" data-shuffle="' + esc(b.id) + '">↻ Show Others</button></div><div class="rplaces">' + cardHtml + "</div></div>" : "") +
       "</div></section>";
@@ -1293,7 +1303,7 @@ body.arrange .phbtn{display:flex}
       if (v !== rawFor(el)) { if (el.dataset.editT) A().setText(el.dataset.editT, v); else { const [id, f] = el.dataset.editF.split(":"); A().setBlockField(id, f, v); } }
       el.textContent = fill(v);
     });
-    document.addEventListener("keydown", ev => { const el = ev.target.closest && ev.target.closest("[data-edit-t],[data-edit-f]"); if (el && arranging && ev.key === "Enter" && !el.dataset.multi && !/^(contactBody|heroSub|mapSub|exSub|toursSub|placesSub|hoursNote|c[123]p|address)$/.test(el.dataset.editT || "")) { ev.preventDefault(); el.blur(); } });
+    document.addEventListener("keydown", ev => { const el = ev.target.closest && ev.target.closest("[data-edit-t],[data-edit-f]"); if (el && arranging && ev.key === "Enter" && !el.dataset.multi && !/^(contactBody|heroSub|heroBlurb|mapSub|exSub|toursSub|placesSub|hoursNote|c[123]p|address)$/.test(el.dataset.editT || "")) { ev.preventDefault(); el.blur(); } });
     document.addEventListener("paste", ev => { const el = ev.target.closest && ev.target.closest("[data-edit-t],[data-edit-f]"); if (!el || !arranging) return; ev.preventDefault(); document.execCommand("insertText", false, (ev.clipboardData || window.clipboardData).getData("text")); });
     // dragging blocks
     let dragId = null;

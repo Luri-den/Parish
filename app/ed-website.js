@@ -83,7 +83,7 @@
     return {
       version: 3, layout: layout || "mapfirst", timeZone: "America/New_York", look: { theme: "map", primary: "", accent: "", bg: "", banner: "", logo: "" },
       text: {
-        brand: "{place}", brandSub: "", heroEyebrow: "Welcome to {place}", heroTitle: "Discover {place}.", heroSub: "Places to see, things to do, and what's happening this week.",
+        brand: "{place}", brandSub: "", heroEyebrow: "Welcome to {place}", heroTitle: "Discover {place}.", heroSub: "Places to see, things to do, and what's happening this week.", heroBlurb: "",
         visitTitle: "Plan your visit", admission: "", hoursNote: "", ctaMap: "Explore the map", ctaEx: "See the exhibits",
         address: "", phone: "", email: "", mail: "",
         mapEyebrow: "The map", mapTitle: "Discover {place}", mapSub: "Tap a place to learn about it, or explore the whole map.", discoverTitle: "Places to discover", navMap: "Explore", exploreBtn: "Explore the map",
@@ -275,7 +275,7 @@
       ui.head(box, TYPES[x.type] || "Block");
       ui.toggle(box, "Show It to Visitors", !x.hidden, v => set("hidden", "show or hide a block", true)(!v));
       const go = (title, panelSection) => ui.note(box, title);
-      if (x.type === "hero") { ui.toggle(box, "Hours Card Beside the Headline", x.withHours !== false, set("withHours", "hours card", true), "Off shows a small Open Now badge instead."); words(box, [["heroEyebrow", "Small Label"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["ctaMap", "Map Button"], ["ctaEx", "Exhibits Button"]]); go("The banner photo is under Colors and Banner, or use Change Photo on the preview."); }
+      if (x.type === "hero") { ui.toggle(box, "Hours Card Beside the Headline", x.withHours !== false, set("withHours", "hours card", true), "Off shows a small Open Now badge instead."); words(box, [["heroEyebrow", "Small Label"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["heroBlurb", "Blurb", "A few sentences about the place, over the header photo. Blank = none.", true], ["ctaMap", "Map Button"], ["ctaEx", "Exhibits Button"]]); go("The banner photo is under Colors and Banner, or use Change Photo on the preview."); }
       if (x.type === "hours") { words(box, [["visitTitle", "Heading"], ["admission", "Admission Badge"], ["hoursNote", "Note", "", true]]); go("The hours themselves are under Hours and Closed Days."); }
       if (x.type === "map") {
         ui.number(box, "How Many Random Places", x.count || 6, v => set("count", "how many places", true)(Math.max(1, Math.min(12, +v || 6))), "Up to 12. Only places with a photo are picked, and visitors get a new set each time.");
@@ -286,6 +286,7 @@
         ui.note(box, "None ticked means every category.");
         if (x.photo) ui.buttons(box, [{ text: "Show the Map Itself Again", onClick: () => set("photo", "map picture", true)("") }]);
         ui.file(box, x.photo ? "Replace the Picture" : "Use a Picture Instead of the Map", "image/*", files => photoTo("blocks." + id + ".photo", files[0]), "Optional. Without one, visitors see a picture of the map itself.");
+        if (W().layout === "mapfirst") words(box, [["heroEyebrow", "Header: Small Label"], ["heroTitle", "Header: Headline", "", true], ["heroSub", "Header: Under the Headline", "", true], ["heroBlurb", "Header: Blurb", "A few sentences over the map or photo. Blank = none.", true]]);
         words(box, [["mapEyebrow", "Small Label"], ["mapTitle", "Heading"], ["mapSub", "Note", "", true], ["discoverTitle", "Above the Places"], ["exploreBtn", "Explore Button"], ["navMap", "Menu Word"]]);
       }
       if (x.type === "stories") {
@@ -498,7 +499,7 @@
   function words(b, list) { list.forEach(([k, label, help, multi]) => ui.text(b, label, T(k), v => setPath("text." + k, v, label.toLowerCase()), help || "", multi ? { multi: true, rows: 3 } : undefined)); }
   function topSection(side) {
     const b = ui.section(side, "Top of the Page", { open: false });
-    words(b, [["brand", "Name"], ["brandSub", "Under the Name", "Small text under the name, like the group that runs it."], ["heroEyebrow", "Small Label Above the Headline"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["visitTitle", "Hours Card Title"], ["ctaMap", "Explore Button"], ["ctaEx", "Exhibits Button"]]);
+    words(b, [["brand", "Name"], ["brandSub", "Under the Name", "Small text under the name, like the group that runs it."], ["heroEyebrow", "Small Label Above the Headline"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["heroBlurb", "Blurb Under That", "A few sentences about the place, over the header photo. Blank = none.", true], ["visitTitle", "Hours Card Title"], ["ctaMap", "Explore Button"], ["ctaEx", "Exhibits Button"]]);
   }
   function contactSection(side) {
     const b = ui.section(side, "Contact", { open: false });
