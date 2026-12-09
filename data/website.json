@@ -155,6 +155,38 @@
       "type": "stories"
     },
     {
+      "id": "B13",
+      "type": "cards",
+      "eyebrow": "Get involved",
+      "title": "How Can I Help?",
+      "sub": "",
+      "buttons": [],
+      "cards": [
+        {
+          "title": "Share a Photo",
+          "text": "Share a photo!",
+          "button": "SHARE",
+          "link": "",
+          "photo": ""
+        },
+        {
+          "title": "Share a Story",
+          "text": "Share a story to add to the page!",
+          "button": "SHARE",
+          "link": "",
+          "photo": ""
+        },
+        {
+          "title": "Help With Cemeteries",
+          "text": "Help Survey Local Cemeteries",
+          "button": "CEMETERY SITE",
+          "link": "",
+          "photo": ""
+        }
+      ],
+      "w": 4
+    },
+    {
       "id": "B12",
       "type": "spots",
       "eyebrow": "Photo spots",
