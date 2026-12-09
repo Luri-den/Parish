@@ -63,7 +63,26 @@
     return d;
   }
 
-  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map and Places to Discover", places: "Places to Explore", stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and Photo", photo: "Big Photo", plan: "Plan Your Visit", support: "Support", contact: "Contact" };
+  const TYPES = { whatsOn: "What's On Strip", hero: "Welcome Header", hours: "Hours and Visiting", map: "Map + Random Places", places: "Hand-Picked Places", stories: "Stories", tours: "Tours and Trails", exhibits: "Exhibit Cards", events: "Events", text: "Text and Photo", photo: "Big Photo", plan: "Plan Your Visit", spots: "Photo Spots", support: "Support", contact: "Contact" };
+  // what each block is, in three short lines: what visitors see, where it gets its content, and where to change it
+  const INFO = {
+    hero: ["The top of the page: a small label, the headline, a line under it, a short blurb and buttons. Can have the hours card beside it.", "The words you type, and the banner photo.", "Click the words on the preview. Photo and colors: Colors and Banner."],
+    whatsOn: ["A thin bar of what's on now or this week. With nothing this week, the next things coming up.", "Your Happenings.", "The Happenings panel. How far ahead to look: this block's settings."],
+    hours: ["Opening hours, Open Now, address and phone. Hidden from visitors when it's empty.", "Hours and Closed Days, and Contact, in this panel.", "Hours and Closed Days. Delete the block if there's no office or visitor center."],
+    map: ["A picture of your map (or a photo) with an Explore button, and a few random places under it that change each visit.", "Your map's Places that have a photo. Categories hidden on the map and Plan Your Visit categories are left out.", "Places: the Items panel. How many, and which categories: this block's settings."],
+    places: ["A few places you pick by hand, each with a big picture and an Explore button that opens a map: the main map or an inside map.", "Typed in here. Not read from your map's markers.", "Hand-Picked Places, in this panel."],
+    stories: ["Story cards that open as full articles, with Next and Back for a series.", "Items with Kind: Story.", "Items → + Story. How many and which series: this block's settings."],
+    tours: ["Your tours and trails, each with a Start button that opens it on the map.", "The Tours panel (tours and trails both).", "The Tours panel."],
+    exhibits: ["Cards for exhibits, each opening its card.", "Places in one category on one map (often an inside map).", "Exhibit Cards and Tours, in this panel."],
+    events: ["Upcoming happenings, newest first, and the count beside Events in the menu.", "Your Happenings.", "The Happenings panel. The menu count: this block's settings."],
+    text: ["Your own words, with an optional photo and button. Good for an intro, Getting Here, or How Can I Help.", "Typed on the page.", "Click the words on the preview. Photo and button: this block's settings."],
+    photo: ["One big photo with a caption.", "The photo you add.", "Change Photo on the preview."],
+    plan: ["Places to eat, stay and so on, by category, with today's hours and Open or Closed right now.", "Places in the categories you pick (usually ones Hidden on the Map Until Turned On).", "The places: Items panel (hours: Set Day by Day). Categories: this block's settings."],
+    spots: ["A strip of photos from your Photo Spots, like Best Views. Tap one for its card and See It on the Map.", "Items with Kind: Photo Spot that have a photo.", "Items → + Photo Spot. How many and the order: this block's settings."],
+    support: ["Ways to help, like donating, volunteering or membership, with buttons.", "Support, in this panel.", "Support, in this panel."],
+    contact: ["Address, phone, email and a map link.", "Contact, in this panel.", "Contact, in this panel."]
+  };
+
   const LAYOUTS = {
     classic: { name: "Classic", text: "A welcome header with the hours beside it, then everything else down the page.", order: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"], withHours: true },
     mapfirst: { name: "Map First", text: "The map is the header, with the place name over it. Made for visitors deciding where to go.", order: ["map", "whatsOn", "hours", "events", "stories", "places", "exhibits", "tours", "support", "contact"], withHours: false },
@@ -75,7 +94,7 @@
     const L = LAYOUTS[name] || LAYOUTS.classic, pool = (have || []).slice(), out = [];
     L.order.forEach(type => { const i = pool.findIndex(b => b.type === type); const b = i >= 0 ? pool.splice(i, 1)[0] : { id: blockId(out.concat(pool, have || [])), type }; if (type === "hero") b.withHours = L.withHours; out.push(b); });
     // blocks this layout doesn't use: their own text, photo and story blocks stay before Contact; the rest are kept but hidden
-    pool.forEach(b => { if (!["text", "photo", "stories", "plan"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
+    pool.forEach(b => { if (!["text", "photo", "stories", "plan", "spots"].includes(b.type)) b.hidden = true; const at = out.findIndex(x => x.type === "contact"); out.splice(at >= 0 ? at : out.length, 0, b); });
     return out;
   }
 
@@ -252,6 +271,7 @@
     if (x.type === "map") return (x.count || 6) + " random places" + ((x.categories || []).length ? " from " + x.categories.length + " categories" : "");
     if (x.type === "stories") return x.series ? "Series: " + x.series : "All stories";
     if (x.type === "hero") return x.withHours === false ? "Without the hours card" : "With the hours card";
+    if (x.type === "spots") return (x.count || 8) + " photos" + ((x.order || "random") === "random" ? ", a new mix each visit" : "");
     if (x.type === "plan") { const n = (x.cats || []).length; return n ? n + (n === 1 ? " category" : " categories") : "Categories hidden on the map"; }
     return "";
   }
@@ -259,6 +279,7 @@
     map: { count: 6, categories: [] }, hero: { withHours: false },
     text: { eyebrow: "", title: "A heading", body: "Type here. Click any words in the preview to change them.", button: "", link: "", flip: false, photo: "" },
     photo: { photo: "", caption: "" }, stories: { count: 3, series: "", style: "cards" },
+    spots: { eyebrow: "Photo spots", title: "Best views in {place}", sub: "", count: 8, order: "random" },
     plan: { eyebrow: "Plan your visit", title: "Eat, stay and explore in {place}", sub: "", cats: [], perGroup: 6, openFirst: true }
   };
   function addBlock(type, index) {
@@ -273,6 +294,7 @@
       if (!x) { ED.closeInspector(); return; }
       const set = (k, label, again) => v => { edit(d => { const y = d.blocks.find(z => z.id === id); if (y) y[k] = v; }, label); if (again) { ED.rerender(); ED.rerenderInspector(); } };
       ui.head(box, TYPES[x.type] || "Block");
+      const inf = INFO[x.type]; if (inf) box.appendChild(h("div", "ed-binfo", "<div><b>Shows</b>" + esc(inf[0]) + "</div><div><b>Reads from</b>" + esc(inf[1]) + "</div><div><b>Change it in</b>" + esc(inf[2]) + "</div>"));
       ui.toggle(box, "Show It to Visitors", !x.hidden, v => set("hidden", "show or hide a block", true)(!v));
       const go = (title, panelSection) => ui.note(box, title);
       if (x.type === "hero") { ui.toggle(box, "Hours Card Beside the Headline", x.withHours !== false, set("withHours", "hours card", true), "Off shows a small Open Now badge instead."); words(box, [["heroEyebrow", "Small Label"], ["heroTitle", "Headline", "", true], ["heroSub", "Under the Headline", "", true], ["heroBlurb", "Blurb", "A few sentences about the place, over the header photo. Blank = none.", true], ["ctaMap", "Map Button"], ["ctaEx", "Exhibits Button"]]); go("The banner photo is under Colors and Banner, or use Change Photo on the preview."); }
@@ -312,11 +334,20 @@
         ui.text(box, "Caption", x.caption, set("caption", "caption"));
         ui.file(box, x.photo ? "Replace the Photo" : "Add a Photo", "image/*", files => photoTo("blocks." + id + ".photo", files[0]), "A wide photo works best.");
       }
-      if (x.type === "places") go("The places themselves are under Places to Explore.");
+      if (x.type === "places") go("The places themselves are under Hand-Picked Places, in this panel.");
       if (x.type === "tours" || x.type === "exhibits") go("Which map these come from is under Exhibit Cards and Tours.");
       if (x.type === "whatsOn") ui.select(box, "When Nothing Is On This Week", String(x.ahead || 90), [["30", "Show what's coming in the next month"], ["60", "…in the next 2 months"], ["90", "…in the next 3 months"], ["180", "…in the next 6 months"], ["365", "…in the next year"]], v => set("ahead", "what's on look-ahead", true)(+v), "The strip shows this week first. With nothing this week, it shows the next few coming up, with their dates.");
       if (x.type === "events") ui.select(box, "Count Beside Events in the Menu", String(x.badge == null ? 7 : x.badge), [["0", "No count"], ["7", "Events in the next 7 days"], ["14", "…the next 14 days"], ["30", "…the next 30 days"]], v => set("badge", "events count", true)(+v), "A small number beside Events in the menu. It hides itself at zero.");
       if (x.type === "events" || x.type === "whatsOn") { go("Events are your Happenings. Add and change them in the Happenings panel."); ui.buttons(box, [{ text: "Open Happenings", onClick: () => ED.show("happenings") }]); }
+      if (x.type === "spots") {
+        ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
+        ui.text(box, "Heading", x.title, set("title", "heading", true), "Like Best Views, or Picture This. {place} becomes your place's name.");
+        ui.text(box, "Note", x.sub, set("sub", "note"), "", { multi: true, rows: 2 });
+        ui.number(box, "How Many Photos", x.count || 8, v => set("count", "how many", true)(Math.max(1, Math.min(30, +v || 8))));
+        ui.select(box, "Order", x.order || "random", [["random", "A different mix each visit"], ["az", "A to Z"], ["new", "Newest first"]], set("order", "order", true));
+        const n = ED.data.items.filter(it => it.KIND === "photospot").length;
+        ui.note(box, n ? n + (n === 1 ? " Photo Spot" : " Photo Spots") + " on the map. Only ones with a photo show." : "No Photo Spots yet. Items → + Photo Spot, then add a photo.");
+      }
       if (x.type === "plan") {
         ui.text(box, "Small Label", x.eyebrow, set("eyebrow", "label"));
         ui.text(box, "Heading", x.title, set("title", "heading", true));
@@ -338,7 +369,7 @@
         go("Each place shows its photo, its Short Preview (or the start of its text), its address and today's hours, with Open or Closed right now. Set a place's hours in the Items panel with Set Day by Day.");
       }
       // every block: the menu, and (Bento and Magazine) how wide it is
-      const navUsual = { hero: "Visit", hours: "Visit", map: "Explore", places: "Places", exhibits: "Exhibits", stories: "Stories", events: "Events", plan: "Plan Your Visit", support: "Support", contact: "Contact" };
+      const navUsual = { hero: "Visit", hours: "Visit", map: "Explore", places: "Places", exhibits: "Exhibits", stories: "Stories", events: "Events", plan: "Plan Your Visit", spots: "Photo Spots", support: "Support", contact: "Contact" };
       box.appendChild(h("div", "ed-label ed-sub", "In the Menu"));
       ui.toggle(box, "Show in the Menu", !x.noMenu, v => set("noMenu", "menu", true)(!v), navUsual[x.type] ? "" : "Give it menu words below and it gets a link in the menu.");
       if (!x.noMenu) ui.text(box, "Show in Menu As", x.menu || "", set("menu", "menu words", true), navUsual[x.type] ? "Blank = " + navUsual[x.type] + "." : "Like Plan Your Visit or Getting Here. Blank = not in the menu.", { placeholder: navUsual[x.type] || "Menu words" });
@@ -383,7 +414,8 @@
     setBlockField: (id, f, v) => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y[f] = v; }, "wording"); ED.rerender(); },
     moveBlock, placeBlock, deleteBlock,
     toggleBlock: id => { edit(d => { const y = (d.blocks || []).find(z => z.id === id); if (y) y.hidden = !y.hidden; }, "show or hide a block"); ED.rerender(); },
-    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories", "plan"].includes(type)) pickBlock(id); },
+    addBlock: (type, index) => { const id = addBlock(type, index); if (["text", "photo", "map", "stories", "plan", "spots"].includes(type)) pickBlock(id); },
+    info: () => ({ types: TYPES, info: INFO }),
     openBlock: id => pickBlock(id),
     setPhoto: (path, file) => photoTo(path, file)
   };
@@ -426,7 +458,7 @@
   let selPlace = null;
   function placesSection(side) {
     const list = W().places || [];
-    const b = ui.section(side, "Places to Explore", { badge: String(list.length) });
+    const b = ui.section(side, "Hand-Picked Places", { badge: String(list.length) });
     ui.note(b, "Hand-picked places, like buildings with their own inside view. The first shows in the big picture; the rest are cards under it that switch the picture. (The random places under the map come from the map itself.)");
     const name = t => (targets().find(x => x[0] === t) || [t, t])[1];
     ui.list(b, list.map((p, i) => ({ id: p.id, title: p.name || "(no name)", sub: (i === 0 ? "Shows first · " : "") + (p.explore ? "Explore: " + name(p.explore).replace(/^Inside: /, "inside ") : "Picture and card"), on: selPlace === p.id, color: p.explore ? "var(--accent)" : "#9AA5AD" })),

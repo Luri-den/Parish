@@ -574,7 +574,21 @@ body.arrange .phbtn{display:flex}
 .addmenu{position:fixed;z-index:120;background:#fff;color:#1f1c1a;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:8px;display:grid;gap:2px;min-width:240px;font:14px var(--body)}
 .addmenu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:9px;cursor:pointer;font:600 14px var(--body)}
 .addmenu button:hover{background:#f2eee6}
-.addmenu small{display:block;font-weight:400;color:#777}
+.addmenu small{display:block;font-weight:400;color:#777;font-size:12.5px;line-height:1.35;margin-top:2px}
+.addmenu{max-height:min(70vh,560px);overflow:auto;width:min(360px,calc(100vw - 16px))}
+.infopop{padding:14px 16px;gap:8px}
+.infopop h4{margin:0;font:800 16px var(--body)}
+.infopop p{margin:0;font-size:13.5px;line-height:1.45;color:#3d3833}
+.infopop p b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a8175}
+.infopop [data-openset]{background:#1f1c1a!important;color:#fff;text-align:center!important;margin-top:4px}
+/* Photo Spots */
+.spotstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,280px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.spot{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:#ddd}
+.spot img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.spot:hover img{transform:scale(1.04)}
+.spot .sn{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font:700 15px var(--body);text-align:left;display:flex;gap:6px;align-items:center}
+.spot .sn svg{width:15px;height:15px;flex:none}
+@media (max-width:600px){ .spotstrip{grid-auto-columns:72%} }
 
 </style>
 </head>
@@ -657,8 +671,8 @@ body.arrange .phbtn{display:flex}
 
   /* the block types a page can have (the editor uses the same list) */
   const TYPES = {
-    whatsOn: "What's On strip", hero: "Welcome header", hours: "Hours and visiting", map: "Map and places to discover", places: "Places to explore",
-    stories: "Stories", tours: "Tours", exhibits: "Exhibits", events: "Events", text: "Text and photo", photo: "Big photo", plan: "Plan your visit", support: "Support", contact: "Contact"
+    whatsOn: "What's On strip", hero: "Welcome header", hours: "Hours and visiting", map: "Map + random places", places: "Hand-picked places",
+    stories: "Stories", tours: "Tours and trails", exhibits: "Exhibit cards", events: "Events", text: "Text and photo", photo: "Big photo", plan: "Plan your visit", spots: "Photo spots", support: "Support", contact: "Contact"
   };
   const LAYOUTS = {
     classic: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"],
@@ -966,6 +980,19 @@ body.arrange .phbtn{display:flex}
       (cards.length ? '<div class="rpwrap"><div class="rphead">' + e("discoverTitle", "b") + '<button type="button" class="shuffle" data-shuffle="' + esc(b.id) + '">↻ Show Others</button></div><div class="rplaces">' + cardHtml + "</div></div>" : "") +
       "</div></section>";
   };
+  /* ---------- Photo Spots: a strip of photos from the map's Photo Spots ---------- */
+  const spotOrder = {};             // block id -> this visit's random order, so it doesn't reshuffle every minute
+  R.spots = b => {
+    let l = ITEMS.filter(i => /photospot/i.test(i.KIND || "") && i.ID && mainPhotos(i.ID).length);
+    if (!l.length) return arranging ? '<section class="block spots"><div class="wrap">' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + '<p class="empty">Photo Spots: none with a photo yet. Add them in the Items panel with + Photo Spot, then add a photo. This block hides itself until there are some.</p></div></section>' : "";
+    const order = b.order || "random";
+    if (order === "az") l.sort((x, y) => String(x.NAME).localeCompare(y.NAME));
+    else if (order === "new") l.reverse();
+    else { const k = spotOrder[b.id] || (spotOrder[b.id] = {}); l.forEach(i => { if (k[i.ID] == null) k[i.ID] = Math.random(); }); l.sort((x, y) => k[x.ID] - k[y.ID]); }
+    l = l.slice(0, Math.max(1, Math.min(30, +b.count || 8)));
+    return '<section class="block spots"><div class="wrap"><div class="head"><div>' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + (b.sub || arranging ? ef(b, "sub", "p", "sub", true) : "") + "</div></div>" +
+      '<div class="spotstrip">' + l.map(it => { const ph = mainPhotos(it.ID)[0]; return '<button type="button" class="spot" data-item="' + esc(it.ID) + '"><img alt="" loading="lazy" src="' + esc(ph.thumb) + '"><span class="sn">' + svg(SVG.pin) + esc(it.NAME) + "</span></button>"; }).join("") + "</div></div></section>";
+  };
   /* ---------- Plan Your Visit: places to eat, stay and so on, by category, with Open Now from their hours ---------- */
   // categories used by Plan Your Visit, or marked Hidden on the Map Until Turned On: they stay out of the random places to discover
   function planCats() {
@@ -1008,7 +1035,7 @@ body.arrange .phbtn{display:flex}
   const canExplore = p => !!(p.explore && MAPS[p.explore]);
   const thumb = (p, i) => p.photo ? "background-image:url(" + esc(JSON.stringify(mediaUrl(BASE + p.photo))) + ")" : "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
   R.places = () => {
-    const ps = places(); if (!ps.length) return arranging ? '<section class="block"><div class="wrap"><p class="empty">No places yet. Add them in the editor under Places to Explore.</p></div></section>' : "";
+    const ps = places(); if (!ps.length) return arranging ? '<section class="block"><div class="wrap"><p class="empty">No places yet. Hand-Picked Places: none yet. Add them in the editor under Hand-Picked Places. These are typed in, not read from map markers.</p></div></section>' : "";
     if (!current || !ps.some(p => p.id === current)) current = ps[0].id;
     const i = ps.findIndex(p => p.id === current), p = ps[i], ex = canExplore(p);
     const pic = p.photo ? '<img alt="" src="' + esc(mediaUrl(BASE + p.photo)) + '">' : ex ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl(p.explore, stillOpts(blocks().find(x => x.type === "map")))) + '"></iframe>' : '<div class="ph" style="' + thumb(p, i) + '"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + SVG.building + "</svg></div>";
@@ -1097,7 +1124,7 @@ body.arrange .phbtn{display:flex}
   const layout = () => (W.layout in LAYOUTS ? W.layout : "classic");
   // how wide a block is, in quarters of the page: its own setting (Bento and Magazine only), or the layout's usual width for it
   const WIDE_LAYOUTS = new Set(["bento", "magazine"]);
-  const HALF = new Set(["events", "stories", "tours", "support", "contact", "text", "photo", "plan"]);
+  const HALF = new Set(["events", "stories", "tours", "support", "contact", "text", "photo", "plan"]);   // Photo Spots: full width
   function usualW(b) { if (layout() !== "bento") return 4; if (b.type === "hours") return 1; if (b.type === "map") return blocks().some(x => x.type === "hours" && (!x.hidden || arranging)) ? 3 : 4; return HALF.has(b.type) ? 2 : 4; }
   const widthOf = b => WIDE_LAYOUTS.has(layout()) && +b.w >= 1 && +b.w <= 4 ? +b.w : usualW(b);
   const QUARTER = ["", "¼", "½", "¾", "Full"];
@@ -1109,7 +1136,7 @@ body.arrange .phbtn{display:flex}
     if (!inner) inner = '<section class="block"><div class="wrap"><p class="empty">' + esc(TYPES[b.type]) + ": nothing to show right now, so visitors don't see this block.</p></div></section>";
     const wide = WIDE_LAYOUTS.has(layout()), w = widthOf(b);
     const sizes = arranging && wide ? '<span class="bsize" role="group" aria-label="Width">' + [1, 2, 3, 4].map(n => '<button type="button" data-w="' + esc(b.id) + "|" + n + '" class="' + (n === w ? "on" : "") + '" title="' + (n === 4 ? "Full width" : QUARTER[n] + " of the width") + '">' + QUARTER[n] + "</button>").join("") + "</span>" : "";
-    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <small>Drag</small></span><b draggable="true" data-grip="' + esc(b.id) + '">' + esc(TYPES[b.type] || b.type) + "</b>" + sizes + '<button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
+    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <small>Drag</small></span><b draggable="true" data-grip="' + esc(b.id) + '">' + esc(TYPES[b.type] || b.type) + "</b>" + '<button type="button" data-info="' + esc(b.id) + '" title="What is this block?" aria-label="What is this block?">?</button>' + sizes + '<button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
     const rsz = arranging && wide ? '<span class="rsz" data-rsz="' + esc(b.id) + '" title="Drag to make it wider or narrower" aria-hidden="true"></span>' : "";
     return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + (wide && +b.w ? " wq" + w : "") + '" data-blk="' + esc(b.id) + '" data-w="' + w + '" id="blk-' + esc(b.id) + '">' + tools + inner + rsz + "</div>";
   }
@@ -1177,7 +1204,7 @@ body.arrange .phbtn{display:flex}
     hero: () => ["#visit", "Visit"], hours: () => ["#visit-hours", "Visit"], map: () => ["#discover", T("navMap") || "Explore"],
     places: () => ["#map", T("placesEyebrow") && T("placesEyebrow") !== (T("navMap") || "Explore") ? T("placesEyebrow") : "Places"],
     exhibits: () => ["#exhibits", T("exEyebrow") || "Exhibits"], stories: () => ["#stories", T("storiesEyebrow") || "Stories"], events: () => ["#events", "Events"],
-    plan: b => ["#blk-" + b.id, "Plan Your Visit"], support: () => ["#support", "Support"]
+    plan: b => ["#blk-" + b.id, "Plan Your Visit"], spots: b => ["#blk-" + b.id, "Photo Spots"], support: () => ["#support", "Support"]
   };
   function eventCount() {        // happenings on now or starting within the next few days (the Events block's setting; 0 = no count)
     const b = blocks().find(x => x.type === "events" && !x.hidden), days = b && b.badge != null ? +b.badge : 7;
@@ -1290,7 +1317,8 @@ body.arrange .phbtn{display:flex}
       if (!arranging) return;
       const t = ev.target, b = sel => t.closest(sel);
       let x;
-      if ((x = b("[data-w]")) && x.tagName === "BUTTON") { const [id, n] = x.dataset.w.split("|"); A().setBlockField(id, "w", +n); }
+      if ((x = b("[data-info]"))) { ev.stopPropagation(); infoPop(x, x.dataset.info); }
+      else if ((x = b("[data-w]")) && x.tagName === "BUTTON") { const [id, n] = x.dataset.w.split("|"); A().setBlockField(id, "w", +n); }
       else if ((x = b("[data-up]"))) { A().moveBlock(x.dataset.up, -1); }
       else if ((x = b("[data-down]"))) { A().moveBlock(x.dataset.down, 1); }
       else if ((x = b("[data-set]"))) { A().openBlock(x.dataset.set); }
@@ -1349,11 +1377,29 @@ body.arrange .phbtn{display:flex}
     });
   }
   function rawFor(el) { if (el.dataset.editT) return RAW(el.dataset.editT); const [id, f] = el.dataset.editF.split(":"); const b = blocks().find(x => x.id === id); return b ? String(b[f] || "") : ""; }
+  // a short explanation of a block: what it shows, where its content comes from, where to change it
+  const blockInfo = () => { try { return api().info(); } catch (e) { return { types: {}, info: {} }; } };
+  function infoPop(anchor, id) {
+    $$(".addmenu").forEach(x => x.remove());
+    const bl = blocks().find(z => z.id === id); if (!bl) return;
+    const { types, info } = blockInfo(), inf = info[bl.type] || [];
+    const m = document.createElement("div"); m.className = "addmenu infopop";
+    m.innerHTML = "<h4>" + esc(types[bl.type] || TYPES[bl.type] || bl.type) + "</h4>" + (inf.length ? "<p><b>Shows</b>" + esc(inf[0]) + "</p><p><b>Reads from</b>" + esc(inf[1]) + "</p><p><b>Change it in</b>" + esc(inf[2]) + "</p>" : "") + '<button type="button" data-openset>Open Its Settings</button>';
+    document.body.appendChild(m); place(m, anchor);
+    m.addEventListener("click", ev => { if (ev.target.closest("[data-openset]")) { api().openBlock(id); m.remove(); } ev.stopPropagation(); });
+    setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
+  }
+  function place(m, anchor) {
+    const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left)) + "px";
+    m.style.top = (r.bottom + mh + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - mh - 6)) + "px";
+  }
   function addMenu(anchor, index) {
     $$(".addmenu").forEach(x => x.remove());
     const m = document.createElement("div"); m.className = "addmenu";
     const used = new Set(blocks().map(b => b.type)), many = new Set(["text", "photo", "map"]);
-    m.innerHTML = Object.entries(TYPES).filter(([k]) => many.has(k) || !used.has(k)).map(([k, v]) => '<button type="button" data-addtype="' + k + '">' + esc(v) + "</button>").join("") || "<small>Every block is already on the page.</small>";
+    const { types, info } = blockInfo();
+    m.innerHTML = Object.entries(TYPES).filter(([k]) => many.has(k) || !used.has(k)).map(([k, v]) => '<button type="button" data-addtype="' + k + '">' + esc(types[k] || v) + (info[k] ? "<small>" + esc(info[k][0]) + "</small>" : "") + "</button>").join("") || "<small>Every block is already on the page.</small>";
     document.body.appendChild(m);
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + "px"; m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px";
     m.addEventListener("click", ev => { const b = ev.target.closest("[data-addtype]"); if (b) { api().addBlock(b.dataset.addtype, index); m.remove(); } });
