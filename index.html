@@ -948,9 +948,11 @@ body.arrange .phbtn{display:flex}
     const pool = candidates(b).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     return (picks[b.id] = pool.slice(0, Math.max(1, Math.min(12, +b.count || 6))).map(i => i.ID));
   }
+  // the map picture: Day unless the block says Night, or Visitor's Choice (their device's dark mode or their own pick on the map)
+  const stillOpts = b => { const t = (b && b.mapTheme) || "day"; return t === "visitor" ? { still: "1" } : { still: "1", theme: t }; };
   R.map = (b, isFirst) => {
     const L = layout(), asHero = isFirst && L === "mapfirst", has = MAPS.main, photo = b.photo ? mediaUrl(BASE + b.photo) : "";
-    const pic = photo ? '<img alt="" src="' + esc(photo) + '">' : has ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl("main", { still: "1" })) + '"></iframe>' : '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)">' + (arranging ? "The map has nothing on it yet. Add places in the Items panel." : "") + "</div>";
+    const pic = photo ? '<img alt="" src="' + esc(photo) + '">' : has ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl("main", stillOpts(b))) + '"></iframe>' : '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)">' + (arranging ? "The map has nothing on it yet. Add places in the Items panel." : "") + "</div>";
     const ids = pick(b), cards = ids.map(id => ITEMS.find(i => i.ID === id)).filter(Boolean);
     const cardHtml = cards.map(i => { const c = CATS.get(i.CATEGORY) || {}, ph = mainPhotos(i.ID)[0]; return '<button type="button" class="rp" data-item="' + esc(i.ID) + '"><div class="t" style="background-image:url(' + esc(JSON.stringify(ph ? ph.thumb : "")) + ')"></div><div class="n">' + esc(i.NAME) + '<span class="k"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL || "") + "</span></div></button>"; }).join("");
     return '<section class="block" id="discover"><div class="wrap mapwrap">' + (asHero ? "" : head("mapEyebrow", "mapTitle", "mapSub")) +
@@ -1004,7 +1006,7 @@ body.arrange .phbtn{display:flex}
     const ps = places(); if (!ps.length) return arranging ? '<section class="block"><div class="wrap"><p class="empty">No places yet. Add them in the editor under Places to Explore.</p></div></section>' : "";
     if (!current || !ps.some(p => p.id === current)) current = ps[0].id;
     const i = ps.findIndex(p => p.id === current), p = ps[i], ex = canExplore(p);
-    const pic = p.photo ? '<img alt="" src="' + esc(mediaUrl(BASE + p.photo)) + '">' : ex ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl(p.explore, { still: "1" })) + '"></iframe>' : '<div class="ph" style="' + thumb(p, i) + '"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + SVG.building + "</svg></div>";
+    const pic = p.photo ? '<img alt="" src="' + esc(mediaUrl(BASE + p.photo)) + '">' : ex ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl(p.explore, stillOpts(blocks().find(x => x.type === "map")))) + '"></iframe>' : '<div class="ph" style="' + thumb(p, i) + '"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + SVG.building + "</svg></div>";
     return '<section class="block" id="map"><div class="wrap">' + head("placesEyebrow", "placesTitle", "placesSub") + '<div class="xgrid"><div class="stage">' + pic + '<span class="sname">' + esc(p.name) + "</span>" +
       (ex ? '<button type="button" class="cover" data-explore="' + esc(p.explore) + '"><span class="xbtn">' + svg(SVG.explore) + esc(T("exploreBtn") || "Explore") + "</span></button>" : "") + phBtn("places." + p.id + ".photo", !!p.photo) + "</div>" +
       '<div class="pcard"><h3>' + esc(p.name) + "</h3>" + (p.when ? '<div class="when">' + esc(p.when) + "</div>" : "") + (p.text ? "<p>" + esc(fill(p.text)) + "</p>" : "") + (p.address ? '<div class="addr">📍 ' + esc(p.address) + "</div>" : "") + (ex ? '<button type="button" class="btn solid" data-explore="' + esc(p.explore) + '">' + esc(T("exploreBtn") || "Explore") + " →</button>" : "") + "</div>" +
