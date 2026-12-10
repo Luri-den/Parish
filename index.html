@@ -392,6 +392,23 @@ body.arrange .bigmap .htitle .hblurb:empty{background:rgba(0,0,0,.18);outline:1p
 .btnrow.center{justify-content:center;margin-top:26px}
 .btn.line{background:transparent;color:var(--primary);border-color:var(--primary)}
 .btn.line:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+/* Communities */
+.comms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.comm{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--ink);transition:box-shadow .15s,transform .15s}
+.comm .cmain{display:flex;flex-direction:column;text-decoration:none;color:inherit;flex:1}
+.comm .chere{display:flex;align-items:center;gap:6px;padding:11px 16px;border-top:1px solid var(--line);text-decoration:none;font:700 14px var(--body);color:var(--paper-label,var(--primary))}
+.comm .chere small{background:color-mix(in srgb,var(--primary) 12%,transparent);border-radius:999px;padding:1px 8px;font-size:12px}
+.comm .chere:hover{background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.pchip small{opacity:.7;font-weight:600}
+.comm:hover{box-shadow:0 10px 26px rgba(0,0,0,.09);transform:translateY(-2px)}
+.comm .cpic{aspect-ratio:16/9;background-size:cover;background-position:center;display:grid;place-items:center;color:rgba(255,255,255,.85)}
+.comm .cpic svg{width:44px;height:44px}
+.comm .cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px}
+.comm .cb b{font:700 20px var(--display)}
+.comm .cb span{font-size:14.5px;color:var(--muted);line-height:1.45}
+.article.community .ch{font-size:26px;margin:38px 0 14px}
+.article.community .stories{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.comm{--ink:var(--paper-ink,#1f1c1a);--muted:var(--paper-muted,#645d55);--line:var(--paper-line,#e4dacb)}
 /* Boxes with Buttons */
 .cboxes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
 .cbox{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
@@ -560,7 +577,7 @@ body.arrange .blk:not(:hover) .btools{opacity:.35}
 .blk[data-w="1"] .btools{left:8px;right:8px;max-width:none;justify-content:center}
 .blk[data-w="1"] .btools button,.blk[data-w="1"] .btools .grip{min-width:26px;height:26px;padding:0 6px}
 .blk[data-w="1"] .bsize button{min-width:24px}
-body.arrange .blk[data-w="1"]{padding-top:74px}
+body.arrange .blk[data-w="1"]{padding-top:50px}
 body.arrange .blk[data-w="1"] .btools{top:8px}
 .rsz{display:none;position:absolute;top:0;bottom:0;right:-4px;width:14px;cursor:ew-resize;z-index:8}
 .rsz::after{content:"";position:absolute;top:50%;left:5px;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
@@ -598,7 +615,20 @@ body.arrange .phbtn{display:flex}
 .addmenu button:hover{background:#f2eee6}
 .addmenu small{display:block;font-weight:400;color:#777;font-size:12.5px;line-height:1.35;margin-top:2px}
 .addmenu{max-height:min(70vh,560px);overflow:auto;width:min(360px,calc(100vw - 16px))}
+.addmenu .amg{display:flex;flex-direction:column;gap:2px}
+.addmenu .amg + .amg{border-top:1px solid #eee;margin-top:6px;padding-top:6px}
+.addmenu h5{margin:6px 10px 2px;font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#8a8175}
+.addmenu .amnote{margin:0 10px 4px;font-size:12px;line-height:1.4;color:#8a8175}
 .infopop{padding:14px 16px;gap:8px}
+.morepop{width:240px}
+.morepop button[data-act="del"]{color:#b42318}
+.morepop button[disabled]{opacity:.4;cursor:default}
+.morepop .mwid{display:flex;align-items:center;gap:4px;padding:6px 10px}
+.morepop .mwid span{font-size:12px;font-weight:700;color:#8a8175;margin-right:auto}
+.morepop .mwid button{min-width:34px;padding:6px 4px;text-align:center;border-radius:8px;background:#f3efe7}
+.morepop .mwid button.on{background:#1f1c1a;color:#fff}
+.btools .grip b{font-weight:800}
+.btools .bhid{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#d9a441;color:#1f1c1a;border-radius:6px;padding:3px 7px}
 .infopop h4{margin:0;font:800 16px var(--body)}
 .infopop p{margin:0;font-size:13.5px;line-height:1.45;color:#3d3833}
 .infopop p b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a8175}
@@ -645,6 +675,8 @@ body.arrange .phbtn{display:flex}
   </section>
 </main>
 
+<main id="view-communities" class="view" hidden><section class="block"><div class="wrap"><a class="back" href="#home">← Home</a><div class="head"><div><div class="eyebrow" id="allCommEyebrow">Communities</div><h2 id="allCommTitle">All communities</h2></div></div><div class="comms" id="commsAll"></div></div></section></main>
+<main id="view-community" class="view" hidden><section class="block"><div class="wrap"><a class="back" href="#home">← Home</a> <a class="back" href="#/communities" style="margin-left:16px">All communities</a><article class="article community" id="communityBox"></article></div></section></main>
 <main id="view-story" class="view" hidden><section class="block"><div class="wrap"><a class="back" href="#home">← Home</a><article class="article" id="storyBox"></article></div></section></main>
 <main id="view-stories" class="view" hidden><section class="block"><div class="wrap"><a class="back" href="#home">← Home</a><div class="head"><div><div class="eyebrow">Stories</div><h2 id="allStoriesTitle">All stories</h2></div></div><div class="stories" id="storiesAll"></div></div></section></main>
 
@@ -694,7 +726,7 @@ body.arrange .phbtn{display:flex}
   /* the block types a page can have (the editor uses the same list) */
   const TYPES = {
     whatsOn: "What's On strip", hero: "Welcome header", hours: "Hours and visiting", map: "Map + random places", places: "Hand-picked places",
-    stories: "Stories", tours: "Tours and trails", exhibits: "Exhibit cards", events: "Events", text: "Text and photo", cards: "Boxes with buttons", photo: "Big photo", plan: "Plan your visit", spots: "Photo spots", support: "Support", contact: "Contact"
+    stories: "Stories", tours: "Tours and trails", exhibits: "Exhibit cards", events: "Events", text: "Text and photo", cards: "Boxes with buttons", communities: "Communities", photo: "Big photo", plan: "Plan your visit", spots: "Photo spots", support: "Support", contact: "Contact"
   };
   const LAYOUTS = {
     classic: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"],
@@ -779,7 +811,7 @@ body.arrange .phbtn{display:flex}
     const ff = await folderFiles(folder);
     if (ff) {
       const noTours = ff.ev && ff.ev.kind === "interior" && !ff.over.includes("routes.geojson");
-      const [fitems, fmedia, routes] = await Promise.all([M.exhibits ? getCSV(ff.path("items.csv")) : [], M.exhibits ? getCSV(ff.path("media.csv")) : [], M.tours === false || noTours ? null : getJSON(ff.path("routes.geojson"))]);
+      const [fitems, fmedia, routes] = await Promise.all([M.exhibits ? getCSV(ff.path("items.csv")) : [], M.exhibits ? getCSV(ff.path("media.csv")) : [], noTours ? null : getJSON(ff.path("routes.geojson"))]);
       const owned = new Set(ff.ev && ff.over.includes("media.csv") ? fmedia.map(m => m.FILE) : []);
       const photos = id => fmedia.filter(r => r.ITEM_ID === id && (!r.KIND || /photo|image/i.test(r.KIND))).sort((a, b) => (+a.ORDER || 999) - (+b.ORDER || 999)).map(m => ({ full: mediaUrl(ff.mediaPath(m.FILE, owned.has(m.FILE))), thumb: mediaUrl(ff.mediaPath(m.THUMB || m.FILE, owned.has(m.FILE))), caption: m.CAPTION || "" }));
       EX = fitems.filter(i => i.ID && i.CATEGORY === M.exhibits).map(i => ({ item: i, folder, photos: photos(i.ID) }));
@@ -791,7 +823,9 @@ body.arrange .phbtn{display:flex}
   }
   // a blank line starts a paragraph, a line starting with ## is a heading, **words** are bold (the same as on the map)
   const bold = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  function paragraphs(t) { return String(t || "").split(/\n\s*\n/).map(p => { const m = /^#{2,3}\s+(.+)/.exec(p.trim()); if (m && !m[1].includes("\n")) return "<h4>" + bold(esc(m[1])) + "</h4>"; return "<p>" + bold(esc(p)).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
+  function paragraphs(t) {        // a blank line starts a paragraph; a line starting ## is a heading (with or without a blank line after it); **bold**
+    return String(t || "").split(/\n\s*\n/).map(blk => { const out = [], buf = []; const flush = () => { if (buf.length) out.push("<p>" + bold(esc(buf.join("\n"))).replace(/\n/g, "<br>") + "</p>"); buf.length = 0; };
+      blk.split("\n").forEach(l => { const m = /^\s*#{2,3}\s+(.+)$/.exec(l); if (m) { flush(); out.push("<h4>" + bold(esc(m[1].trim())) + "</h4>"); } else buf.push(l); }); flush(); return out.join(""); }).join(""); }
   const plain = t => String(t || "").replace(/^#{2,3}\s+.*$/gm, "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   const STORIES = () => ITEMS.filter(i => /story/i.test(i.KIND || "") && i.ID && i.NAME);
   function storyList(series) {
@@ -1003,7 +1037,7 @@ body.arrange .phbtn{display:flex}
       '<div class="btns">' + (firstMap ? '<a href="#blk-' + esc(firstMap.id) + '" class="btn solid">' + e("ctaMap") + " →</a>" : (MAPS.main ? '<button type="button" class="btn solid" data-explore="main">' + e("ctaMap") + " →</button>" : "")) + (firstEx ? '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>" : "") + "</div></div>" +
       (withHours ? visitCard() : "") + "</div></div></section>";
   };
-  R.hours = () => !anyHours() && !T("address") && !T("phone") ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Hours and Visiting: no hours, address or phone yet (Hours and Closed Days, and Contact, in the panel). Visitors don\'t see this block until there are. If there\'s no visitor center or office, delete it.</p></div></section>' : "") : '<section class="block hoursblk" id="visit-hours"><div class="wrap"><div class="hrow2"><div class="hlead"><div class="eyebrow">Visit</div>' + e("visitTitle", "h2") + (T("address") ? '<p class="sub">' + esc(T("address").replace(/\n/g, ", ")) + "</p>" : "") + "</div>" + visitCard() + "</div></div></section>";
+  R.hours = () => !anyHours() && !T("address") && !T("phone") ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Hours and Visiting: no hours, address or phone yet (the hours: this block\'s ⚙; the address and phone: Your Place). Visitors don\'t see this block until there are. If there\'s no visitor center or office, delete it.</p></div></section>' : "") : '<section class="block hoursblk" id="visit-hours"><div class="wrap"><div class="hrow2"><div class="hlead"><div class="eyebrow">Visit</div>' + e("visitTitle", "h2") + (T("address") ? '<p class="sub">' + esc(T("address").replace(/\n/g, ", ")) + "</p>" : "") + "</div>" + visitCard() + "</div></div></section>";
   // the map and a handful of random places from it
   const picks = {};       // block id -> the places picked for this visit
   function candidates(b) {
@@ -1122,11 +1156,85 @@ body.arrange .phbtn{display:flex}
     box.querySelectorAll("[data-gal]").forEach(bt => bt.addEventListener("click", () => openItem(i, ph.slice(+bt.dataset.gal).concat(ph.slice(0, +bt.dataset.gal)), "main")));
     document.title = i.NAME + " · " + (T("brand") || placeName());
   }
+  /* ---------- Communities: the towns of the place, each with its own page ---------- */
+  const yesv = v => /^(y|yes|true|1|on)$/i.test(String(v || "").trim());
+  const communityCats = () => new Set([...CATS.values()].filter(c => yesv(c.COMMUNITIES)).map(c => c.CODE));
+  const communities = () => { const cc = communityCats(); return ITEMS.filter(i => i.ID && i.NAME && cc.has(i.CATEGORY)).sort((a, b) => String(a.NAME).localeCompare(b.NAME)); };
+  const commLine = c => clip(plain(c.BLURB || c.TEXT), 130);
+  const commOrder = {};           // block id -> this visit's random order, so it doesn't reshuffle every minute
+  // what's here: everything that says In Community, plus everything else within reach (NEARBY_MILES in site.csv, 3 by default), nearest first
+  const nearMiles = () => { const v = parseFloat(SITE.NEARBY_MILES); return v >= 0 ? v : 3; };
+  const miles = (a, b) => { const r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(h)); };
+  const spot = i => { const lat = parseFloat(i.LAT), lng = parseFloat(i.LONG || i.LNG); return isFinite(lat) && isFinite(lng) ? { lat, lng } : null; };
+  function whatsHere(c) {
+    const cc = communityCats(), at = spot(c), reach = nearMiles(), out = [];
+    ITEMS.forEach(i => {
+      if (!i.ID || !i.NAME || i.ID === c.ID || cc.has(i.CATEGORY)) return;
+      const p = spot(i), d = at && p ? miles(at, p) : null, mine = i.COMMUNITY === c.ID;
+      if (mine || (d != null && d <= reach && !i.COMMUNITY)) out.push({ i, d, mine });
+    });
+    return out.sort((a, b) => (a.d == null ? -1 : a.d) - (b.d == null ? -1 : b.d));
+  }
+  const kindOf = i => /story/i.test(i.KIND || "") ? "story" : /photospot/i.test(i.KIND || "") ? "spot" : "place";
+  const commCard = c => {
+    const ph = mainPhotos(c.ID)[0], n = whatsHere(c).length, col = (CATS.get(c.CATEGORY) || {}).COLOR || "var(--primary)", href = "#/community/" + encodeURIComponent(c.ID);
+    return '<div class="comm"><a class="cmain" href="' + href + '"><span class="cpic" style="' + (ph ? "background-image:url(" + esc(JSON.stringify(ph.full)) + ")" : "background:" + esc(col)) + '">' + (ph ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z" fill="currentColor"/></svg>') + "</span>" +
+      '<span class="cb"><b>' + esc(c.NAME) + "</b>" + (commLine(c) ? "<span>" + esc(commLine(c)) + "</span>" : "") + "</span></a>" +
+      (n ? '<a class="chere" href="' + href + '/here">' + esc(T("whatsHere") || "What's here") + " <small>" + n + "</small> →</a>" : "") + "</div>";
+  };
+  const shownComms = b => { let l = communities(); if (!b || b.onlyWritten !== false) l = l.filter(c => c.TEXT || c.BLURB); return l; };
+  R.communities = b => {
+    let l = shownComms(b);
+    if (!l.length) return arranging ? '<section class="block communities"><div class="wrap">' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + '<p class="empty">Communities: none yet. In the Items panel, turn on These Are Communities for a category (like Towns), add a place for each town, and write its history in Text. Only towns with something written show here.</p></div></section>' : "";
+    return '<section class="block communities"><div class="wrap"><div class="head"><div>' + ef(b, "eyebrow", "div", "eyebrow") + ef(b, "title", "h2") + (b.sub || arranging ? ef(b, "sub", "p", "sub", true) : "") + "</div></div>" +
+      '<div class="comms">' + few(b, l).map(commCard).join("") + "</div>" +
+      (few(b, l).length < l.length ? '<a class="more" href="#/communities">See all ' + l.length + " communities →</a>" : "") + "</div></section>";
+  };
+  // the home page shows a few (a new mix each visit, or the first few A to Z); See All has every one, A to Z
+  function few(b, l) {
+    const n = b.count == null ? 6 : +b.count || 0; if (!n || n >= l.length) return l;
+    if (b.order === "az") return l.slice(0, n);
+    const k = commOrder[b.id] || (commOrder[b.id] = {}); l.forEach(c => { if (k[c.ID] == null) k[c.ID] = Math.random(); });
+    return l.slice().sort((x, y) => k[x.ID] - k[y.ID]).slice(0, n);
+  }
+  function renderAllCommunities() {
+    const b = blocks().find(x => x.type === "communities"), l = shownComms(b);
+    $("allCommEyebrow").textContent = fill((b && b.eyebrow) || "Communities"); $("allCommTitle").textContent = fill((b && b.title) || "All communities");
+    $("commsAll").innerHTML = l.map(commCard).join("") || '<p class="empty">No communities yet.</p>';
+    document.title = "Communities · " + (T("brand") || placeName());
+  }
+  function renderCommunity(id) {
+    const c = ITEMS.find(x => x.ID === id), box = $("communityBox");
+    if (!c) { box.innerHTML = '<p class="empty">That community isn\'t here anymore.</p>'; return; }
+    const ph = mainPhotos(c.ID), here = whatsHere(c), cat = CATS.get(c.CATEGORY) || {};
+    const has = k => here.some(x => kindOf(x.i) === k), dist = d => d == null ? "" : d < 0.1 ? "< 0.1 mi" : (d < 10 ? d.toFixed(1) : Math.round(d)) + " mi";
+    const yrs = [c.YEAR_START, c.YEAR_END].filter(Boolean).join("–");
+    const row = ({ i, d, mine }) => { const p = mainPhotos(i.ID)[0], k = CATS.get(i.CATEGORY) || {}, kd = kindOf(i), what = kd === "story" ? "Story" : kd === "spot" ? "Photo spot" : k.LABEL || "Place";
+      return '<button type="button" class="pv" data-kind="' + kd + '" ' + (kd === "story" ? 'data-story="' + esc(i.ID) + '"' : 'data-item="' + esc(i.ID) + '"') + '><span class="pt" style="' + (p ? "background-image:url(" + esc(JSON.stringify(p.full)) + ")" : "background:" + esc(kd === "story" ? "#C2410C" : kd === "spot" ? "#475569" : k.COLOR || "var(--primary)")) + '">' + (p ? "" : esc((i.NAME || "?")[0].toUpperCase())) + '</span><span class="pb"><span class="pn">' + esc(i.NAME) + "</span>" +
+        (i.BLURB || i.TEXT ? '<span class="pd">' + esc(clip(plain(i.BLURB || i.TEXT), 110)) + "</span>" : "") + '<span class="pm"><span>' + esc(what) + "</span>" + (d != null ? "<span>" + esc(dist(d)) + "</span>" : "") + (mine ? "<span>In " + esc(c.NAME) + "</span>" : "") + "</span></span></button>"; };
+    box.innerHTML = '<div class="sr">' + esc(cat.LABEL || "Community") + (yrs ? " · " + esc(yrs) : "") + "</div><h1>" + esc(c.NAME) + "</h1>" + (c.OTHER_NAMES ? '<div class="by"><span>Also known as ' + esc(c.OTHER_NAMES) + "</span></div>" : "") +
+      (ph[0] ? '<figure><img alt="' + esc(ph[0].caption || "") + '" src="' + esc(ph[0].full) + '">' + (ph[0].caption ? "<figcaption>" + esc(ph[0].caption) + "</figcaption>" : "") + "</figure>" : "") +
+      '<div class="abody">' + paragraphs(c.TEXT || c.BLURB || "") + "</div>" +
+      (ph.length > 1 ? '<div class="gal">' + ph.slice(1).map((p, j) => '<button type="button" data-gal="' + (j + 1) + '" aria-label="' + esc(p.caption || "Photo") + '" style="background-image:url(' + esc(JSON.stringify(p.full)) + ')"></button>').join("") + "</div>" : "") +
+      '<div class="aacts">' + (c.LAT && (c.LONG || c.LNG) ? '<button type="button" class="btn solid" data-showin="main" data-id="' + esc(c.ID) + '">See It on the Map</button>' : "") + "</div>" +
+      (c.SOURCE ? '<div class="src"><b>Source:</b> ' + esc(c.SOURCE) + "</div>" : "") + (c.CREDIT ? '<div class="src"><b>Written by:</b> ' + esc(c.CREDIT) + "</div>" : "") +
+      (here.length ? '<h2 class="ch" id="commHere">' + esc(T("whatsHere") || "What's here") + "</h2>" + '<p class="sub" style="margin:-6px 0 14px">In and within ' + esc(String(nearMiles())) + (nearMiles() === 1 ? " mile" : " miles") + " of " + esc(c.NAME) + ", nearest first.</p>" +
+        '<div class="pchips" id="hereChips"><button type="button" class="pchip on" data-hk="">All <small>' + here.length + "</small></button>" + [["place", "Places"], ["story", "Stories"], ["spot", "Photo spots"]].filter(([k]) => has(k)).map(([k, l]) => '<button type="button" class="pchip" data-hk="' + k + '">' + l + " <small>" + here.filter(x => kindOf(x.i) === k).length + "</small></button>").join("") + "</div>" +
+        '<div class="pvs" id="hereList">' + here.map(row).join("") + "</div>" +
+        (c.LAT ? '<div class="aacts"><button type="button" class="btn line" data-showin="main" data-id="' + esc(c.ID) + '">See What\'s Here on the Map</button></div>' : "") : "");
+    box.querySelectorAll("[data-hk]").forEach(bt => bt.addEventListener("click", () => {
+      box.querySelectorAll("[data-hk]").forEach(x => x.classList.toggle("on", x === bt));
+      box.querySelectorAll("#hereList .pv").forEach(r => { r.hidden = !!bt.dataset.hk && r.dataset.kind !== bt.dataset.hk; });
+    }));
+    box.querySelectorAll("[data-story]").forEach(bt => bt.addEventListener("click", () => { location.hash = "#/story/" + encodeURIComponent(bt.dataset.story); }));
+    box.querySelectorAll("[data-gal]").forEach(bt => bt.addEventListener("click", () => openItem(c, ph.slice(+bt.dataset.gal).concat(ph.slice(0, +bt.dataset.gal)), "main")));
+    document.title = c.NAME + " · " + (T("brand") || placeName());
+  }
   function renderAllStories(series) { const l = storyList(series); $("allStoriesTitle").textContent = series || "All stories"; $("storiesAll").innerHTML = l.map(storyCard).join("") || '<p class="empty">No stories yet.</p>'; }
   R.tours = () => !TOURS.length ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Tours: none on the chosen map yet. This block hides itself until there are some.</p></div></section>' : "") :
-    '<section class="block" id="tours"><div class="wrap"><div class="head"><div><div class="eyebrow">Self-guided tours</div>' + e("toursTitle", "h2") + e("toursSub", "p", "sub") + '</div></div><div class="tours">' +
+    '<section class="block" id="tours"><div class="wrap"><div class="head"><div><div class="eyebrow">Tours and trails</div>' + e("toursTitle", "h2") + e("toursSub", "p", "sub") + '</div></div><div class="tours">' +
     TOURS.map(t => '<article class="tour"><div class="n">' + (t.type === "trail" ? "Trail" : "Tour") + (t.stops ? " · " + t.stops + " stops" : "") + "</div><h3>" + esc(t.title) + "</h3>" + (t.text ? "<p>" + esc(t.text) + "</p>" : "") + '<button class="btn solid" data-tour="' + esc(t.id) + '">Start this ' + (t.type === "trail" ? "trail" : "tour") + " →</button></article>").join("") + "</div></div></section>";
-  R.exhibits = () => !EX.length ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Exhibits: pick a map and category in the editor under Exhibit Cards and Tours. This block hides itself until there are some.</p></div></section>' : "") :
+  R.exhibits = () => !EX.length ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Exhibit Cards: pick a map and a category with this block\'s ⚙. This block hides itself until there are some.</p></div></section>' : "") :
     '<section class="block" id="exhibits"><div class="wrap">' + head("exEyebrow", "exTitle", "exSub") + '<div class="exhibits">' +
     EX.map((x, i) => { const ph = x.photos[0], bg = ph ? "background-image:url(" + esc(JSON.stringify(ph.full)) + ")" : "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
       return '<article class="ex" data-exhibit="' + esc(x.item.ID) + '" style="cursor:pointer"><div class="pic" style="' + bg + '">' + (ph ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + SVG.frame + "</svg>") + '</div><div class="txt"><h3>' + esc(x.item.NAME) + "</h3>" + ((x.item.BLURB || x.item.TEXT) ? "<p>" + esc(clip(x.item.BLURB || x.item.TEXT, 170)) + "</p>" : "") + '<button class="go" data-show="' + esc(x.item.ID) + '">See it on the map →</button></div></article>'; }).join("") + '</div><div class="swipe-hint">Swipe for more →</div></div></section>';
@@ -1197,8 +1305,8 @@ body.arrange .phbtn{display:flex}
     if (!inner && !arranging) return "";
     if (!inner) inner = '<section class="block"><div class="wrap"><p class="empty">' + esc(TYPES[b.type]) + ": nothing to show right now, so visitors don't see this block.</p></div></section>";
     const wide = WIDE_LAYOUTS.has(layout()), w = widthOf(b);
-    const sizes = arranging && wide ? '<span class="bsize" role="group" aria-label="Width">' + [1, 2, 3, 4].map(n => '<button type="button" data-w="' + esc(b.id) + "|" + n + '" class="' + (n === w ? "on" : "") + '" title="' + (n === 4 ? "Full width" : QUARTER[n] + " of the width") + '">' + QUARTER[n] + "</button>").join("") + "</span>" : "";
-    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <small>Drag</small></span><b draggable="true" data-grip="' + esc(b.id) + '">' + esc(TYPES[b.type] || b.type) + "</b>" + '<button type="button" data-info="' + esc(b.id) + '" title="What is this block?" aria-label="What is this block?">?</button>' + sizes + '<button type="button" data-up="' + esc(b.id) + '" title="Move up">↑</button><button type="button" data-down="' + esc(b.id) + '" title="Move down">↓</button><button type="button" data-set="' + esc(b.id) + '" title="Settings">⚙</button><button type="button" data-hide="' + esc(b.id) + '" title="' + (b.hidden ? "Show to visitors" : "Hide from visitors") + '">' + (b.hidden ? "Show" : "Hide") + '</button><button type="button" data-del="' + esc(b.id) + '" title="Delete">✕</button></div>' : "";
+    // while arranging: drag by the name, ⚙ for its settings, ⋯ for everything else (move, width, hide, what is this, delete)
+    const tools = arranging ? '<div class="btools"><span class="grip" draggable="true" data-grip="' + esc(b.id) + '" title="Drag to move">⋮⋮ <b>' + esc(TYPES[b.type] || b.type) + "</b></span>" + (b.hidden ? '<span class="bhid">Hidden</span>' : "") + '<button type="button" data-set="' + esc(b.id) + '" title="Settings" aria-label="Settings">⚙</button><button type="button" data-more="' + esc(b.id) + '" title="More" aria-label="More: move, width, hide, delete">⋯</button></div>' : "";
     const rsz = arranging && wide ? '<span class="rsz" data-rsz="' + esc(b.id) + '" title="Drag to make it wider or narrower" aria-hidden="true"></span>' : "";
     const bgs = blockBg(b);
     return '<div class="blk blk-' + b.type + (isFirst ? " first" : "") + (b.hidden ? " hidden-blk" : "") + (wide && +b.w ? " wq" + w : "") + (bgs ? " has-bg" : "") + '" data-blk="' + esc(b.id) + '" data-w="' + w + '" id="blk-' + esc(b.id) + '"' + (bgs ? ' style="' + esc(bgs) + '"' : "") + ">" + tools + inner + rsz + "</div>";
@@ -1271,8 +1379,8 @@ body.arrange .phbtn{display:flex}
   const NAV_DEFAULT = {          // type -> [where it goes, its usual menu words] for the blocks that are in the menu unless left out
     hero: () => ["#visit", "Visit"], hours: () => ["#visit-hours", "Visit"], map: () => ["#discover", T("navMap") || "Explore"],
     places: () => ["#map", T("placesEyebrow") && T("placesEyebrow") !== (T("navMap") || "Explore") ? T("placesEyebrow") : "Places"],
-    exhibits: () => ["#exhibits", T("exEyebrow") || "Exhibits"], stories: () => ["#stories", T("storiesEyebrow") || "Stories"], events: () => ["#events", "Events"],
-    plan: b => ["#blk-" + b.id, "Plan Your Visit"], cards: null, spots: b => ["#blk-" + b.id, "Photo Spots"], support: () => ["#support", "Support"]
+    exhibits: () => ["#exhibits", T("exEyebrow") || "Exhibits"], stories: () => ["#stories", T("storiesEyebrow") || "Stories"], events: () => ["#events", "Events"], tours: () => ["#tours", "Tours and Trails"],
+    plan: b => ["#blk-" + b.id, "Plan Your Visit"], cards: null, communities: b => ["#blk-" + b.id, "Communities"], spots: b => ["#blk-" + b.id, "Photo Spots"], support: () => ["#support", "Support"]
   };
   function eventCount() {        // happenings on now or starting within the next few days (the Events block's setting; 0 = no count)
     const b = blocks().find(x => x.type === "events" && !x.hidden), days = b && b.badge != null ? +b.badge : 7;
@@ -1306,13 +1414,14 @@ body.arrange .phbtn{display:flex}
   function openItem(item, photos, folder) {
     const c = (folder === "main" ? CATS.get(item.CATEGORY) : null) || {}, ph = photos || [];
     const yrs = [item.YEAR_START, item.YEAR_END].filter(Boolean).join("–");
-    const facts = [["Address", item.ADDRESS], ["Hours", item.HOURS && (() => { const w = window.ETSHours && window.ETSHours.parse(item.HOURS); if (!w) return esc(item.HOURS); const hs = window.ETSHours.status(w, wallNow()); return '<span class="po' + (hs.open ? " open" : "") + (hs.soon ? " soon" : "") + '"><i></i>' + esc(hs.text) + "</span><br>" + esc(window.ETSHours.format(w)); })()], ["Phone", item.PHONE && '<a href="tel:' + esc(item.PHONE.replace(/[^\d+]/g, "")) + '">' + esc(item.PHONE) + "</a>"], ["Website", item.WEBSITE && '<a href="' + esc(/^https?:/i.test(item.WEBSITE) ? item.WEBSITE : "https://" + item.WEBSITE) + '" target="_blank" rel="noopener">' + esc(item.WEBSITE.replace(/^https?:\/\//, "")) + "</a>"]].filter(f => f[1]);
+    const cmi = item.COMMUNITY && ITEMS.find(x => x.ID === item.COMMUNITY);
+    const facts = [["In", cmi && '<a href="#/community/' + encodeURIComponent(cmi.ID) + '" data-closemodal>' + esc(cmi.NAME) + " →</a>"], ["Address", item.ADDRESS], ["Hours", item.HOURS && (() => { const w = window.ETSHours && window.ETSHours.parse(item.HOURS); if (!w) return esc(item.HOURS); const hs = window.ETSHours.status(w, wallNow()); return '<span class="po' + (hs.open ? " open" : "") + (hs.soon ? " soon" : "") + '"><i></i>' + esc(hs.text) + "</span><br>" + esc(window.ETSHours.format(w)); })()], ["Phone", item.PHONE && '<a href="tel:' + esc(item.PHONE.replace(/[^\d+]/g, "")) + '">' + esc(item.PHONE) + "</a>"], ["Website", item.WEBSITE && '<a href="' + esc(/^https?:/i.test(item.WEBSITE) ? item.WEBSITE : "https://" + item.WEBSITE) + '" target="_blank" rel="noopener">' + esc(item.WEBSITE.replace(/^https?:\/\//, "")) + "</a>"]].filter(f => f[1]);
     const m = $("itemModal");
     m.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(item.NAME) + '"><button type="button" class="x" data-close aria-label="Close">✕</button>' +
       (ph.length ? '<div class="ph" id="imPh" style="background-image:url(' + esc(JSON.stringify(ph[0].full)) + ')"></div>' + (ph.length > 1 ? '<div class="thumbs">' + ph.map((p, i) => '<button type="button" class="' + (i ? "" : "on") + '" data-ph="' + i + '" style="background-image:url(' + esc(JSON.stringify(p.thumb)) + ')" aria-label="Photo ' + (i + 1) + '"></button>').join("") + "</div>" : "") : "") +
       '<div class="in">' + (c.LABEL ? '<div class="cat"><i style="background:' + esc(c.COLOR || "var(--accent)") + '"></i>' + esc(c.LABEL) + "</div>" : "") + "<h3>" + esc(item.NAME) + "</h3>" + (yrs ? '<div class="yrs">' + esc(yrs) + "</div>" : "") +
       ((item.TEXT || item.BLURB) ? '<div class="body">' + paragraphs(item.TEXT || item.BLURB) + "</div>" : "") +
-      (facts.length ? '<dl class="facts">' + facts.map(f => "<dt>" + f[0] + "</dt><dd>" + (f[0] === "Phone" || f[0] === "Website" || f[0] === "Hours" ? f[1] : esc(f[1])) + "</dd>").join("") + "</dl>" : "") +
+      (facts.length ? '<dl class="facts">' + facts.map(f => "<dt>" + f[0] + "</dt><dd>" + (f[0] === "Phone" || f[0] === "Website" || f[0] === "Hours" || f[0] === "In" ? f[1] : esc(f[1])) + "</dd>").join("") + "</dl>" : "") +
       '<div class="acts"><button type="button" class="btn solid" data-showin="' + esc(folder) + '" data-id="' + esc(item.ID) + '">' + svg(SVG.pin) + " See It on the Map</button>" + (item.INSIDE ? '<button type="button" class="btn ghost" data-explore="' + esc(String(item.INSIDE).toLowerCase()) + '">Step Inside</button>' : "") + "</div></div></div>";
     m.querySelectorAll("[data-ph]").forEach(bn => bn.addEventListener("click", () => { $("imPh").style.backgroundImage = "url(" + JSON.stringify(ph[+bn.dataset.ph].full) + ")"; m.querySelectorAll("[data-ph]").forEach(x => x.classList.toggle("on", x === bn)); }));
     modalFrom = document.activeElement; m.hidden = false; document.body.classList.add("ov-open"); setTimeout(() => m.querySelector(".x").focus(), 30);
@@ -1369,6 +1478,7 @@ body.arrange .phbtn{display:flex}
     const po = t.closest("[data-planopen]"); if (po) { const st = planState[po.dataset.planopen]; if (st) { st.open = !st.open; renderBlocks(); } return; }
     const pm = t.closest("[data-planmore]"); if (pm) { const [id, code] = pm.dataset.planmore.split("|"), st = planState[id]; if (st) { st.more.has(code) ? st.more.delete(code) : st.more.add(code); renderBlocks(); } return; }
     const sh = t.closest("[data-shuffle]"); if (sh) { const b = blocks().find(x => x.id === sh.dataset.shuffle); if (b) { pick(b, true); renderBlocks(); } return; }
+    if (t.closest("[data-closemodal]")) closeItem();          // a link inside the pop-up card: close the card, then follow it
     const it = t.closest("[data-item]"); if (it) { const i = ITEMS.find(x => x.ID === it.dataset.item); if (i) openItem(i, mainPhotos(i.ID), "main"); return; }
     const exh = t.closest("[data-exhibit]"); if (exh && !t.closest("[data-show]")) { const x = EX.find(y => y.item.ID === exh.dataset.exhibit); if (x) openItem(x.item, x.photos, x.folder); return; }
     const si = t.closest("[data-showin]"); if (si) { openMap(si.dataset.showin, { place: si.dataset.id }, titleFor(si.dataset.showin)); return; }
@@ -1386,7 +1496,8 @@ body.arrange .phbtn{display:flex}
       if (!arranging) return;
       const t = ev.target, b = sel => t.closest(sel);
       let x;
-      if ((x = b("[data-info]"))) { ev.stopPropagation(); infoPop(x, x.dataset.info); }
+      if ((x = b("[data-more]"))) { ev.stopPropagation(); morePop(x, x.dataset.more); }
+      else if ((x = b("[data-info]"))) { ev.stopPropagation(); infoPop(x, x.dataset.info); }
       else if ((x = b("[data-w]")) && x.tagName === "BUTTON") { const [id, n] = x.dataset.w.split("|"); A().setBlockField(id, "w", +n); }
       else if ((x = b("[data-up]"))) { A().moveBlock(x.dataset.up, -1); }
       else if ((x = b("[data-down]"))) { A().moveBlock(x.dataset.down, 1); }
@@ -1459,6 +1570,23 @@ body.arrange .phbtn{display:flex}
     m.addEventListener("click", ev => { if (ev.target.closest("[data-openset]")) { api().openBlock(id); m.remove(); } ev.stopPropagation(); });
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
   }
+  // ⋯ on a block: move it, size it (Bento and Magazine), hide it, read what it is, or delete it
+  function morePop(anchor, id) {
+    $$(".addmenu").forEach(x => x.remove());
+    const bl = blocks().find(z => z.id === id); if (!bl) return;
+    const i = blocks().indexOf(bl), w = widthOf(bl), m = document.createElement("div"); m.className = "addmenu morepop";
+    m.innerHTML = '<button type="button" data-act="up"' + (i === 0 ? " disabled" : "") + ">↑ Move Up</button>" + '<button type="button" data-act="down"' + (i === blocks().length - 1 ? " disabled" : "") + ">↓ Move Down</button>" +
+      (WIDE_LAYOUTS.has(layout()) ? '<div class="mwid"><span>Width</span>' + [1, 2, 3, 4].map(n => '<button type="button" data-act="w" data-n="' + n + '" class="' + (n === w ? "on" : "") + '">' + QUARTER[n] + "</button>").join("") + "</div>" : "") +
+      '<button type="button" data-act="hide">' + (bl.hidden ? "Show to Visitors" : "Hide from Visitors") + "</button>" + '<button type="button" data-act="info">What Is This Block?</button>' + '<button type="button" data-act="del">Delete</button>';
+    document.body.appendChild(m); place(m, anchor);
+    m.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t || t.disabled) return; ev.stopPropagation(); ev.preventDefault();
+      const act = t.dataset.act;
+      if (act === "info") { infoPop(anchor, id); return; }
+      m.remove();
+      if (act === "up") api().moveBlock(id, -1); else if (act === "down") api().moveBlock(id, 1); else if (act === "hide") api().toggleBlock(id); else if (act === "del") api().deleteBlock(id); else if (act === "w") api().setBlockField(id, "w", +t.dataset.n);
+    });
+    setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
+  }
   function place(m, anchor) {
     const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
     m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left)) + "px";
@@ -1469,7 +1597,14 @@ body.arrange .phbtn{display:flex}
     const m = document.createElement("div"); m.className = "addmenu";
     const used = new Set(blocks().map(b => b.type)), many = new Set(["text", "photo", "map", "cards"]);
     const { types, info } = blockInfo();
-    m.innerHTML = Object.entries(TYPES).filter(([k]) => many.has(k) || !used.has(k)).map(([k, v]) => '<button type="button" data-addtype="' + k + '">' + esc(types[k] || v) + (info[k] ? "<small>" + esc(info[k][0]) + "</small>" : "") + "</button>").join("") || "<small>Every block is already on the page.</small>";
+    // three groups: blocks that fill themselves from the map, blocks with your own words and pictures, and blocks for inside maps (museums, buildings)
+    const GROUPS = [["From your map (they update themselves)", ["map", "whatsOn", "events", "stories", "communities", "plan", "spots", "tours", "hours"]],
+      ["Your own words and pictures", ["hero", "text", "cards", "photo", "contact"]],
+      ["Inside maps: museums and buildings", ["places", "exhibits"], "For a map with an inside view of a building, like a museum. Make one in the Items panel: open a place, then Inside This Place."]];
+    const btn = ([k, v]) => '<button type="button" data-addtype="' + k + '">' + esc(types[k] || v) + (info[k] ? "<small>" + esc(info[k][0]) + "</small>" : "") + "</button>";
+    const avail = k => TYPES[k] && (many.has(k) || !used.has(k)), seen = new Set();
+    m.innerHTML = GROUPS.map(([title, keys, note]) => { const l = keys.filter(avail); l.forEach(k => seen.add(k)); return l.length ? '<div class="amg"><h5>' + esc(title) + "</h5>" + (note ? '<p class="amnote">' + esc(note) + "</p>" : "") + l.map(k => btn([k, TYPES[k]])).join("") + "</div>" : ""; }).join("") +
+      Object.entries(TYPES).filter(([k]) => avail(k) && !seen.has(k) && k !== "support").map(btn).join("") || "<small>Every block is already on the page.</small>";
     document.body.appendChild(m);
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + "px"; m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px";
     m.addEventListener("click", ev => { const b = ev.target.closest("[data-addtype]"); if (b) { api().addBlock(b.dataset.addtype, index); m.remove(); } });
@@ -1483,9 +1618,11 @@ body.arrange .phbtn{display:flex}
   function scrollToEl(el) { const h = document.querySelector("header.site"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (h ? h.offsetHeight : 0) + 1 }); }
   function route() {
     if (ovOpen) return;
-    const h = location.hash, sm = /^#\/story\/(.+)$/.exec(h), am = /^#\/stories(?:\/(.+))?$/.exec(h);
-    const view = h === "#/events" ? "view-events" : sm ? "view-story" : am ? "view-stories" : "home", changed = $(view).hidden;
-    ["home", "view-events", "view-story", "view-stories"].forEach(id => $(id).hidden = id !== view);
+    const h = location.hash, sm = /^#\/story\/(.+)$/.exec(h), am = /^#\/stories(?:\/(.+))?$/.exec(h), cm = /^#\/community\/([^/]+)(\/here)?$/.exec(h), ca = h === "#/communities";
+    const view = h === "#/events" ? "view-events" : sm ? "view-story" : am ? "view-stories" : cm ? "view-community" : ca ? "view-communities" : "home", changed = $(view).hidden;
+    ["home", "view-events", "view-story", "view-stories", "view-community", "view-communities"].forEach(id => $(id).hidden = id !== view);
+    if (ca) { renderAllCommunities(); window.scrollTo(0, 0); return; }
+    if (cm) { renderCommunity(decodeURIComponent(cm[1])); const t = cm[2] && $("commHere"); if (t) setTimeout(() => window.scrollTo(0, t.getBoundingClientRect().top + scrollY - 90), 30); else window.scrollTo(0, 0); return; }
     if (sm) { renderStory(decodeURIComponent(sm[1])); window.scrollTo(0, 0); return; }
     if (am) { renderAllStories(am[1] ? decodeURIComponent(am[1]) : ""); window.scrollTo(0, 0); return; }
     if (W && W.text) document.title = T("brand") || placeName() || "Welcome";
