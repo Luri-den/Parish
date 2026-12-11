@@ -113,7 +113,7 @@
     linkCopied: "Link copied", more: "More", shareMap: "Share This Map", openFull: "Open Full Map",
     emptyTitle: "This map is ready to be set up", emptyText: "Open the editor to choose your area and add your first places.",
     since: "Since {y}", listen: "Listen", watch: "Watch", transcript: "Transcript", group: "Group",
-    photoSpot: "Photo Spot", story: "Story", about: "About", usOnly: "Only available for places in the United States",
+    photoSpot: "Photo Spot", story: "Story", storiesSpots: "Stories & Photo Spots", whatsHere: "What's Here", alsoShow: "Also show", about: "About", usOnly: "Only available for places in the United States",
     hours: "Hours", address: "Address", home: "Back to Start View", exitEvent: "Back to Main Map", exitShort: "Exit", seeMore: "See More", eventMap: "Event Map",
     memory: "Do you have a memory of this place? Share it", happening: "Happening", tour: "Tour", trail: "Trail", placeList: "List of Places", skipList: "Skip to the List of Places", series: "Series: {name}", ofN: "{n} of {total}", legend: "Legend", stepInside: "Step Inside", inside: "Inside",
     tags: "Tags", tagsAll: "Show All", tagNone: "Nothing has those tags.", tagNoneAll: "Nothing has all of those tags.", tagShowing: "Showing {n} tagged {tags}", tagWord: "Tag", tagCount: "{n} places", tagCountOne: "1 place", tagMatchAll: "Has every checked tag", tagMatchAny: "Has any checked tag",
@@ -476,7 +476,8 @@
   const MARKERS = new Map();     // item ID -> { marker, el }
   const FILTERS = [];            // extra rules from feature files (which floor of a building is showing)
   let OPEN_GROUP = null;
-  let HIDDEN = new Set(store.get("hidden_cats", []));
+  // a picture of the map (for the website) shows what a first-time visitor sees, not this browser's own switches
+  let HIDDEN = new Set(STILL ? [] : store.get("hidden_cats", []));
   // Search Tags: a place can have many. The Tags button filters by them: any checked tag, or every one (TAG_MATCH = all).
   let TAG_ON = new Set();
   const tagLabel = code => { const t = DATA.tags.get(code); return (t && t.LABEL) || String(code).replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()); };
@@ -509,7 +510,7 @@
 
   function markerEl(it) {
     const el = document.createElement("button");
-    el.className = "mk mk-" + it.kind + (yes(it.MAJOR) ? " mk-major" : "") + (it.PART_OF ? " mk-member" : "") + (it.members.length ? " mk-group" : "");
+    el.className = "mk mk-" + it.kind + (FIXED[it.kind] && !it.CATEGORY && !it.ICON && !it.members.length ? " mk-plain" : "") + (yes(it.MAJOR) ? " mk-major" : "") + (it.PART_OF ? " mk-member" : "") + (it.members.length ? " mk-group" : "");
     el.type = "button";
     el.setAttribute("aria-label", it.NAME || it.ID);
     const color = colorFor(it);
@@ -578,10 +579,19 @@
     refreshMarkerVisibility();
   }
   function membersAlwaysShown(g) { return String(g.SHOW_MEMBERS || SITE.SHOW_MEMBERS || "").toLowerCase() === "always" && map && map.getZoom() >= 15; }
+  // Stories and photo spots with no category wait until the map is zoomed in (SPOTS_AT in site.csv: blank = town level, "close" = street level,
+  // "always"), unless the visitor turns them on with the Stories & Photo Spots chip. One that's open, searched for or linked to always shows.
+  const isPlain = it => !!FIXED[it.kind] && !it.CATEGORY && !it.ICON && !it.members.length;
+  const spotsZoom = () => { const v = String(SITE.SPOTS_AT || "").toLowerCase(); return v === "always" ? 0 : v === "close" ? 15 : +v > 0 ? +v : 13; };
+  let SPOTS_ON = !STILL && !!store.get("spots_on", false);
+  const spotsWaiting = () => !SPOTS_ON && spotsZoom() > 0 && map && map.getZoom() < spotsZoom();
+  function setSpotsOn(v) { SPOTS_ON = v; store.set("spots_on", v); refreshMarkerVisibility(); renderControls(); }
   function refreshMarkerVisibility() {
+    const wait = spotsWaiting();
     MARKERS.forEach(({ el }, id) => {
       const it = DATA.byId.get(id);
       let show = !HIDDEN.has(it.CATEGORY || "") && tagOk(it) && FILTERS.every(f => f(it));
+      if (wait && isPlain(it) && SHEET.item !== it) show = false;
       if (it.PART_OF) { const g = DATA.byId.get(it.PART_OF); show = show && (OPEN_GROUP === g || membersAlwaysShown(g)); }
       el.hidden = !show;
       el.classList.toggle("is-open", it === OPEN_GROUP);
@@ -696,11 +706,22 @@
   };
   const svgI = (k, cls) => '<svg class="' + (cls || "i") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>";
   // Text for cards and stories: a blank line starts a paragraph, a line starting with ## is a heading, **words** are bold
-  function paragraphs(t) {
-    return String(t || "").split(/\n\s*\n/).map(p => {
-      const m = /^#{2,3}\s+(.+)/.exec(p.trim());
-      if (m && !m[1].includes("\n")) return '<h4 class="c-h">' + bold(esc(m[1])) + "</h4>";
-      return "<p>" + bold(esc(p)).replace(/\n/g, "<br>") + "</p>";
+  const isCommunity = it => { const c = DATA.cats.get(it.CATEGORY || ""); return !!c && yes(c.COMMUNITIES); };
+  function whatsHere(c) {
+    const reach = (v => v >= 0 ? v : 3)(parseFloat(SITE.NEARBY_MILES)), r = x => x * Math.PI / 180, out = [];
+    const mi = (a, b) => { const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng), h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(h)); };
+    DATA.items.forEach(m => {
+      if (m === c || isCommunity(m)) return;
+      const d = c.hasPos && m.hasPos ? mi(c, m) : null, mine = m.COMMUNITY === c.ID;
+      if (mine || (d != null && d <= reach && !m.COMMUNITY)) out.push({ m, d });
+    });
+    return out.sort((a, b) => (a.d == null ? -1 : a.d) - (b.d == null ? -1 : b.d));
+  }
+  function paragraphs(t) {        // a blank line starts a paragraph; a line starting ## is a heading (with or without a blank line after it); **bold**
+    return String(t || "").split(/\n\s*\n/).map(blk => {
+      const out = [], buf = [], flush = () => { if (buf.length && buf.join("").trim()) out.push("<p>" + bold(esc(buf.join("\n").trim())).replace(/\n/g, "<br>") + "</p>"); buf.length = 0; };
+      blk.split("\n").forEach(l => { const m = /^\s*#{2,3}\s+(.+)$/.exec(l); if (m) { flush(); out.push('<h4 class="c-h">' + bold(esc(m[1].trim())) + "</h4>"); } else buf.push(l); });
+      flush(); return out.join("");
     }).join("");
   }
   const bold = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -740,6 +761,7 @@
     if (it.HOURS) info.push('<div class="row">' + svgI("clock") + "<span>" + esc(it.HOURS) + "</span></div>");
     if (it.ADDRESS) info.push('<div class="row">' + svgI("place") + "<span>" + esc(it.ADDRESS) + "</span></div>");
     if (it.PART_OF) { const g = DATA.byId.get(it.PART_OF); if (g) info.push('<div class="row">' + svgI("group") + "<span>" + esc(L("partOf")) + ' <button type="button" class="linkish" data-open="' + esc(g.ID) + '">' + esc(g.NAME || g.ID) + "</button></span></div>"); }
+    if (it.COMMUNITY) { const cm = DATA.byId.get(it.COMMUNITY); if (cm) info.push('<div class="row">' + svgI("place") + '<span>In <button type="button" class="linkish" data-open="' + esc(cm.ID) + '">' + esc(cm.NAME || cm.ID) + "</button></span></div>"); }
     if (it.ORG) info.push('<div class="row">' + svgI("group") + "<span>" + esc(it.ORG) + "</span></div>");
     if (info.length) parts.push('<div class="c-info">' + info.join("") + "</div>");
 
@@ -747,6 +769,10 @@
       parts.push('<div class="c-members">' + it.members.map(m =>
         '<button type="button" class="member" data-open="' + esc(m.ID) + '"><span class="m-dot" style="background:' + esc(colorFor(m)) + '"></span><span>' + esc(m.NAME || m.ID) + "</span></button>").join("") + "</div>");
     }
+    // a community: what's here (everything that says In Community: this one, plus anything else within NEARBY_MILES), nearest first
+    const here = isCommunity(it) ? whatsHere(it) : [];
+    if (here.length) parts.push('<div class="c-here"><div class="cs-head">' + esc(L("whatsHere")) + " (" + here.length + ')</div><div class="c-members">' + here.slice(0, 40).map(({ m, d }) =>
+      '<button type="button" class="member" data-open="' + esc(m.ID) + '"><span class="m-dot" style="background:' + esc(colorFor(m)) + '"></span><span>' + esc(m.NAME || m.ID) + (m.kind === "story" ? " · story" : m.kind === "photospot" ? " · photo spot" : "") + (d != null && d >= 0.1 ? ' <small style="opacity:.6">' + (d < 10 ? d.toFixed(1) : Math.round(d)) + " mi</small>" : "") + "</span></button>").join("") + "</div></div>");
     const om = otherMedia(it);
     if (om.length) {
       parts.push('<div class="c-media">' + om.map((m, i) => {
@@ -841,7 +867,7 @@
 
   function openCard(it, how) {
     if (HL && !HL.has(it.ID)) highlight(null);
-    SHEET.item = it;
+    SHEET.item = it; if (isPlain(it) && spotsWaiting()) refreshMarkerVisibility();
     const body = $("sheetBody");
     body.innerHTML = cardHtml(it);
     body.scrollTop = 0;
@@ -878,7 +904,7 @@
     document.addEventListener("keydown", key, true);
     draw(); document.body.appendChild(box); box.focus();
   }
-  function closeSheet() { SHEET.item = null; setSheet("closed"); setUrl({ place: null }); highlight(null); if (SHEET.onClose) { const f = SHEET.onClose; SHEET.onClose = null; f(); } }
+  function closeSheet() { const was = SHEET.item; SHEET.item = null; if (was && isPlain(was) && spotsWaiting()) refreshMarkerVisibility(); setSheet("closed"); setUrl({ place: null }); highlight(null); if (SHEET.onClose) { const f = SHEET.onClose; SHEET.onClose = null; f(); } }
   // Show any content in the card (used by feature files such as Happenings)
   function openSheetHtml(html, wire, state) {
     SHEET.item = null; SHEET.onClose = null;
@@ -976,22 +1002,30 @@
   RENDER.home = () => roundBtn(L("home"), '<path d="M4 11l8-7 8 7"></path><path d="M6 10v10h12V10"></path>', () => { closeMenus(); if (SHEET.state !== "closed") closeSheet(); OPEN_GROUP = null; GROUP_VIEW = null; refreshMarkerVisibility(); goHome(true); });
   RENDER.share = () => roundBtn(L("shareMap"), ICON.share, () => shareLink(null));
   RENDER.about = () => (SITE.EVENT_TEXT || SITE.EVENT_TITLE) ? pillBtn(SITE.EVENT_BUTTON || L("about"), openAbout) : null;
+  const spotsChip = () => spotsZoom() > 0 && DATA.items.some(isPlain);
+  // the category switches: the usual categories, then "Also show" for the ones that start off (like Food or Lodging) and Stories & Photo Spots
+  const startsOff = c => yes(c.START_OFF);
   RENDER.categories = zone => {
-    const cats = [...DATA.cats.values()].filter(c => DATA.items.some(i => i.CATEGORY === c.CODE));
-    if (cats.length < 2) return null;
-    if ((SITE.CATEGORY_STYLE || "").toLowerCase() === "dropdown" || zone === "RIGHT" || zone === "LEFT") return pillBtn(L("categories") + " ▾", e => openCategoryMenu(e.currentTarget, cats));
+    const cats = [...DATA.cats.values()].filter(c => DATA.items.some(i => i.CATEGORY === c.CODE)), main = cats.filter(c => !startsOff(c)), extra = cats.filter(startsOff);
+    if (cats.length < 2 && !spotsChip()) return null;
+    if ((SITE.CATEGORY_STYLE || "").toLowerCase() === "dropdown" || zone === "RIGHT" || zone === "LEFT") { const off = main.filter(c => HIDDEN.has(c.CODE)).length; return pillBtn(L("categories") + (off ? " · " + off + " off" : "") + " ▾", e => openCategoryMenu(e.currentTarget, cats)); }
     const row = document.createElement("div"); row.className = "chips";
-    const all = document.createElement("button"); all.type = "button"; all.className = "chip" + (HIDDEN.size ? "" : " on"); all.textContent = L("all");
-    all.addEventListener("click", () => { HIDDEN.clear(); saveHidden(); });
+    const all = document.createElement("button"); all.type = "button"; all.className = "chip" + (main.some(c => HIDDEN.has(c.CODE)) ? "" : " on"); all.textContent = L("all");
+    all.addEventListener("click", () => { main.forEach(c => HIDDEN.delete(c.CODE)); saveHidden(); });
     row.appendChild(all);
-    cats.forEach(c => {
-      const b = document.createElement("button"); b.type = "button";
-      b.className = "chip" + (HIDDEN.has(c.CODE) ? " off" : "");
-      b.setAttribute("aria-pressed", HIDDEN.has(c.CODE) ? "false" : "true");
-      b.innerHTML = '<span class="dot" style="background:' + esc(c.COLOR || "#888") + '"></span>' + esc(c.LABEL || c.CODE);
-      b.addEventListener("click", () => { HIDDEN.has(c.CODE) ? HIDDEN.delete(c.CODE) : HIDDEN.add(c.CODE); saveHidden(); });
-      row.appendChild(b);
-    });
+    const chip = (label, color, on, click, title, isExtra) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (isExtra ? " extra" : "") + (on ? "" : " off");
+      b.setAttribute("aria-pressed", String(on)); if (title) b.title = title;
+      b.innerHTML = (isExtra && !on ? '<span class="plus">+</span>' : "") + '<span class="dot" style="background:' + esc(color) + '"></span>' + esc(label);
+      b.addEventListener("click", click); row.appendChild(b);
+    };
+    const toggle = c => () => { HIDDEN.has(c.CODE) ? HIDDEN.delete(c.CODE) : HIDDEN.add(c.CODE); saveHidden(); };
+    main.forEach(c => chip(c.LABEL || c.CODE, c.COLOR || "#888", !HIDDEN.has(c.CODE), toggle(c)));
+    if (spotsChip() || extra.length) {
+      const lab = document.createElement("span"); lab.className = "chip-label"; lab.textContent = L("alsoShow"); row.appendChild(lab);
+      if (spotsChip()) chip(L("storiesSpots"), FIXED.story.color, SPOTS_ON, () => setSpotsOn(!SPOTS_ON), SPOTS_ON ? "Showing at every zoom" : "They appear as you zoom in. Tap to show them now.", true);
+      extra.forEach(c => chip(c.LABEL || c.CODE, c.COLOR || "#888", !HIDDEN.has(c.CODE), toggle(c), "", true));
+    }
     return row;
   };
   RENDER.tags = () => {
@@ -1095,6 +1129,7 @@
   // A visitor who turns one on keeps it on; a category marked later still starts off for them the first time.
   function startOff() {
     const off = [...DATA.cats.values()].filter(c => yes(c.START_OFF)).map(c => c.CODE), seen = new Set(store.get("off_seen", []));
+    if (STILL) { off.forEach(c => HIDDEN.add(c)); return; }
     const fresh = off.filter(c => !seen.has(c)); if (!fresh.length) return;
     fresh.forEach(c => HIDDEN.add(c)); store.set("hidden_cats", [...HIDDEN]); store.set("off_seen", [...seen, ...fresh]);
   }
@@ -1126,11 +1161,15 @@
       pop => pop.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { setBaseStyle(b.dataset.k); store.set("mapstyle", b.dataset.k); closeMenus(); })));
   }
   function openCategoryMenu(anchor, cats) {
+    const main = cats.filter(c => !startsOff(c)), extra = cats.filter(startsOff);
+    const row = c => '<button type="button" class="menu-item" data-c="' + esc(c.CODE) + '"><span class="dot" style="background:' + esc(c.COLOR || "#888") + '"></span>' + esc(c.LABEL || c.CODE) + (HIDDEN.has(c.CODE) ? "" : '<span class="tick">✓</span>') + "</button>";
     showMenu(anchor, () => '<div class="menu-title">' + esc(L("categories")) + "</div>" +
-      '<button type="button" class="menu-item" data-all="1">' + esc(L("all")) + (HIDDEN.size ? "" : '<span class="tick">✓</span>') + "</button>" +
-      cats.map(c => '<button type="button" class="menu-item" data-c="' + esc(c.CODE) + '"><span class="dot" style="background:' + esc(c.COLOR || "#888") + '"></span>' + esc(c.LABEL || c.CODE) + (HIDDEN.has(c.CODE) ? "" : '<span class="tick">✓</span>') + "</button>").join(""),
+      '<button type="button" class="menu-item" data-all="1">' + esc(L("all")) + (main.some(c => HIDDEN.has(c.CODE)) ? "" : '<span class="tick">✓</span>') + "</button>" + main.map(row).join("") +
+      (spotsChip() || extra.length ? '<div class="menu-title">' + esc(L("alsoShow")) + "</div>" +
+        (spotsChip() ? '<button type="button" class="menu-item" data-spots="1"><span class="dot" style="background:' + FIXED.story.color + '"></span>' + esc(L("storiesSpots")) + (SPOTS_ON ? '<span class="tick">✓</span>' : '<small style="margin-left:auto;opacity:.6">when zoomed in</small>') + "</button>" : "") + extra.map(row).join("") : ""),
       pop => {
-        pop.querySelector("[data-all]").addEventListener("click", () => { HIDDEN.clear(); saveHidden(); });
+        pop.querySelector("[data-all]").addEventListener("click", () => { main.forEach(c => HIDDEN.delete(c.CODE)); saveHidden(); });
+        const sp = pop.querySelector("[data-spots]"); if (sp) sp.addEventListener("click", () => { setSpotsOn(!SPOTS_ON); closeMenus(); });
         pop.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { const c = b.dataset.c; HIDDEN.has(c) ? HIDDEN.delete(c) : HIDDEN.add(c); saveHidden(); }));
       });
   }
@@ -1204,7 +1243,7 @@
     else if (it.members.length) OPEN_GROUP = it;
     else OPEN_GROUP = null;
     refreshMarkerVisibility();
-    if (map && it.hasPos) map.easeTo({ center: [it.lng, it.lat], zoom: Math.max(map.getZoom(), 16), padding: { bottom: sheetPad(), top: 120, left: desktop() ? 420 : 0, right: 0 }, duration: REDUCED ? 0 : 700 });
+    if (map && it.hasPos) map.easeTo({ center: [it.lng, it.lat], zoom: isCommunity(it) ? Math.max(map.getZoom(), 14) : Math.max(map.getZoom(), 16), padding: { bottom: sheetPad(), top: 120, left: desktop() ? 420 : 0, right: 0 }, duration: REDUCED ? 0 : 700 });
     document.dispatchEvent(new CustomEvent("ets:goto", { detail: { item: it } }));   // an indoor plan switches to the item's floor
     openCard(it, how);
   }

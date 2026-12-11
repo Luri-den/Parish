@@ -68,7 +68,7 @@
     media.filter(m => m.KIND !== "video" && m.FILE && !files.has(m.FILE) && !/^https?:/i.test(m.FILE)).forEach(m => problem("media lists " + m.FILE + " for " + m.ITEM_ID + ", but that file isn't in the folder."));
 
     // categories, icons and shapes
-    const cats = (await csv("categories.csv") || []).map(r => ({ CODE: r.CODE, LABEL: r.LABEL, COLOR: r.COLOR, ICON: r.ICON, SHAPE: r.SHAPE, FILL: r.FILL, FILL_COLOR: r.FILL_COLOR, FILL_COLOR2: r.FILL_COLOR2, RANKED: r.RANKED, START_OFF: r.START_OFF }));
+    const cats = (await csv("categories.csv") || []).map(r => ({ CODE: r.CODE, LABEL: r.LABEL, COLOR: r.COLOR, ICON: r.ICON, SHAPE: r.SHAPE, FILL: r.FILL, FILL_COLOR: r.FILL_COLOR, FILL_COLOR2: r.FILL_COLOR2, RANKED: r.RANKED, START_OFF: r.START_OFF, COMMUNITIES: r.COMMUNITIES }));
     const icons = { icons: Object.assign({}, (ED.data.icons && ED.data.icons.icons) || {}), shapes: Object.assign({}, (ED.data.icons && ED.data.icons.shapes) || {}) };
     if (has("icons.js")) {
       try {

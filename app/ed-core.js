@@ -51,8 +51,8 @@
   ED.BASE = BASE; ED.EVENT = EVENT; ED.SAMPLE = SAMPLE;
   const COLS = {
     "site.csv": ["KEY", "VALUE"],
-    "items.csv": ["ID", "KIND", "PART_OF", "NAME", "OTHER_NAMES", "ADDRESS", "YEAR_START", "YEAR_END", "LAT", "LONG", "CATEGORY", "MAJOR", "TEXT", "BLURB", "SOURCE", "CREDIT", "SERIES", "ORDER", "CHECKIN", "RADIUS", "INSIDE", "FLOOR", "ICON", "ICON_COLOR", "EFFECT", "WEBSITE", "PHONE", "HOURS", "ORG", "SHAPE", "SHOW_MEMBERS", "MEMORY_LINK", "TAGS", "STAFF_NOTE"],
-    "categories.csv": ["CODE", "LABEL", "COLOR", "ICON", "SHAPE", "FILL", "FILL_COLOR", "FILL_COLOR2", "RANKED", "START_OFF"],
+    "items.csv": ["ID", "KIND", "PART_OF", "NAME", "OTHER_NAMES", "ADDRESS", "YEAR_START", "YEAR_END", "LAT", "LONG", "CATEGORY", "MAJOR", "TEXT", "BLURB", "SOURCE", "CREDIT", "SERIES", "ORDER", "CHECKIN", "RADIUS", "INSIDE", "FLOOR", "ICON", "ICON_COLOR", "EFFECT", "WEBSITE", "PHONE", "HOURS", "ORG", "SHAPE", "SHOW_MEMBERS", "MEMORY_LINK", "TAGS", "STAFF_NOTE", "COMMUNITY"],
+    "categories.csv": ["CODE", "LABEL", "COLOR", "ICON", "SHAPE", "FILL", "FILL_COLOR", "FILL_COLOR2", "RANKED", "START_OFF", "COMMUNITIES"],
     "media.csv": ["ITEM_ID", "ORDER", "KIND", "FILE", "THUMB", "CAPTION", "CREDIT", "TRANSCRIPT", "SECONDS", "ANIMATION"],
     "passport.csv": ["TYPE", "ID", "TITLE", "CATEGORY", "ICON", "STARS", "RANKS", "NEEDS", "HINT", "BUTTON", "SCOPE", "TARGET", "COUNT", "REWARD", "CODE", "ORDER"],
     "tags.csv": ["CODE", "LABEL", "GROUP"],
@@ -765,7 +765,7 @@
       '<label class="ed-field"><span class="ed-label">Folder in the Repository</span><input class="ed-input" name="folder" value="' + esc(gh.folder || "") + '" placeholder="blank if the map is at the top"></label></div>' +
       '<label class="ed-field"><span class="ed-label">Access Token</span><input class="ed-input" name="token" type="password" value="' + esc(gh.token || "") + '" autocomplete="off"><small class="ed-help">A GitHub fine-grained token with Contents: Read and Write for this repository. It never leaves this device except to talk to GitHub.</small></label>' +
       '<label class="ed-toggle"><input type="checkbox" name="remember"' + (gh.remember === false ? "" : " checked") + '><span class="ed-switch"></span><span class="ed-tl"><b>Remember the Token on This Computer</b><small>Turn off on a shared or public computer: it\'s then forgotten when this tab closes.</small></span></label>' +
-      '<div class="ed-btnrow"><button type="button" class="ed-btn" data-test="1">Test the Connection</button><button type="button" class="ed-btn" data-restore="1">Restore…</button><button type="button" class="ed-btn" data-forget="1">Forget the Token</button></div></div>' +
+      '<div class="ed-btnrow"><button type="button" class="ed-btn" data-test="1">Test the Connection</button><button type="button" class="ed-btn" data-restore="1">Restore…</button><button type="button" class="ed-btn" data-update="1">Update the Program…</button><button type="button" class="ed-btn" data-forget="1">Forget the Token</button></div></div>' +
       '<div class="ed-target" data-for="zip"><p class="ed-note">A ZIP works with any web host: upload its files through your host\'s file manager or FTP, keeping the folders.</p>' +
       '<label class="ed-toggle"><input type="checkbox" name="whole"><span class="ed-switch"></span><span class="ed-tl"><b>The Whole Site</b><small>Off: only the changed files. On: every file, for a brand-new host.</small></span></label></div>' +
       '<div class="ed-prog" hidden><div class="pp-bar"><span></span></div><small></small></div>' +
@@ -785,6 +785,7 @@
       const say = (t, pct) => { prog.hidden = false; msg.textContent = t; if (pct != null) bar.style.width = pct + "%"; };
       m.querySelector("[data-test]").addEventListener("click", async () => { const v = read(); try { await gh(v, "GET", ""); say("Connected to " + v.owner + "/" + v.repo + ".", 100); } catch (e) { say(e.message, 0); } });
       m.querySelector("[data-restore]").addEventListener("click", () => { const v = read(); closeM(); openRestore(v); });
+      m.querySelector("[data-update]").addEventListener("click", () => { const v = read(); if (!v.owner || !v.repo || !v.token) { say("Fill in Owner, Repository and Access Token first: the update goes through the same connection.", 0); return; } closeM(); openUpdate(v); });
       m.querySelector("[data-discard]").addEventListener("click", () => { closeM(); ED.confirm("Discard All Changes?", "Every change since the last publish will be thrown away, including uploaded photos that weren't published.", "Discard Them", ED.discardAll); });
       let force = false;
       m.querySelector("[data-go]").addEventListener("click", async e => {
@@ -828,8 +829,8 @@
     return r.status === 204 ? null : r.json();
   }
   const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s); };
-  async function gitSha(text) {      // the fingerprint GitHub gives a file's contents
-    const body = new TextEncoder().encode(text), head = new TextEncoder().encode("blob " + body.length + "\0"), all = new Uint8Array(head.length + body.length);
+  async function gitSha(text) {      // the fingerprint GitHub gives a file's contents (text, or bytes)
+    const body = typeof text === "string" ? new TextEncoder().encode(text) : text, head = new TextEncoder().encode("blob " + body.length + "\0"), all = new Uint8Array(head.length + body.length);
     all.set(head); all.set(body, head.length);
     return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map(b => b.toString(16).padStart(2, "0")).join("");
   }
@@ -866,6 +867,83 @@
     await gh(v, "PATCH", "/git/refs/heads/" + encodeURIComponent(v.branch || "main"), { sha: c.sha });
     say("Published.", 100);
   }
+  /* ---------- Update the Program: a new version's ZIP goes up, but only its program files ----------
+     Data, photos and the website file are never sent, whatever is in the ZIP. One commit, so Restore can undo it. */
+  const NOT_PROGRAM = /^(data|media|events|overlays|thumbs|photos|uploads)\//i;
+  function isProgram(p) {
+    if (NOT_PROGRAM.test(p) || /(^|\/)website\.json$/i.test(p) || /(^|\/)\./.test(p)) return false;
+    if (/^(app|samples)\//.test(p)) return true;
+    return /^[^/]+\.(html|js|css|png|svg|ico|md|webmanifest)$/i.test(p) || p === "manifest.json";
+  }
+  async function readZip(file) {            // the files in a ZIP: [{ path, data: Uint8Array }]
+    const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), dec = new TextDecoder();
+    let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("That isn't a ZIP file the editor can read.");
+    const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const out = [];
+    for (let k = 0; k < count; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("That ZIP file looks damaged.");
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loc = dv.getUint32(p + 42, true);
+      const name = dec.decode(buf.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+      if (name.endsWith("/")) continue;
+      const start = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), raw = buf.subarray(start, start + csize);
+      let data;
+      if (method === 0) data = raw.slice();
+      else if (method === 8 && window.DecompressionStream) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      else throw new Error("This browser can't unpack that ZIP. Try it in a current Chrome, Edge, Firefox or Safari.");
+      out.push({ path: name.replace(/\\/g, "/"), data });
+    }
+    return out;
+  }
+  function openUpdate(v) {
+    ED.modal('<h2>Update the Program</h2><p class="ed-note">Pick the update ZIP (like <b>ets-update-no-data.zip</b>). Only the program files in it go to GitHub: your places, photos, happenings, website and settings are never touched, even if the ZIP has data in it. Files that are already the same are skipped. It\'s one publish, so <b>Restore → Undo This Publish</b> can take it back.</p>' +
+      '<label class="ed-updrop"><input type="file" accept=".zip,application/zip" hidden><span>Choose the ZIP, or drop it here</span></label><div class="ed-upsum"></div>' +
+      '<div class="ed-prog" hidden><div class="pp-bar"><span></span></div><small></small></div><div class="ed-btnrow end"><button type="button" class="ed-btn" data-cancel>Cancel</button><button type="button" class="ed-btn ed-primary" data-up disabled>Update Now</button></div>', (m, close) => {
+      const inp = m.querySelector("input"), drop = m.querySelector(".ed-updrop"), sum = m.querySelector(".ed-upsum"), go = m.querySelector("[data-up]");
+      const prog = m.querySelector(".ed-prog"), bar = prog.querySelector("span"), msg = prog.querySelector("small"), say = (t, pct) => { prog.hidden = false; msg.textContent = t; if (pct != null) bar.style.width = pct + "%"; };
+      let send = [];
+      m.querySelector("[data-cancel]").addEventListener("click", close);
+      const take = async file => {
+        go.disabled = true; sum.innerHTML = ""; send = [];
+        try {
+          let files = await readZip(file);
+          const root = files.find(f => /(^|\/)edit\.html$/.test(f.path) && files.some(g => g.path === f.path.replace(/edit\.html$/, "app/ed-core.js")));
+          if (!root) throw new Error("That ZIP doesn't look like a program update: it has no edit.html and app folder.");
+          const pre = root.path.replace(/edit\.html$/, "");
+          files = files.filter(f => f.path.startsWith(pre)).map(f => ({ path: f.path.slice(pre.length), data: f.data }));
+          send = files.filter(f => isProgram(f.path)); const left = files.filter(f => !isProgram(f.path));
+          sum.innerHTML = "<p><b>" + send.length + " program files</b> will be checked and sent if they changed.</p>" + (left.length ? '<p class="ed-note">Left out, so your own copies stay as they are: ' + left.length + " file" + (left.length === 1 ? "" : "s") + " (" + esc([...new Set(left.map(f => f.path.split("/")[0]))].slice(0, 6).join(", ")) + ").</p>" : "");
+          go.disabled = !send.length;
+        } catch (e) { sum.innerHTML = '<p class="ed-note">' + esc(e.message) + "</p>"; }
+      };
+      inp.addEventListener("change", () => inp.files[0] && take(inp.files[0]));
+      drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("on"); });
+      drop.addEventListener("dragleave", () => drop.classList.remove("on"));
+      drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("on"); const f = e.dataTransfer.files[0]; if (f) take(f); });
+      go.addEventListener("click", async () => {
+        go.disabled = true;
+        try {
+          const pre = v.folder ? v.folder + "/" : "", br = encodeURIComponent(v.branch || "main");
+          say("Connecting to GitHub…", 3);
+          const ref = await gh(v, "GET", "/git/ref/heads/" + br), head = ref.object.sha, commit = await gh(v, "GET", "/git/commits/" + head);
+          const have = new Map(); try { const all = await gh(v, "GET", "/git/trees/" + commit.tree.sha + "?recursive=1"); (all.tree || []).forEach(x => x.type === "blob" && have.set(x.path, x.sha)); } catch (e) { /* send them all */ }
+          const tree = []; let n = 0;
+          for (const f of send) {
+            n++; const path = pre + f.path;
+            if (have.has(path) && window.crypto && crypto.subtle && have.get(path) === await gitSha(f.data)) { say("Already up to date: " + f.path, 5 + 85 * n / send.length); continue; }
+            const b = await gh(v, "POST", "/git/blobs", { content: await b64(new Blob([f.data])), encoding: "base64" });
+            tree.push({ path, mode: "100644", type: "blob", sha: b.sha }); say("Sending " + f.path, 5 + 85 * n / send.length);
+          }
+          if (!tree.length) { say("Everything is already up to date. Nothing was changed.", 100); return; }
+          const t = await gh(v, "POST", "/git/trees", { base_tree: commit.tree.sha, tree });
+          const c = await gh(v, "POST", "/git/commits", { message: "Map editor: program update (" + tree.length + " file" + (tree.length === 1 ? "" : "s") + ")", tree: t.sha, parents: [head] });
+          await gh(v, "PATCH", "/git/refs/heads/" + br, { sha: c.sha });
+          say("Updated " + tree.length + " program file" + (tree.length === 1 ? "" : "s") + ". In about a minute, reload the editor with Ctrl+Shift+R (Cmd+Shift+R on a Mac). Your unpublished changes are kept.", 100);
+          m.querySelector("[data-cancel]").textContent = "Close";
+        } catch (e) { say("The update didn't finish: " + e.message + " Nothing was changed.", 0); go.disabled = false; }
+      });
+    }, { wide: true });
+  }
+  ED.readZip = readZip; ED.isProgram = isProgram;
   function openRestore(v) {
     ED.modal("<h2>Restore</h2><p class=\"ed-note\">Loading the recent publishes…</p>", async (m, close) => {
       try {

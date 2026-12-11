@@ -194,7 +194,24 @@
     ui.select(box, "Category", it.CATEGORY, catOpts, v => { if (v === "__new") { newCategory(it); return; } set(it, "CATEGORY", v); ED.rerender(); });
     if (!grp) {
       const groups = D.items.filter(x => x !== it && !x.PART_OF && (x.KIND || "place") === "place").map(x => [x.ID, x.NAME || x.ID, isGroup(x) ? "Group" : "Place"]);
-      ui.picker(box, "Part Of", it.PART_OF, groups, v => { set(it, "PART_OF", v, (it.NAME || it.ID) + " group"); ED.rerender(); ED.rerenderInspector(); }, "Pick a group (or any place, to make it a group). Leave it empty to stand alone.", { none: "None" });
+      ui.picker(box, "Inside a Group (Hidden Until Opened)", it.PART_OF, groups, v => { set(it, "PART_OF", v, (it.NAME || it.ID) + " group"); ED.rerender(); ED.rerenderInspector(); }, "For things that crowd one spot, like the buildings of a fairground: they fold into the group's marker and show when it's opened. Pick a group, or any place to make it one. To just say which town something is in, use In Community instead: that hides nothing.", { none: "None (stands alone)" });
+    }
+    // which community (town) it's in: shown on its card, and on the community's page on the website. Unlike Part Of, it doesn't hide anything.
+    const commCats = new Set([...D.cats.values()].filter(c => ED.yes(c.COMMUNITIES)).map(c => c.CODE));
+    if (commCats.size && !commCats.has(it.CATEGORY)) {
+      const comms = D.items.filter(x => x !== it && commCats.has(x.CATEGORY)).map(x => [x.ID, x.NAME || x.ID, "Community"]);
+      if (comms.length) ui.picker(box, "In Community", it.COMMUNITY, comms, v => { set(it, "COMMUNITY", v, (it.NAME || it.ID) + " community"); ED.rerender(); }, "The town it's in or near. It shows on this card and on the town's What's Here. Nothing gets hidden. (Things within a few miles count as nearby anyway; set this for anything farther out, or to settle one between two towns.)", { none: "None" });
+    }
+    if (commCats.has(it.CATEGORY)) { const n = D.items.filter(x => x.COMMUNITY === it.ID).length; ui.note(box, n ? n + (n === 1 ? " item says" : " items say") + " it's in " + (it.NAME || "this community") + ". Write its history in Text (## headings and **bold** work); Short Preview is the one line on the website's community list." : "A community. Write its history in Text (## headings and **bold** work), and a one-line Short Preview for the website's list. Then set In Community on its places and stories."); }
+    // why a marker might not show on the wide view: every reason in one place
+    { const why = [], cat = D.cats.get(it.CATEGORY || ""), kind = it.KIND || "place";
+      if (!(isFinite(parseFloat(it.LAT)) && isFinite(parseFloat(it.LONG || it.LNG)))) why.push(kind === "story" ? "It has no spot on the map, so it shows on the website and in tours only." : "It has no spot on the map yet.");
+      else {
+        if (cat && ED.yes(cat.START_OFF)) why.push("Its category (" + (cat.LABEL || cat.CODE) + ") starts switched off. Visitors turn it on under Also Show.");
+        if ((kind === "story" || kind === "photospot") && !it.CATEGORY && !it.ICON && String(ED.site("SPOTS_AT") || "").toLowerCase() !== "always") why.push("Small " + (kind === "story" ? "story" : "photo spot") + " markers wait until the map is zoomed in to " + (String(ED.site("SPOTS_AT")).toLowerCase() === "close" ? "the streets" : "a town") + " (Look → Feature Switches), or until a visitor taps Stories & Photo Spots.");
+        if (it.PART_OF) { const g = D.byId.get(it.PART_OF); why.push("It's inside the group " + ((g && g.NAME) || it.PART_OF) + ", so it shows once that group is opened."); }
+      }
+      if (why.length) box.appendChild(h("div", "ed-why", "<b>Not always on the map:</b> " + why.map(esc).join(" ")));
     }
     if (ED.tags) ED.tags.section(box, it);
     // location
@@ -523,6 +540,10 @@
       ui.select(box, "Marker Shape", c.SHAPE, shapeOptions("Circle"), v => setc("SHAPE", v), "Draw your own shape in Tools.");
       ui.select(box, "Fill (When a Place Has No Photo)", c.FILL, [["", "Icon on the Color"]].concat(PATTERNS.map(p => [p, title(p)])), v => { setc("FILL", v); ED.rerenderInspector(); }, "A color or pattern instead of the icon.");
       if (c.FILL) { const g = h("div", "ed-grid2"); box.appendChild(g); ui.color(g, "Fill Color", c.FILL_COLOR, v => setc("FILL_COLOR", v)); ui.color(g, "Pattern Color", c.FILL_COLOR2, v => setc("FILL_COLOR2", v)); }
+      ui.toggle(box, "These Are Communities", ED.yes(c.COMMUNITIES), on => {
+        ED.change("categories.csv", () => { c.COMMUNITIES = on ? "yes" : ""; if (on && (!c.SHAPE || c.SHAPE === "circle")) c.SHAPE = "star"; }, "category " + (c.LABEL || c.CODE)); ED.rerender(); ED.rerenderInspector();
+      }, "Towns, villages and settlements. Each gets its own page on the website, and places, stories and photo spots can say which community they're in (In Community). Turning this on gives them the star shape if they had none.");
+      if (ED.yes(c.COMMUNITIES) && c.SHAPE) { const same = [...ED.data.cats.values()].filter(x => x !== c && String(x.SHAPE || "circle") === c.SHAPE); if (same.length) ui.note(box, "Heads up: " + same.map(x => x.LABEL || x.CODE).join(", ") + (same.length === 1 ? " uses" : " use") + " the same shape, so communities won't stand out. Pick a shape nothing else uses."); }
       ui.toggle(box, "Hidden on the Map Until Turned On", ED.yes(c.START_OFF), on => setc("START_OFF", on ? "yes" : ""), "For things like Food or Lodging: they start switched off so the map stays uncrowded. Visitors can turn them on, and opening one of these places shows its category. They still show in the website's Plan Your Visit block.");
       ui.toggle(box, "Ranked", ED.yes(c.RANKED), on => setc("RANKED", on ? "yes" : ""), "Passport ranks only count categories marked Ranked (when any are).");
       const n = ED.data.items.filter(i => i.CATEGORY === code).length;

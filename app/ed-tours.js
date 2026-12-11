@@ -189,7 +189,7 @@
     });
   }
 
-  ED.panel("tours", { title: "Tours", render, onShow: () => { selId = null; redrawLines(); }, onClose: () => { selId = null; redrawLines(); ED.rerender(); } });
+  ED.panel("tours", { title: "Tours and Trails", render, onShow: () => { selId = null; redrawLines(); }, onClose: () => { selId = null; redrawLines(); ED.rerender(); } });
   // leaving the panel hides the dots
   const show0 = ED.show; ED.show = id => { show0(id); if (id !== "tours") { selId = null; drawVertices(); } redrawLines(); };
 })();

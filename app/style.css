@@ -562,3 +562,15 @@ body.square .tagchip { border-radius: 10px; }
 /* ?still=1: a picture of the map for another page (website.html's cards). Nothing to tap. */
 body.still #ui, body.still .sheet, body.still .toast, body.still .maplibregl-control-container, body.still .floor-bar, body.still .plan-scale, body.still .ev-banner { display: none !important; }
 .c-text .c-h { font-size: 1.05em; font-weight: 800; margin: 1em 0 .3em; }
+
+.c-here { margin: 14px 0 4px; }
+.c-here .cs-head { margin-bottom: 6px; }
+
+/* stories and photo spots with no category: smaller, lighter markers, so places stay the main thing on the map */
+.mk.mk-plain { width: 30px; height: 30px; }
+.mk.mk-plain .mk-face svg { width: 15px; height: 15px; }
+
+/* "Also show": categories that start off, and Stories & Photo Spots */
+.chip-label { align-self: center; font-size: 12px; font-weight: 700; color: var(--muted, #6b6459); padding: 0 2px 0 6px; white-space: nowrap; text-shadow: 0 1px 0 var(--surface, #fff); }
+.chip.extra.off { opacity: .85; text-decoration: none; background: var(--surface-2, #f1ede6); }
+.chip .plus { font-weight: 800; margin-right: -2px; }

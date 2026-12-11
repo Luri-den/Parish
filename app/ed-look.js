@@ -8,7 +8,7 @@
   /* ---------- the controls a curator can place ---------- */
   const CTL = {
     search: { name: "Search", fixed: true, wide: true }, daynight: { name: "Day / Night" }, categories: { name: "Categories", wide: true, opts: true }, tags: { name: "Tags", opts: true },
-    happenings: { name: "Happenings" }, tours: { name: "Tours" }, near: { name: "Near Me" }, passport: { name: "Passport" }, oldmaps: { name: "Old Maps" },
+    happenings: { name: "Happenings" }, tours: { name: "Tours and Trails" }, near: { name: "Near Me" }, passport: { name: "Passport" }, oldmaps: { name: "Old Maps" },
     mapstyle: { name: "Map Style" }, aerial: { name: "Aerial Button" }, home: { name: "Back to Start" }, more: { name: "More Menu (•••)" }, legend: { name: "Legend" },
     share: { name: "Share This Map" }, list: { name: "List of Places" }, about: { name: "About" }, offline: { name: "Save for Offline", moreOnly: true }, spacer: { name: "Gap", multi: true }
   };
@@ -44,10 +44,10 @@
     ui.buttons(side, [{ text: "Preview on a Phone", onClick: () => framePreview(false) }, { text: "Preview on a Computer", onClick: () => framePreview(true) }]);
 
     const n = ui.section(side, "Name, Badge and Colors");
-    ui.text(n, "Place or Organization Name", S("PLACE"), v => setS("PLACE", v, "name"), "Shown in the search bar and the welcome screen, like Millbrook or UCDC.");
+    ui.text(n, "Place or Organization Name", S("PLACE"), v => setS("PLACE", v, "name"), "Shown in the search bar and the welcome screen, like Millbrook or UCDC. The website uses this name too.");
     ui.text(n, "Header Text", S("HEADER"), v => setS("HEADER", v, "header"), "The small words above the search box. {PLACE} is the name. Blank = the name.", { placeholder: "Explore {PLACE}" });
     ui.text(n, "Browser Tab Title", S("TAB_TITLE"), v => setS("TAB_TITLE", v, "tab title"), "", { placeholder: "Explore {PLACE}" });
-    ui.color(n, "Theme Color", S("BAR_COLOR"), v => setS("BAR_COLOR", v, "theme color"), "Buttons, chips and highlights. A lighter version is made for Night Mode automatically.");
+    ui.color(n, "Theme Color", S("BAR_COLOR"), v => setS("BAR_COLOR", v, "theme color"), "Buttons, chips and highlights. A lighter version is made for Night Mode automatically. A website set to Match the Map uses it too.");
     ui.select(n, "Badge", S("BADGE"), [["", "The Area's Outline (Drawn in Map)"], ["initials", "Two Letters"], ["icon", "An Icon"], ["logo", "Your Logo"]], v => { setS("BADGE", v, "badge"); ED.rerender(); }, "The little picture at the start of the search bar that says where this is.");
     const b = S("BADGE");
     if (!b || b === "outline") ui.select(n, "Outline Style", S("BADGE_STYLE"), [["filled", "Filled"], ["outline", "Outline"], ["line", "Dotted Line"]], v => setS("BADGE_STYLE", v, "badge style"));
@@ -79,6 +79,7 @@
     const fs = ui.section(side, "Feature Switches", { open: false });
     [["PASSPORT", "Passport", false, "Stamps, ranks and prizes. Set them up in the Passport panel."], ["OVERLAY_SLIDER", "Old Maps", true, "The old-map button and its see-through slider."], ["AERIAL_BUTTON", "Aerial Photos", true, "Offer Aerial in Map Style."],
       ["MAPS_LINK", "Open in Maps", true, "Sends a place to the phone's own maps app."], ["NEAR_ME", "Near Me", true, "The visitor's own dot and distances."], ["PHOTO_MARKERS", "Photos as Markers", true, "A place's first photo becomes its marker."]].forEach(([k, label, def, help]) => ui.toggle(fs, label, ED.yes(S(k), def), v => setS(k, v ? "yes" : "no", label), help));
+    ui.select(fs, "Stories and Photo Spots Appear", S("SPOTS_AT"), [["", "When Zoomed In to a Town"], ["close", "When Zoomed In to the Streets"], ["always", "Always"]], v => setS("SPOTS_AT", v, "when stories and spots appear"), "For stories and photo spots with no category: their small markers wait until the map is zoomed in, so the wide view isn't crowded. Visitors can show them sooner with the Stories & Photo Spots chip. One that's opened, searched for or linked to always shows.");
     ui.toggle(fs, "Bottom Row on Computers Too", String(S("BOTTOM_ON")).toLowerCase() === "all", v => setS("BOTTOM_ON", v ? "all" : "", "bottom row"), "Off: the bottom row is a phone feature.");
     ui.note(fs, "The Year Slider is coming later, as an add-on.");
 

@@ -17,7 +17,7 @@
   const { esc, L } = C;
 
   C.words({
-    tours: "Tours", tourWord: "Tour", trailWord: "Trail", startTour: "Start the Tour", startTrail: "Start the Trail", showRoute: "Show the Route",
+    tours: "Tours and Trails", tourWord: "Tour", trailWord: "Trail", startTour: "Start the Tour", startTrail: "Start the Trail", showRoute: "Show the Route",
     endTour: "End Tour", stopOf: "Stop {n} of {total}", youreHere: "You're Here", next: "Next Stop", back: "Back", finish: "Finish",
     finished: "You finished the tour!", finishedText: "Thanks for walking with us.", aboutPlace: "More About This Place",
     anyLength: "Any Length", under: "Under {t}", stops: "{n} stops", oneStop: "1 stop", joinAnywhere: "Join anywhere along the trail",
