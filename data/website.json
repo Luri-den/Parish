@@ -206,7 +206,8 @@
     },
     {
       "id": "B9",
-      "type": "contact"
+      "type": "contact",
+      "bg": "accent"
     }
   ],
   "map": {
