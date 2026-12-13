@@ -166,6 +166,7 @@
     if (EVENT) media.forEach(m => m.FILE && EVENT.media.add(m.FILE));
     DATA.map = map || { outline: null, overlays: [], backdrop: null };
     DATA.icons = icons || { icons: {}, shapes: {} };
+    if (window.ETSSvg) window.ETSSvg.cleanIcons(DATA.icons);      // keep only what an icon drawing needs
     cats.forEach(c => { if (c.CODE) DATA.cats.set(c.CODE, c); });
     media.forEach(m => {
       if (!m.ITEM_ID) return;
@@ -915,6 +916,7 @@
   function setSheet(state) {
     SHEET.state = state;
     const s = $("sheet"); s.dataset.state = state;
+    s.inert = state === "closed";          // a closed card is off screen: keep the keyboard out of it
     $("sheetHandle").setAttribute("aria-expanded", state === "open" ? "true" : "false");
     requestAnimationFrame(updateScrollLine);
   }
@@ -1381,6 +1383,7 @@
     if (EVENT) document.body.dataset.event = EVENT.name;
     if (DEBUG) showDebug();
     window.ETS = { SITE, DATA, map: () => map, problems, openCard, goTo };
+    window.ETSCore && (window.ETSCore.iconDataUrl = iconDataUrl);
   }
   /* ---------- 9. Talking to the page this map is embedded in ----------
      Only when the map is inside another page (an iframe). The page can send:

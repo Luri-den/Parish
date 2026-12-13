@@ -23,7 +23,8 @@
     anyLength: "Any Length", under: "Under {t}", stops: "{n} stops", oneStop: "1 stop", joinAnywhere: "Join anywhere along the trail",
     noTours: "No tours of that length.", walk: "Walking", hike: "Hiking", bike: "Biking", drive: "Driving", virtual: "From Home",
     walkVerb: "Walk", hikeVerb: "Hike", bikeVerb: "Bike", driveVerb: "Drive", minShort: "{m} min", hrShort: "{h} hr", backToTours: "All Tours",
-    onlyDuring: "Only during {name}", tourRoute: "Route", resume: "Back to the Tour"
+    onlyDuring: "Only during {name}", tourRoute: "Route", resume: "Back to the Tour",
+    condOpen: "Open", condCaution: "Open: Use Caution", condClosed: "Closed", condUpdated: "Updated {d}"
   });
 
   /* ---------- reading routes ---------- */
@@ -45,7 +46,8 @@
       modes: list(p.MODES), length: parseFloat(p.LENGTH_MI) || (coords.length > 1 ? Math.round(pathMiles(coords) * 10) / 10 : 0),
       minutesSet: parseFloat(p.MINUTES) || 0, effort: p.EFFORT || "", spin: String(p.SPIN || "").toLowerCase(),
       eventOnly: String(p.AVAILABILITY || "").toLowerCase() === "event", always: /^(y|yes|true|1)$/i.test(p.SHOW_ALWAYS || ""),
-      vehicle: String(p.VEHICLE || "").trim().toLowerCase(), coords, stops, feature: f
+      vehicle: String(p.VEHICLE || "").trim().toLowerCase(), coords, stops, feature: f,
+      cond: /^(open|caution|closed)$/i.test(p.CONDITION || "") ? String(p.CONDITION).toLowerCase() : "", condNote: p.CONDITION_NOTE || "", condDate: p.CONDITION_DATE || ""
     };
   });
   const TOURS = ROUTES.filter(r => r.type !== "line");
@@ -60,6 +62,13 @@
   }
   const dur = m => m == null ? "" : m < 60 ? L("minShort", { m }) : L("hrShort", { h: Math.floor(m / 60) }) + (m % 60 ? " " + L("minShort", { m: m % 60 }) : "");
   const meta = t => [L(mode(t)), dur(minutes(t)), t.length > 0 ? t.length + " mi" : "", t.effort, t.stops.length ? (t.stops.length === 1 ? L("oneStop") : L("stops", { n: t.stops.length })) : ""].filter(Boolean).join(" · ");
+  // a trail's condition (set in the editor's Tours and Trails panel): Open, Use Caution or Closed, a note and when it was checked
+  function condHtml(t) {
+    if (!t.cond && !t.condNote) return "";
+    const word = { open: L("condOpen"), caution: L("condCaution"), closed: L("condClosed") }[t.cond] || "", m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t.condDate);
+    const when = m ? L("condUpdated", { d: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(undefined, { timeZone: "UTC", month: "short", day: "numeric" }) }) : "";
+    return '<div class="tcond ' + (t.cond || "none") + '">' + (word ? "<b>" + esc(word) + "</b>" : "") + (t.condNote ? "<span>" + esc(t.condNote) + "</span>" : "") + (when ? "<small>" + esc(when) + "</small>" : "") + "</div>";
+  }
   const dist = m => { const mi = m / 1609.344; return mi < 0.1 ? Math.max(10, Math.round(m * 3.28084 / 10) * 10) + " ft" : (Math.round(mi * 10) / 10) + " mi"; };
 
   // A tour marked AVAILABILITY=event is only open while a happening that features it is on.
@@ -122,7 +131,7 @@
         return '<div class="tour-card">' +
           (ev ? '<span class="hap-pill" style="color:' + esc(ev.color || "var(--accent)") + '">' + esc(L("onlyDuring", { name: ev.tag || ev.name }).toUpperCase()) + "</span>" : "") +
           '<button type="button" class="tour-open" data-ov="' + esc(t.id) + '"><b>' + esc(t.title) + '</b><span class="tour-kind">' + esc(t.type === "trail" ? L("trailWord") : L("tourWord")) + "</span></button>" +
-          '<small>' + esc(meta(t)) + "</small>" + (t.type === "trail" ? "<small>" + esc(L("joinAnywhere")) + "</small>" : "") +
+          '<small>' + esc(meta(t)) + "</small>" + (t.type === "trail" ? "<small>" + esc(L("joinAnywhere")) + "</small>" : "") + condHtml(t) +
           ((t.summary || t.intro) ? "<p>" + esc((t.summary || t.intro).length > 150 ? (t.summary || t.intro).slice(0, 147) + "…" : (t.summary || t.intro)) + "</p>" : "") +
           '<button type="button" class="act act-main" data-go="' + esc(t.id) + '">' + C.svgI("play") + "<span>" + esc(goText(t)) + "</span></button></div>";
       }).join("") + "</div>" : '<div class="hap-empty">' + esc(L("noTours")) + "</div>");
@@ -140,7 +149,7 @@
     if (!t) return;
     const parts = ['<button type="button" class="linkish hap-back" data-back="1">' + BACK_ICON + esc(L("backToTours")) + "</button>",
       '<div class="c-head"><div class="c-kind" style="color:var(--accent)">' + esc((t.type === "trail" ? L("trailWord") : L("tourWord")).toUpperCase()) + '</div><h2 class="c-title">' + esc(t.title) + "</h2></div>",
-      '<div class="c-meta">' + esc(meta(t)) + "</div>",
+      '<div class="c-meta">' + esc(meta(t)) + "</div>" + condHtml(t),
       '<div class="c-acts"><button type="button" class="act act-main" data-go="1">' + C.svgI("play") + "<span>" + esc(goText(t)) + '</span></button><button type="button" class="act" data-share="1">' + C.svgI("share") + "<span>" + esc(L("share")) + "</span></button></div>"];
     if (t.intro) parts.push('<div class="c-text">' + t.intro.split(/\n\s*\n/).map(p => "<p>" + esc(p) + "</p>").join("") + "</div>");
     if (t.stops.length) parts.push('<ol class="tour-stops">' + t.stops.map(s => "<li>" + esc(s.item.NAME || s.id) + "</li>").join("") + "</ol>");
@@ -320,7 +329,8 @@
     const wrap = document.createElement("div");
     if (!ic) { wrap.className = "travel-dot"; return wrap; }
     wrap.className = "travel-clip " + (SCENE[ic.scene] || "");
-    wrap.innerHTML = '<div class="scene"><div class="env"></div><div class="vehicle"><svg viewBox="' + esc(ic.vb || "0 0 60 30") + '" width="60" height="30" aria-hidden="true">' + (ic.art || "") + "</svg></div>" +
+    const pic = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + esc(ic.vb || "0 0 60 30") + '" width="60" height="30">' + (ic.art || "") + "</svg>");
+    wrap.innerHTML = '<div class="scene"><div class="env"></div><div class="vehicle"><img src="' + pic + '" width="60" height="30" alt=""></div>' +
       (ic.puff ? '<div class="puff"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6" cy="10" r="4" fill="#fff" opacity=".85"></circle><circle cx="10" cy="7" r="3" fill="#fff" opacity=".6"></circle></svg></div>' : "") + "</div>";
     return wrap;
   }

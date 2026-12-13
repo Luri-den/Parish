@@ -334,6 +334,8 @@
 
 <div id="toast"></div>
 
+<script src="jsdata.js"></script>
+<script src="svgsafe.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -371,7 +373,7 @@ function parseIconsJs(text) {
   if (endRel < 0) throw new Error("Could not find the end of the ICONS list in icons.js.");
   const end = start + endRel + 1;                          // index of "};"
   const objText = text.slice(start, end + 1);
-  const obj = new Function("return (" + objText + ");")();
+  const obj = window.ETSData.parseLiteral(objText);       // read as data only: nothing in the file is ever run
   const gaps = {}, starts = [], re = /\n  ([A-Za-z_$][\w$]*|"[^"]+"): \{/g; let mm;
   while ((mm = re.exec(objText))) starts.push({ key: mm[1].replace(/^"|"$/g, ""), at: mm.index });
   starts.forEach((s0, i) => { const chunk = objText.slice(s0.at, i + 1 < starts.length ? starts[i + 1].at : objText.length), g = /\},(\s*)$/.exec(chunk); if (g) gaps[s0.key] = g[1] + "\n"; });   // the next entry's own newline was consumed by the search
@@ -406,14 +408,14 @@ function parseSvg(art, vb) {
 function validateArt(art) {
   const p = parseSvg(art, "0 0 60 60");
   if (p.error) return p;
-  const banned = p.root.querySelectorAll("script,foreignObject,image,iframe,object,embed,style");
-  if (banned.length) return { error: "Contains elements that are not allowed: " + Array.from(banned).map(e => e.tagName.toLowerCase()).join(", ") };
+  const banned = [...p.root.querySelectorAll("*")].filter(e => !window.ETSSvg.ELEMENTS.has(e.localName.toLowerCase()));
+  if (banned.length) return { error: "Contains parts an icon can't use: " + [...new Set(banned.map(e => e.localName.toLowerCase()))].join(", ") + ". Icons can have shapes, groups, color fades and clipping only." };
   let bad = false;
   p.root.querySelectorAll("*").forEach(el => Array.from(el.attributes).forEach(a => {
-    if (/^on/i.test(a.name)) bad = true;
+    if (/^on/i.test(a.name) || !window.ETSSvg.ATTRS.has(a.name.toLowerCase()) || /javascript:|url\(\s*(?!['"]?#)/i.test(a.value)) bad = true;
     if ((a.name === "href" || a.name === "xlink:href") && !/^#/.test(a.value)) bad = true;
   }));
-  if (bad) return { error: "Contains event handlers or external links, which are not allowed." };
+  if (bad) return { error: "Contains settings an icon can't use (like outside links or event handlers)." };
   return { ok: true, root: p.root };
 }
 const parseVb = vb => { const a = String(vb || "").trim().split(/[\s,]+/).map(Number); return a.length === 4 && a.every(isFinite) && a[2] > 0 && a[3] > 0 ? a : null; };

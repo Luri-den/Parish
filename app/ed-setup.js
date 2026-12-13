@@ -229,18 +229,35 @@
       ["Towns", "#0B7A75", "circle", "house"], ["Schools", "#1D4ED8", "square", "school"], ["Churches", "#7C3AED", "circle", "church"], ["Cemeteries", "#334155", "shield", "grave"],
       ["Mills and Industry", "#C2410C", "hexagon", "mill"], ["Railroads and Roads", "#B45309", "circle", "train"], ["Lost Places", "#5B6670", "circle", "", "stripes"]] }
   };
+  Object.assign(TEMPLATES, {
+    tourism: { title: "Things to See and Do", text: "Attractions, outdoors, history, food, lodging", color: "#1d5c4d", cats: [
+      ["Attractions", "#1D4ED8", "star", "monument"], ["Outdoors", "#15803D", "circle", "barn"], ["History", "#B45309", "circle", "courthouse"],
+      ["Shopping", "#7C3AED", "square", "store"], ["Food", "#C2410C", "circle", "store", "", true], ["Lodging", "#0B7A75", "square", "hotel", "", true]] },
+    town: { title: "Town Services", text: "Offices, parks, schools, churches, businesses", color: "#213a63", cats: [
+      ["Public Offices", "#334155", "shield", "courthouse"], ["Parks", "#15803D", "circle", "barn"], ["Schools", "#1D4ED8", "square", "school"],
+      ["Churches", "#7C3AED", "circle", "church"], ["Businesses", "#C2410C", "square", "store"], ["Services", "#0B7A75", "circle", "hospital", "", true]] },
+    outdoors: { title: "Parks and Trails", text: "Trailheads, water access, camping, viewpoints", color: "#24402f", cats: [
+      ["Trailheads", "#15803D", "triangle", "walk"], ["Water Access", "#1D4ED8", "circle", "boat"], ["Campgrounds", "#B45309", "square", "barn"],
+      ["Viewpoints", "#7C3AED", "star", "monument"], ["Parking and Restrooms", "#334155", "square", "car", "", true]] },
+    festival: { title: "Festival Grounds", text: "Stages, food, vendors, restrooms, parking", color: "#5b2a86", cats: [
+      ["Stages", "#7C3AED", "star", "generic"], ["Food", "#C2410C", "circle", "store"], ["Vendors", "#B45309", "square", "store"],
+      ["Restrooms", "#1D4ED8", "circle", "generic"], ["Parking", "#334155", "square", "car"], ["First Aid", "#BE185D", "cross", "hospital"]] }
+  });
+  // which starting templates fit each kind of site, best first
+  const SUGGEST = { destination: ["tourism", "county", "downtown"], heritage: ["county", "museum", "cemetery", "downtown"], community: ["town", "downtown"], outdoors: ["outdoors", "tourism"], event: ["festival", "downtown"] };
   function templatePicker() {
     const D = ED.data, mine = S("TUT_TEMPLATE");
     if (D.items.length || (D.cats.size && !mine)) return "";
+    const pref = SUGGEST[store.get("tut_purpose", "")] || [], order = pref.concat(Object.keys(TEMPLATES).filter(k => !pref.includes(k)));
     return '<span class="ed-label">What Kind of Map? (Optional)</span><p class="ed-note">A starting point: it makes fitting categories, each with its own color, shape and icon. Change any of it later.</p><div class="tut-tpls">' +
-      Object.entries(TEMPLATES).map(([k, t]) => '<button type="button" data-tpl="' + k + '"' + (mine === k ? ' aria-pressed="true"' : "") + '><span class="tut-tpl-mks">' + t.cats.slice(0, 3).map(x => markerHtml({ color: x[1], shape: x[2], icon: x[3], fill: x[4] }, 26)).join("") + "</span><b>" + esc(t.title) + "</b><small>" + esc(t.text) + "</small></button>").join("") +
+      order.map(k => [k, TEMPLATES[k]]).map(([k, t], i) => '<button type="button" data-tpl="' + k + '"' + (mine === k ? ' aria-pressed="true"' : "") + '><span class="tut-tpl-mks">' + t.cats.slice(0, 3).map(x => markerHtml({ color: x[1], shape: x[2], icon: x[3], fill: x[4] }, 26)).join("") + "</span><b>" + esc(t.title) + (i === 0 && pref.length ? ' <em class="tut-sug">Suggested</em>' : "") + "</b><small>" + esc(t.text) + "</small></button>").join("") +
       '<button type="button" data-tpl=""' + (mine ? "" : ' aria-pressed="true"') + '><span class="tut-tpl-mks"></span><b>Start Blank</b><small>Make your own categories</small></button></div>';
   }
   function useTemplate(key) {
     const t = TEMPLATES[key], icons = (ED.data.icons && ED.data.icons.icons) || {};
     ED.change("categories.csv", f => {
-      f.rows = !t ? [] : t.cats.map(([label, color, shape, icon, fill], i) => Object.assign(Object.fromEntries(f.cols.map(x => [x, ""])), {
-        CODE: label.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 6) + (i < 10 ? "" : i), LABEL: label, COLOR: color, SHAPE: shape, ICON: icons[icon] ? icon : (icons.generic ? "generic" : ""), FILL: fill || "" }));
+      f.rows = !t ? [] : t.cats.map(([label, color, shape, icon, fill, startOff], i) => Object.assign(Object.fromEntries(f.cols.map(x => [x, ""])), {
+        CODE: label.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 6) + (i < 10 ? "" : i), LABEL: label, COLOR: color, SHAPE: shape, ICON: icons[icon] ? icon : (icons.generic ? "generic" : ""), FILL: fill || "", START_OFF: startOff ? "yes" : "" }));
     }, t ? "template " + t.title : "start blank");
     putSite({ TUT_TEMPLATE: key || "" }, "template");
     if (t) ED.setSite("BAR_COLOR", t.color, "theme color");
@@ -249,14 +266,24 @@
   ED.TEMPLATES = TEMPLATES;
 
   /* ---------- the steps ---------- */
+  const MAKING = { map: ["A Map", "Places, stories, tours and events on a map people can explore."], web: ["A Website", "A website with your hours, events, news and how to reach you. A map can come later."], both: ["Both", "A map, and a website that opens it with Explore buttons."] };
+  const making = () => store.get("tut_make", "") || "map";
+  const pickCards = (attr, list, cur) => '<div class="tut-pick">' + list.map(([k, title, text]) => '<button type="button" ' + attr + '="' + k + '" aria-pressed="' + (k === cur) + '"><b>' + esc(title) + "</b><small>" + esc(text) + "</small></button>").join("") + "</div>";
   const STEPS = [
-    { part: "Your Area", title: "Let's Set Up Your Map", box: false,
-      body: () => "<p>This tutorial builds your map with you, one choice at a time. Everything can be changed later, and the <b>Help</b> button at the top brings this back any time.</p>" +
-        '<div class="su-webfirst"><span>Only need a website for now? A map can come later.</span><button type="button" class="ed-btn ed-small" data-webfirst>Start With the Website</button></div>' +
-        '<label class="ed-field"><span class="ed-label">What\'s It Called?</span><input class="ed-input" data-name value="' + esc(S("PLACE")) + '" placeholder="Union County, or Liberty Public Library"><small class="ed-help">A town, county or organization. It shows in the search bar and on the welcome screen.</small></label>' + templatePicker(),
+    { part: "Getting Started", title: "What Are You Making?", box: false,
+      body: () => "<p>This builds it with you, one choice at a time. Everything can be changed later, and the <b>Help</b> button at the top brings this back any time.</p>" +
+        pickCards("data-make", Object.entries(MAKING).map(([k, v]) => [k, v[0], v[1]]), store.get("tut_make", "")),
+      wire: (m, redraw) => m.querySelectorAll("[data-make]").forEach(b => b.addEventListener("click", () => { store.set("tut_make", b.dataset.make); redraw(); })),
+      next: () => { if (!store.get("tut_make", "")) { ED.toast("Pick one first: a map, a website or both."); return false; } } },
+    { part: "Getting Started", title: "What Kind of Place or Group?", box: false,
+      body: () => "<p>This picks the starting " + (making() === "map" ? "categories" : making() === "web" ? "blocks and style" : "categories, blocks and style") + ". Nothing is locked in.</p>" +
+        pickCards("data-purpose", Object.entries(ED.website ? ED.website.PURPOSES : {}).map(([k, P]) => [k, P.name, P.text]), store.get("tut_purpose", "")),
+      wire: (m, redraw) => m.querySelectorAll("[data-purpose]").forEach(b => b.addEventListener("click", () => { store.set("tut_purpose", b.dataset.purpose); store.set("tut_pack", null); redraw(); })),
+      next: () => { if (!store.get("tut_purpose", "")) { ED.toast("Pick the one closest to yours."); return false; } } },
+    { part: "Your Area", title: "What's It Called?", box: false,
+      body: () => '<label class="ed-field"><span class="ed-label">What\'s It Called?</span><input class="ed-input" data-name value="' + esc(S("PLACE")) + '" placeholder="Union County, or Liberty Public Library"><small class="ed-help">A town, county or organization. It shows in the search bar and on the welcome screen.</small></label>' + (making() === "web" ? "" : templatePicker()),
       wire: (m, redraw) => {
         setTimeout(() => m.querySelector("[data-name]").focus(), 30);
-        m.querySelector("[data-webfirst]").addEventListener("click", () => { const v = m.querySelector("[data-name]").value.trim(); if (v && v !== S("PLACE")) ED.setSite("PLACE", v, "name"); closeTutorial(false); ED.show("website"); });
         m.querySelectorAll("[data-tpl]").forEach(b => b.addEventListener("click", () => { const nm = m.querySelector("[data-name]").value; useTemplate(b.dataset.tpl); redraw(); const n = document.querySelector(".ed-modal [data-name]"); if (n) n.value = nm; }));
       },
       next: m => { const v = m.querySelector("[data-name]").value.trim(); if (!v) { ED.toast("Type a name first."); return false; } if (v !== S("PLACE")) ED.setSite("PLACE", v, "name"); if (!S("TIME_ZONE")) ED.setSite("TIME_ZONE", Intl.DateTimeFormat().resolvedOptions().timeZone, "time zone"); } },
@@ -278,7 +305,7 @@
         m.querySelector("[data-find]").addEventListener("click", go); m.querySelector("[data-q]").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
       } },
 
-    { part: "Your Area", title: "Style the Outline", skip: () => !outlineFeature() && !saved,
+    { only: "map", part: "Your Area", title: "Style the Outline", skip: () => !outlineFeature() && !saved,
       body: () => {
         const f = outlineFeature(), p = (f && f.properties) || (saved && saved.properties) || {};
         const style = f ? (p["stroke-dasharray"] || "solid") : "none", w = +p["stroke-width"] || 4;
@@ -298,7 +325,7 @@
         m.querySelectorAll("[data-lw]").forEach(b => b.addEventListener("click", () => { styleOutline("stroke-width", +b.dataset.lw); redraw(); }));
       } },
 
-    { part: "Your Area", title: "Where Visitors Can Go", box: true, fitTo: "box",
+    { only: "map", part: "Your Area", title: "Where Visitors Can Go", box: true, fitTo: "box",
       body: () => {
         const b = boundsNow(), size = S("TUT_AREA") || (b ? "own" : "none");
         return "<p>The <b style=\"color:#B91C1C\">red box</b> is the visitor area. It does two things:</p>" +
@@ -319,7 +346,22 @@
         });
       } },
 
-    { part: "Your Area", title: "Pick a Theme Color", box: false,
+    { only: "site", part: "Your Area", title: "Pick a Style", box: false, wide: true,
+      body: () => "<p>A style sets the website's colors, lettering, header and corners together" + (making() === "both" ? ", and the map takes its main color" : "") + ". Pick one now; any part of it can be changed later in the Website panel, under Look and Colors.</p>" + '<div class="tut-styles"></div>',
+      wire: (m, redraw) => {
+        const W2 = ED.website; if (!W2) return;
+        const purpose = W2.purposeOf(store.get("tut_purpose", "")), pk = store.get("tut_pack", null) || W2.PURPOSES[purpose].pack;
+        W2.stylePicker(m.querySelector(".tut-styles"), pk, k => { store.set("tut_pack", k); redraw(); }, purpose);
+      },
+      next: () => {
+        const W2 = ED.website; if (!W2) return;
+        const purpose = W2.purposeOf(store.get("tut_purpose", "")), pk = store.get("tut_pack", null) || W2.PURPOSES[purpose].pack;
+        if (!W2.has()) W2.start(purpose, pk);
+        const P = W2.PACKS[pk], sc = window.ETSLooks.SCHEMES[P[1]];
+        if (making() === "both" && sc) ED.setSite("BAR_COLOR", sc[1].toUpperCase(), "theme color");
+      } },
+
+    { only: "maponly", part: "Your Area", title: "Pick a Theme Color", box: false,
       body: () => "<p>One color ties the map together. It's used for:</p>" +
         '<ul class="tut-list"><li>The <b>buttons</b>, and the <b>filter chips</b> when they\'re picked</li><li>The <b>small words above the search box</b> and the badge</li><li><b>Links and highlights</b> on place cards</li><li><b>Tour buttons</b>, the <b>passport ring</b> and the welcome screen</li><li>Lines and outlines that don\'t have their own color</li></ul>' +
         swatches(S("BAR_COLOR"), "data-c") + '<div class="tut-chips" style="--a:' + hex(S("BAR_COLOR")) + '"><span class="on">All</span><span>History</span><span class="btn">Start Tour</span></div>' +
@@ -330,7 +372,7 @@
         const mt = m.querySelector("[data-match]"); if (mt) mt.addEventListener("click", () => { styleOutline("stroke", S("BAR_COLOR")); redraw(); });
       } },
 
-    { part: "Your First Place", title: "Add Your First Place",
+    { only: "map", part: "Your First Place", title: "Add Your First Place",
       body: () => {
         const p = place();
         return "<p>A <b>place</b> is anything with a spot on the map: a building, a grave, a business, a historical marker. Visitors tap it and a card slides up with its words, photos and audio.</p>" +
@@ -362,7 +404,7 @@
         if (n !== p.NAME || t !== (p.TEXT || "")) ED.change("items.csv", () => { p.NAME = n; p.TEXT = t; }, "named " + n);
       }, skippable: true },
 
-    { part: "Your First Place", title: "Give It a Category", box: false,
+    { only: "map", part: "Your First Place", title: "Give It a Category", box: false,
       body: () => {
         const c = cat(), others = [...ED.data.cats.values()].filter(x => x !== c);
         return "<p>A <b>category</b> is a kind of place: Churches, Cemeteries, Food, Schools. Visitors see each one as a <b>filter chip</b> at the top and in the <b>legend</b>.</p>" +
@@ -390,7 +432,7 @@
       },
       next: m => { const c = m._ensure(); if (!c) { ED.toast("Name a category, or pick a suggestion."); return false; } assign(); } },
 
-    { part: "Your First Place", title: "Pick a Marker Shape", box: false, skip: () => !cat(),
+    { only: "map", part: "Your First Place", title: "Pick a Marker Shape", box: false, skip: () => !cat(),
       body: () => {
         const c = cat(), drawn = Object.keys((ED.data.icons && ED.data.icons.shapes) || {});
         return "<p>The <b>shape</b> is the outline of the marker. It belongs to the category too, so every <b>" + esc(c.LABEL) + "</b> place gets it.</p>" +
@@ -399,7 +441,7 @@
       },
       wire: (m, redraw) => m.querySelectorAll("[data-sh]").forEach(b => b.addEventListener("click", () => { setCat("SHAPE", b.dataset.sh, "category shape"); redraw(); })) },
 
-    { part: "Your First Place", title: "Icon, Pattern or Plain Color", box: false, skip: () => !cat(),
+    { only: "map", part: "Your First Place", title: "Icon, Pattern or Plain Color", box: false, skip: () => !cat(),
       body: () => {
         const c = cat(), icons = Object.keys((ED.data.icons && ED.data.icons.icons) || {});
         const tab = lookTab || (PATTERNS.includes(c.FILL) ? (c.FILL === "solid" ? "plain" : "pattern") : "icon");
@@ -422,7 +464,7 @@
         if (pl) pl.addEventListener("click", () => { ED.change("categories.csv", () => { const c = cat(); c.FILL = "solid"; c.FILL_COLOR = c.COLOR; }, "plain color"); redraw(); });
       } },
 
-    { part: "Your First Place", title: "Groups: Places Inside Places", box: false,
+    { only: "map", part: "Your First Place", title: "Groups: Places Inside Places", box: false,
       body: () => "<p>A <b>group</b> is one marker that holds other places. Good for:</p>" +
         '<ul class="tut-list"><li><b>Downtown</b>, with its shops and buildings inside</li><li>A <b>cemetery</b>, with notable graves inside</li><li>A <b>campus, park or fairground</b>, with its buildings and spots</li></ul>' +
         "<p>Visitors see one marker until they tap it. Then the places inside spread out, joined by thin lines, and the card lists them all.</p>" +
@@ -430,12 +472,12 @@
         '<div class="ed-btnrow"><button type="button" class="ed-btn" data-show="group">Show Me How</button></div>',
       wire: m => m.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => showMe(b.dataset.show))) },
 
-    { part: "Everything Else", title: "What Else You Can Add", box: false, wide: true,
+    { only: "map", part: "Everything Else", title: "What Else You Can Add", box: false, wide: true,
       body: () => "<p>Here's everything else the map can hold. Press <b>Show Me</b> and it points at the button. You can come back here with <b>Help</b>.</p>" +
         '<div class="tut-cards">' + MAKE.map(k => '<div class="tut-card"><b>' + esc(T[k].title) + "</b><p>" + esc(T[k].text) + '</p><button type="button" class="ed-btn ed-small" data-show="' + k + '">Show Me</button></div>').join("") + "</div>",
       wire: m => m.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => showMe(b.dataset.show))) },
 
-    { part: "Passport and Happenings", title: "The Passport Game", box: false,
+    { only: "map", part: "Passport and Happenings", title: "The Passport Game", box: false,
       body: () => {
         const on = ED.yes(S("PASSPORT"));
         return "<p>The <b>Passport</b> turns the map into a game, mostly for families and school groups. It's <b>off</b> unless you switch it on.</p>" +
@@ -456,7 +498,7 @@
         m.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => showMe(b.dataset.show)));
       } },
 
-    { part: "Passport and Happenings", title: "Happenings: Events With Dates", box: false,
+    { only: "map", part: "Passport and Happenings", title: "Happenings: Events With Dates", box: false,
       body: () => "<p>A <b>happening</b> is anything with a date: a festival, a ghost walk, a museum's open hours, a cemetery cleanup.</p>" +
         '<ul class="tut-list"><li>While it\'s on, a <b>Now</b> chip appears at the top. A few days before, it says <b>Soon</b>.</li><li>Its places <b>light up</b> on the map, and it can start a tour.</li><li>Visitors get a <b>calendar</b> of what\'s coming.</li><li>A big event can get <b>its own map</b>, with its own places and look, that goes away when it\'s over.</li></ul>' +
         "<p>There's nothing to switch off: with no happenings, visitors never see any of it.</p>" +
@@ -464,12 +506,21 @@
       wire: m => m.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => showMe(b.dataset.show))) },
 
     { part: "Finish", title: "You're Set", box: false,
-      body: () => "<p>Three buttons at the top matter most:</p>" +
+      body: () => (making() === "web" ? "<p>Your website is started, with the usual blocks for " + esc(((ED.website && ED.website.PURPOSES[ED.website.purposeOf(store.get("tut_purpose", ""))]) || { name: "" }).name) + " sites. In the <b>Website</b> panel, click any words in the preview to change them, drag blocks to move them, and add photos.</p>" :
+        making() === "both" ? "<p>Your map is started, and so is your website. Open the <b>Website</b> panel any time to change its words, photos and blocks.</p>" : "") +
+        "<p>Three buttons at the top matter most:</p>" +
         '<ul class="tut-list"><li><b>Preview</b> shows the map the way visitors will see it.</li><li><b>Undo</b> takes back the last change.</li><li><b>Publish</b> puts it on the website. <b>Until you publish, nothing you did here is live.</b> Your work is kept in this browser in the meantime.</li></ul>' +
         "<p>Stuck later? Press <b>Help</b> at the top. It has every part of this tutorial and a Show Me for every button.</p>" +
         '<div class="ed-btnrow"><button type="button" class="ed-btn" data-pv>Preview My Map</button></div>',
-      wire: m => m.querySelector("[data-pv]").addEventListener("click", () => document.getElementById("edPreview").click()) }
+      wire: m => {
+        m.querySelector("[data-pv]").addEventListener("click", () => { if (making() === "web") { closeTutorial("done"); ED.show("website"); } else document.getElementById("edPreview").click(); });
+        if (making() === "web") m.querySelector("[data-pv]").textContent = "Open the Website Panel";
+        else if (making() === "both") { const b = document.createElement("button"); b.type = "button"; b.className = "ed-btn"; b.textContent = "Open the Website Panel"; b.addEventListener("click", () => { closeTutorial("done"); ED.show("website"); }); m.querySelector("[data-pv]").after(b); }
+      } }
   ];
+  // the steps for what's being made: a website alone skips the map's steps, and only a map alone gets the plain theme color step
+  const need = st => !st.only || (st.only === "map" ? making() !== "web" : st.only === "site" ? making() !== "map" : making() === "map");
+  const parts = () => [...new Set(STEPS.filter(need).map(st => st.part))];
   const PARTS = [...new Set(STEPS.map(s => s.part))];
   function assign() { const p = place(); if (p && catCode && p.CATEGORY !== catCode) ED.change("items.csv", () => { p.CATEGORY = catCode; }, "category"); }
 
@@ -477,10 +528,10 @@
   let closeCard = null;
   function hideCard(on) { const b = document.getElementById("edModal"); if (b) b.classList.toggle("tut-hidden", !!on); }
   function draw(animateFit) {
-    const s = STEPS[at], partNo = PARTS.indexOf(s.part), inPart = STEPS.filter(x => x.part === s.part), k = inPart.indexOf(s);
-    const head = '<div class="tut-head"><span class="tut-part">Part ' + (partNo + 1) + " of " + PARTS.length + " · " + esc(s.part) + '</span><div class="tut-bar"><span style="width:' + Math.round((at + 1) / STEPS.length * 100) + '%"></span></div></div>';
+    const s = STEPS[at], P2 = parts(), partNo = P2.indexOf(s.part), inPart = STEPS.filter(x => x.part === s.part && need(x)), k = inPart.indexOf(s), ok = STEPS.filter(need), pos = ok.indexOf(s);
+    const head = '<div class="tut-head"><span class="tut-part">Part ' + (partNo + 1) + " of " + P2.length + " · " + esc(s.part) + '</span><div class="tut-bar"><span style="width:' + Math.round((pos + 1) / ok.length * 100) + '%"></span></div></div>';
     const foot = '<div class="ed-btnrow end tut-foot"><button type="button" class="ed-btn tut-later" data-later>' + (at === STEPS.length - 1 ? "Close" : "Not Now") + "</button><span class=\"ed-grow\"></span>" +
-      (at ? '<button type="button" class="ed-btn" data-back>Back</button>' : "") + (s.skippable || at === 1 ? '<button type="button" class="ed-btn" data-skip>Skip This</button>' : "") +
+      (at ? '<button type="button" class="ed-btn" data-back>Back</button>' : "") + (s.skippable || s.title === "Where Is It?" ? '<button type="button" class="ed-btn" data-skip>Skip This</button>' : "") +
       '<button type="button" class="ed-btn ed-primary" data-next>' + (at === STEPS.length - 1 ? "Finish" : "Next") + "</button></div>";
     if (closeCard) closeCard();
     if (ED.rerender) ED.rerender();           // keep the panel behind (places, categories) up to date
@@ -505,7 +556,7 @@
   }
   function go(d) {
     let n = at + d;
-    while (n > 0 && n < STEPS.length - 1 && STEPS[n].skip && STEPS[n].skip()) n += d;
+    while (n > 0 && n < STEPS.length - 1 && (!need(STEPS[n]) || (STEPS[n].skip && STEPS[n].skip()))) n += d;
     at = Math.max(0, Math.min(STEPS.length - 1, n)); store.set("tut_at", at);
     draw(true);
   }
@@ -518,7 +569,7 @@
     lookTab = null; open_ = true;
     ED.closeInspector && ED.closeInspector();
     at = Math.max(0, Math.min(STEPS.length - 1, step || 0));
-    while (at > 0 && STEPS[at].skip && STEPS[at].skip()) at--;
+    while (at > 0 && (!need(STEPS[at]) || (STEPS[at].skip && STEPS[at].skip()))) at--;
     store.set("tut_at", at);
     draw(true);
   }
@@ -526,7 +577,7 @@
     open_ = false; showBox();
     if (closeCard) { closeCard(); closeCard = null; }
     const b = document.getElementById("edModal"); b.classList.remove("su-peek", "tut-on", "tut-hidden"); document.body.classList.remove("tut-running");
-    if (how === "done") { store.set("setup_done", 1); store.set("tut_at", null); store.set("tut_place", null); store.set("tut_cat", null); }
+    if (how === "done") { store.set("setup_done", 1); ["tut_at", "tut_place", "tut_cat", "tut_make", "tut_purpose", "tut_pack"].forEach(k => store.set(k, null)); }
     else if (how === false) { try { sessionStorage.setItem(ED.key("tut_later"), "1"); } catch (e) { /* fine */ } }
     ED.rerender && ED.rerender();
   }
@@ -541,10 +592,12 @@
       '<div class="ed-btnrow"><button type="button" class="ed-btn ed-primary" data-start>Start the Tutorial From the Beginning</button></div><div class="ed-btnrow tut-parts">' + partBtns + "</div>" +
       '<input class="ed-input" data-hq placeholder="Search the topics: tour, photo, passport…"><div class="tut-cards help">' + keys.map(k => '<div class="tut-card" data-k="' + k + '"><b>' + esc(T[k].title) + "</b><p>" + esc(T[k].text) + '</p><button type="button" class="ed-btn ed-small" data-show="' + k + '">Show Me</button></div>').join("") + "</div>" +
       "<h3>Words Used Here</h3><dl class=\"tut-gloss\">" + GLOSSARY.map(([w, d]) => "<dt>" + esc(w) + "</dt><dd>" + esc(d) + "</dd>").join("") + "</dl>" +
+      '<h3>Your Unpublished Work</h3><p class="ed-note">It\'s saved in this browser as you go, with a backup every few minutes.</p><div class="ed-btnrow"><button type="button" class="ed-btn" data-recover>Recover Earlier Work…</button></div>' +
       '<h3>Settings</h3><label class="ed-toggle"><input type="checkbox" data-adv' + (ED.advanced() ? " checked" : "") + '><span class="ed-switch"></span><span class="ed-tl"><b>Advanced Settings</b><small>Off (Basic): fonts, wording, button layout, embed code and other less-used settings are tucked away. Anything a place already uses still shows.</small></span></label>' +
       '<label class="ed-toggle"><input type="checkbox" data-gs' + (store.get("gs_hidden", 0) ? "" : " checked") + '><span class="ed-switch"></span><span class="ed-tl"><b>Getting Started List</b><small>The checklist in the corner of the map.</small></span></label>' +
       '<p class="ed-note">The full guide is GUIDE.md in the site\'s files.</p>', (m, close) => {
       m.querySelector("[data-adv]").addEventListener("change", e => ED.setAdvanced(e.target.checked));
+      m.querySelector("[data-recover]").addEventListener("click", () => { close(); ED.openRecover(); });
       m.querySelector("[data-gs]").addEventListener("change", e => { store.set("gs_hidden", e.target.checked ? null : 1); store.set("gs_collapsed", null); checklist(); });
       m.querySelector("[data-start]").addEventListener("click", () => { close(); openTutorial(0); });
       m.querySelectorAll("[data-part]").forEach(b => b.addEventListener("click", () => { close(); openTutorial(STEPS.findIndex(s => s.part === PARTS[+b.dataset.part])); }));

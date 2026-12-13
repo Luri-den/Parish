@@ -149,7 +149,8 @@
     setTimeout(() => ov.remove(), C.REDUCED ? 0 : FADE);
     document.removeEventListener("keydown", key, true);
   }
-  const key = e => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { if (e.target.closest && e.target.closest(".wc-go")) return; e.preventDefault(); e.stopPropagation(); finish(); } };
+  // Tab skips the welcome and carries on to the map's controls, so keyboard users are never stuck behind it
+  const key = e => { if (e.key === "Tab") { e.preventDefault(); finish(); const f = document.getElementById("searchInput") || document.querySelector("a.skip"); if (f) f.focus(); return; } if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { if (e.target.closest && e.target.closest(".wc-go")) return; e.preventDefault(); e.stopPropagation(); finish(); } };
   ov.addEventListener("click", e => {
     if (current && current.item) {           // tapping the highlighted pin itself goes there
       const hit = [C.markerEl((C.groupOf(current.item) || current.item).ID), C.markerEl(current.item.ID)].some(m => { if (!m) return false; const r = m.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
@@ -158,6 +159,7 @@
     finish();
   });
   document.addEventListener("keydown", key, true);
+  try { ov.focus({ preventScroll: true }); } catch (e) { /* fine */ }
   window.ETSWelcome = { finish, get running() { return !stopped; } };
   begin();
 })();

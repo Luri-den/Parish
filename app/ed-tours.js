@@ -111,6 +111,14 @@
     ui.select(ab, "Effort", p.EFFORT, [["", "Not Said"], ["Easy", "Easy"], ["Moderate", "Moderate"], ["Hard", "Hard"]], v => set("EFFORT", v, "effort"));
     const icons = (ED.data.icons && ED.data.icons.icons) || {};
     ui.select(ab, "Vehicle Between Stops", p.VEHICLE, [["", "Picked From How People Get Around"]].concat(["walk", "bike", "car", "train", "trainmodern", "boat"].filter(k => icons[k]).map(k => [k, icons[k].label || k]), Object.keys(icons).filter(k => !["walk", "bike", "car", "train", "trainmodern", "boat"].includes(k)).map(k => [k, icons[k].label || k])), v => set("VEHICLE", v, "vehicle"), "The little picture that rides the route when a visitor presses Next Stop. Each stop can have its own.");
+    // conditions: shown on the map's trail card and in the website's Trail Conditions block
+    const cd = ui.section(box, "Conditions", { open: !!p.CONDITION, badge: { open: "Open", caution: "Caution", closed: "Closed" }[p.CONDITION] || "" });
+    const stamp = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const setCond = (k, v, label) => { edit(f, pr => { if (v === "" || v == null) delete pr[k]; else pr[k] = v; if (pr.CONDITION || pr.CONDITION_NOTE) pr.CONDITION_DATE = stamp(); else delete pr.CONDITION_DATE; }, label); ED.rerenderInspector(); };
+    ui.select(cd, "Right Now It's", p.CONDITION || "", [["", "Not Said"], ["open", "Open"], ["caution", "Open, but Use Caution"], ["closed", "Closed"]], v => setCond("CONDITION", v, "condition"), "Visitors see it on the map's " + (type === "trail" ? "trail" : "tour") + " card and in the website's Trail Conditions block.");
+    ui.text(cd, "What to Know", p.CONDITION_NOTE, v => setCond("CONDITION_NOTE", v.trim(), "condition note"), "Short, like Muddy after rain, or Bridge out at mile 2.", { multi: true, rows: 2 });
+    if (p.CONDITION_DATE) ui.note(cd, "Last updated " + p.CONDITION_DATE + ". It updates by itself whenever you change the condition or the note; publish to put it live.");
+    if (p.CONDITION_DATE) ui.buttons(cd, [{ text: "Still the Same Today", onClick: () => { edit(f, pr => { pr.CONDITION_DATE = stamp(); }, "condition checked"); ED.rerenderInspector(); } }]);
     const sh = ui.section(box, "When and How It Shows", { open: false });
     const haps = ED.data.happenings.filter(r => r.TOUR_ID === p.ID);
     ui.select(sh, "Available", String(p.AVAILABILITY || "").toLowerCase() === "event" ? "event" : "", [["", "Always"], ["event", "Only While a Happening Features It"]], v => { set("AVAILABILITY", v, "availability"); ED.rerenderInspector(); },

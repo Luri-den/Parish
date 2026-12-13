@@ -162,19 +162,16 @@
     if (!root || root.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror")) throw new Error("That isn't an SVG drawing.");
     if (root.querySelector("image")) throw new Error("That SVG has a photo inside it. Icons need to be drawings only.");
     const warn = [];
-    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, style[type='text/javascript'], metadata, title, desc").forEach(e => e.remove());
-    root.querySelectorAll("*").forEach(e => {
-      [...e.attributes].forEach(a => {
-        const n = a.name.toLowerCase(), v = a.value;
-        if (n.startsWith("on") || ((n === "href" || n === "xlink:href") && !v.startsWith("#")) || /javascript:|url\((?!#)/i.test(v)) e.removeAttribute(a.name);
-      });
-    });
-    if (root.querySelector("text")) warn.push("It has words in it, which are too small to read on a marker.");
+    if (root.querySelector("text")) warn.push("It has words in it, which are too small to read on a marker, so they were taken out.");
     if (root.querySelector("linearGradient, radialGradient")) warn.push("It uses color fades, which can turn muddy at marker size.");
     if ([...root.querySelectorAll("[stroke-width]")].some(e => parseFloat(e.getAttribute("stroke-width")) < 1)) warn.push("Some lines are very thin and may vanish at marker size.");
     let vb = root.getAttribute("viewBox");
     if (!vb) { const w = parseFloat(root.getAttribute("width")) || 60, hh = parseFloat(root.getAttribute("height")) || 60; vb = "0 0 " + w + " " + hh; }
-    const art = [...root.childNodes].map(n => n.nodeType === 1 ? new XMLSerializer().serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, "") : "").join("");
+    const raw = [...root.childNodes].map(n => n.nodeType === 1 ? new XMLSerializer().serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, "") : "").join("");
+    const kept = window.ETSSvg.cleanArt(raw), art = kept.art;                  // only shapes, groups, color fades and clipping stay
+    const gone = kept.removed.filter(x => x !== "text" && x !== "title" && x !== "desc" && x !== "metadata");
+    if (gone.length) warn.push("Taken out because icons don't need them: " + gone.join(", ") + ".");
+    if (!art.trim()) throw new Error("Nothing a marker can use was left in that SVG.");
     if (art.length > 20000) warn.push("It's a large drawing (" + Math.round(art.length / 1024) + " KB). Simpler icons load faster.");
     return { vb, art, warn };
   }

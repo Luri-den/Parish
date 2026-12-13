@@ -61,6 +61,7 @@ body:has(.sheet[data-state="peek"]) .zone-bottom, body:has(.sheet[data-state="op
 .s-place { font-size: 11px; font-weight: 700; letter-spacing: .05em; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-field input { border: 0; outline: 0; background: transparent; padding: 0; font-size: 16px; min-width: 0; width: 100%; }
 .s-field input::placeholder { color: var(--muted); }
+.ctl-search:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 .s-field input::-webkit-search-cancel-button { display: none; }
 .s-icon { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 
@@ -574,3 +575,13 @@ body.still #ui, body.still .sheet, body.still .toast, body.still .maplibregl-con
 .chip-label { align-self: center; font-size: 12px; font-weight: 700; color: var(--muted, #6b6459); padding: 0 2px 0 6px; white-space: nowrap; text-shadow: 0 1px 0 var(--surface, #fff); }
 .chip.extra.off { opacity: .85; text-decoration: none; background: var(--surface-2, #f1ede6); }
 .chip .plus { font-weight: 800; margin-right: -2px; }
+
+/* a trail's condition: Open, Use Caution or Closed */
+.tcond { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 6px 0 2px; padding: 7px 10px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.tcond b { font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+.tcond b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: currentColor; vertical-align: 1px; }
+.tcond small { color: var(--muted); font-size: 12px; }
+.tcond.open { background: rgba(47, 125, 74, .12); } .tcond.open b { color: #237043; }
+.tcond.caution { background: rgba(201, 138, 0, .16); } .tcond.caution b { color: #8a5d00; }
+.tcond.closed { background: rgba(176, 42, 42, .13); } .tcond.closed b { color: #a32626; }
+:root[data-theme="night"] .tcond.open b { color: #6fd39a; } :root[data-theme="night"] .tcond.caution b { color: #f2c35b; } :root[data-theme="night"] .tcond.closed b { color: #ff8a80; }

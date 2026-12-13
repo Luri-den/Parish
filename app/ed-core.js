@@ -183,6 +183,7 @@
   ED.wipePending = () => WIPE; ED.WIPE_FOLDERS = WIPE_FOLDERS;
   ED.startOver = function (opts) {
     if (EVENT) return;
+    snapshot("Before Start Over", true);
     const keepIcons = !(opts && opts.icons);
     const snap = { name: "*startover", label: "Start Over", texts: {}, pending: [...PENDING.entries()], extra: [...EXTRA_FILES.entries()], wipe: WIPE };
     FILES.forEach(n => {
@@ -194,7 +195,7 @@
     PENDING.forEach((b, p) => idb.del(p)); PENDING.clear();          // unpublished uploads would land in the deleted folders
     EXTRA_FILES.forEach((t, p) => setDraft(p, null)); EXTRA_FILES.clear();
     UNDO.push(snap);
-    try { ["setup_done", "tut_at", "tut_place", "tut_cat"].forEach(k => localStorage.removeItem(KEY(k))); sessionStorage.removeItem(KEY("tut_later")); } catch (e) { /* fine */ }
+    try { ["setup_done", "tut_at", "tut_place", "tut_cat", "tut_make", "tut_purpose", "tut_pack"].forEach(k => localStorage.removeItem(KEY(k))); sessionStorage.removeItem(KEY("tut_later")); } catch (e) { /* fine */ }
     setWipe(true);
     ED.selected = null; ED.closeInspector && ED.closeInspector();
     afterChange("all"); rerender();
@@ -220,6 +221,7 @@
     const byId = new Map(); F["items.csv"].rows.forEach(r => { if (r.ID) byId.set(r.ID, r); });
     const cats = new Map(); F["categories.csv"].rows.forEach(r => { if (r.CODE) cats.set(r.CODE, r); });
     const tags = new Map(); F["tags.csv"].rows.forEach(r => { if (r.CODE) tags.set(r.CODE, r); });
+    if (window.ETSSvg) window.ETSSvg.cleanIcons(F["icons.json"].data);
     return { site, items: F["items.csv"].rows, byId, cats, tags, media: F["media.csv"].rows, map: F["map.json"].data, icons: F["icons.json"].data, routes: F["routes.geojson"].data, passport: F["passport.csv"].rows, happenings: F["happenings.csv"].rows, website: F["website.json"].data };
   }
   ED.site = k => (ED.data.site[k] == null ? "" : ED.data.site[k]);
@@ -409,6 +411,14 @@
   ED.rerenderInspector = rerenderInspector;
   function closeInspector() { INSP = null; rerenderInspector(); }
   ED.closeInspector = () => { closeInspector(); ED.selected = null; ED.refreshMarkers(); if (PANELS[current] && PANELS[current].onClose) PANELS[current].onClose(); };
+  // after picking something with the keyboard: go to its details (the first field), or else the panel's heading
+  let INSP_FROM = null;
+  ED.focusPanel = fromId => { requestAnimationFrame(() => {
+    const insp = $("edInsp");
+    if (!insp.hidden) { const f = insp.querySelector("input:not([type=hidden]):not([type=file]), textarea, select, button:not(.ed-x)"); if (f) { INSP_FROM = fromId || null; f.focus(); return; } }
+    const side = $("edSide"), t = side.querySelector("h2, h3"), f = side.querySelector("input:not([type=hidden]), textarea, select");
+    if (t) { t.tabIndex = -1; t.focus({ preventScroll: false }); } else if (f) f.focus();
+  }); };
   ED.select = it => { if (PANELS[current] && PANELS[current].selectItem) PANELS[current].selectItem(it); else if (PANELS.items) { ED.show("items"); PANELS.items.selectItem(it); } };
   ED.flyTo = it => { const lat = parseFloat(it.LAT), lng = parseFloat(it.LONG); if (map && isFinite(lat) && isFinite(lng)) map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 16), duration: 500 }); };
 
@@ -593,7 +603,8 @@
       if (!rows.length && opts && opts.teach && TEACH[opts.teach]) { ED.ui.teach(parent, opts.teach); return h("div"); }
       const w = h("div", "ed-list");
       w.innerHTML = rows.length ? rows.map(r => '<button type="button" class="ed-row' + (r.on ? " on" : "") + (r.bad ? " bad" : "") + '" data-id="' + esc(r.id) + '"><span class="ed-dot" style="background:' + esc(r.color || "#9AA5AD") + '">' + (r.icon ? '<img src="' + r.icon + '" alt="">' : "") + '</span><span class="ed-rt"><b>' + esc(r.title) + "</b>" + (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + "</span>" + (r.badge ? '<span class="ed-pill">' + esc(r.badge) + "</span>" : "") + "</button>").join("") : '<div class="ed-empty">' + esc((opts && opts.empty) || "Nothing here yet.") + "</div>";
-      w.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", () => opts.onPick(b.dataset.id)));
+      // picked with the keyboard (Enter or Space): move the keyboard to what opened, so Tab carries on there
+      w.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", ev => { opts.onPick(b.dataset.id); if (ev.detail === 0) ED.focusPanel(b.dataset.id); }));
       parent.appendChild(w); return w;
     },
     file(parent, label, accept, onFiles, help, multiple) {
@@ -609,15 +620,39 @@
   };
   // A window over the editor (Publish, confirmations)
   ED.modal = function (html, wire, opts) {
-    const back = $("edModal"); back.hidden = false; back.className = "ed-modal-back";
-    back.innerHTML = '<div class="ed-modal' + (opts && opts.wide ? " wide" : "") + '" role="dialog" aria-modal="true"><button type="button" class="ed-x" aria-label="Close">✕</button>' + html + "</div>";
-    const close = () => { back.hidden = true; back.innerHTML = ""; document.removeEventListener("keydown", key, true); };
-    const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    const back = $("edModal");
+    if (MODAL_KEY) document.removeEventListener("keydown", MODAL_KEY, true);     // a window opened from another window replaces it
+    const opener = MODAL_OPENER && !back.hidden ? MODAL_OPENER : document.activeElement;
+    back.hidden = false; back.className = "ed-modal-back";
+    back.innerHTML = '<div class="ed-modal' + (opts && opts.wide ? " wide" : "") + '" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="ed-x" aria-label="Close">✕</button>' + html + "</div>";
+    const box = back.querySelector(".ed-modal"), h = box.querySelector("h2");
+    if (h) { h.id = "edModalTitle"; box.setAttribute("aria-labelledby", "edModalTitle"); }
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      if (back.firstChild !== box) return;             // already replaced by another window
+      back.hidden = true; back.innerHTML = ""; document.removeEventListener("keydown", key, true); MODAL_KEY = null; MODAL_OPENER = null;
+      if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });   // back to where the keyboard was
+    };
+    // Escape closes; Tab stays inside the window, going round from the last control to the first
+    const key = e => {
+      if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+      if (e.key !== "Tab" || back.classList.contains("tut-on")) return;      // the setup card lets the keyboard reach the editor behind it
+      const list = [...box.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null && !el.closest("[hidden], details:not([open]) > :not(summary)"));
+      if (!list.length) { e.preventDefault(); box.focus(); return; }
+      const first = list[0], last = list[list.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || at === box || !box.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !box.contains(at))) { e.preventDefault(); first.focus(); }
+    };
+    MODAL_KEY = key; MODAL_OPENER = opener;
     back.querySelector(".ed-x").addEventListener("click", close);
     document.addEventListener("keydown", key, true);
-    if (wire) wire(back.querySelector(".ed-modal"), close);
+    if (wire) wire(box, close);
+    const auto = box.querySelector("[autofocus]");
+    (auto || box).focus({ preventScroll: true });
     return close;
   };
+  let MODAL_KEY = null, MODAL_OPENER = null;
   ED.confirm = (title, text, yesText, onYes, noText, onNo) => ED.modal("<h2>" + esc(title) + "</h2><p>" + esc(text) + '</p><div class="ed-btnrow"><button type="button" class="ed-btn" data-no="1">' + esc(noText || "Cancel") + '</button><button type="button" class="ed-btn ed-primary" data-yes="1">' + esc(yesText) + "</button></div>",
     (m, close) => { m.querySelector("[data-yes]").addEventListener("click", () => { close(); onYes(); }); m.querySelector("[data-no]").addEventListener("click", () => { close(); if (onNo) onNo(); }); });
 
@@ -711,8 +746,56 @@
       }));
       missing.forEach(([where, file]) => err(where, "The file " + file + " isn't on the website and wasn't uploaded here."));
     }
+    accessibility(D, warn);
     return out;
   };
+  /* accessibility: things that make the map or website hard to use for someone who can't see well, can't hear,
+     or uses a screen reader. Warnings only: they never stop Publish. */
+  const lumOf = hex => { const p = [1, 3, 5].map(i => parseInt(String(hex).slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * p[0] + .7152 * p[1] + .0722 * p[2]; };
+  const contrastOf = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(String(v || ""));
+  const VAGUE = /^(click here|here|click|read more|more|link|this|learn more|go|button)\.?$/i;
+  function accessibility(D, warn) {
+    const A = "Accessibility: ", S = k => (D.site && D.site[k]) || "";
+    // photos with no description (the Caption is what a screen reader says)
+    const noCap = D.media.filter(m => (m.KIND || "photo") === "photo" && m.FILE && !String(m.CAPTION || "").trim());
+    const byItem = new Map(); noCap.forEach(m => byItem.set(m.ITEM_ID, (byItem.get(m.ITEM_ID) || 0) + 1));
+    [...byItem].slice(0, 12).forEach(([id, n]) => { const it = D.byId.get(id); warn(A + ((it && it.NAME) || id), n + " photo" + (n === 1 ? " has" : "s have") + " no caption. A screen reader says nothing for " + (n === 1 ? "it" : "them") + ", so add a short caption that says what's in the picture.", id); });
+    if (byItem.size > 12) warn(A + "Photos", (byItem.size - 12) + " more places have photos without captions.");
+    // sound and video with no words
+    D.media.filter(m => /audio|video/i.test(m.KIND || "") && !String(m.TRANSCRIPT || "").trim()).slice(0, 8).forEach(m => { const it = D.byId.get(m.ITEM_ID); warn(A + ((it && it.NAME) || m.ITEM_ID), "Its " + (/audio/i.test(m.KIND) ? "recording" : "video") + " has no transcript, so someone who can't hear it gets nothing. Add the words as a transcript.", m.ITEM_ID); });
+    // stories with no words
+    D.items.filter(it => it.KIND === "story" && !String(it.TEXT || "").trim()).forEach(it => warn(A + (it.NAME || it.ID), "This story has no text yet, so visitors get only its title.", it.ID));
+    // colors that are hard to read
+    // the map picks dark or white words for the Theme Color; some middle colors are hard to read either way
+    const bar = S("BAR_COLOR"); if (isHex(bar)) { const ink = lumOf(bar) > .45 ? "#14181b" : "#ffffff"; if (contrastOf(bar, ink) < 4.5) warn(A + "Look", "Words on the Theme Color (" + bar + ") are hard to read. A darker or a lighter color reads better for everyone."); }
+    // categories told apart only by color
+    const looks = new Map(); [...D.cats.values()].forEach(c => { if (!D.items.some(i => i.CATEGORY === c.CODE)) return; const k = (c.ICON || "") + "|" + (c.SHAPE || "circle"); looks.set(k, (looks.get(k) || []).concat(c.LABEL || c.CODE)); });
+    looks.forEach(list => { if (list.length > 1) warn(A + "Categories", list.join(", ") + " have the same icon and shape, so only color tells them apart. Someone who sees color differently can't. Give each its own icon or shape."); });
+    // the website
+    const W = D.website || {}, L = W.look || {}, blocks = Array.isArray(W.blocks) ? W.blocks : [];
+    if (!blocks.length) return;
+    const pri = L.primary, paper = L.paper || "#fffdf8";
+    if (isHex(pri) && contrastOf(pri, "#ffffff") < 4.5) warn(A + "Website colors", "White words on the main color (" + pri + ") are hard to read, like on buttons. A darker main color fixes it.");
+    if (isHex(pri) && contrastOf(pri, paper) < 3) warn(A + "Website colors", "The main color is hard to see on the box color, like small labels and links.");
+    if (isHex(L.bg) && isHex(L.paper) && contrastOf(L.bg, L.paper) < 1.08) warn(A + "Website colors", "The page and the boxes are almost the same color, so the boxes have no visible edges.");
+    const TYPE = { text: "Text and Photo", cards: "Boxes with Buttons", communities: "Communities", plan: "Plan Your Visit", spots: "Photo Spots", photo: "Big Photo", announcements: "Announcements", timeline: "Timeline", schedule: "Schedule by Day", conditions: "Trail Conditions" };
+    blocks.filter(b => !b.hidden).forEach(b => {
+      const name = A + "Website, " + (TYPE[b.type] || b.type) + " block";
+      if (["text", "cards", "communities", "plan", "spots", "announcements", "timeline", "schedule", "conditions"].includes(b.type) && !String(b.title || "").trim()) warn(name, "It has no heading. Headings let screen-reader users jump between sections, so give it one.");
+      if (b.type === "photo" && b.photo && !String(b.caption || "").trim()) warn(name, "The big photo has no caption, so a screen reader says nothing for it.");
+      const btns = (b.buttons || []).concat(b.button || b.link ? [{ label: b.button, link: b.link }] : []).concat((b.cards || []).filter(c => c.button || c.link).map(c => ({ label: c.button, link: c.link })))
+        .concat((b.notes || []).filter(c => c.button || c.link).map(c => ({ label: c.button, link: c.link })));
+      btns.forEach(x => {
+        if (x.link && !String(x.label || "").trim()) warn(name, "A button has a link but no words, so nobody can tell where it goes.");
+        else if (x.label && VAGUE.test(String(x.label).trim())) warn(name, "A button says \"" + x.label + "\". Words that say where it goes (like Explore the Cemetery Survey) help everyone, especially screen-reader users who hear buttons out of order.");
+        else if (x.label && !x.link) warn(name, "The button \"" + x.label + "\" has no link yet, so it won't show.");
+      });
+      (b.cards || []).forEach((c, i) => { if (!String(c.title || "").trim() && (c.text || c.button)) warn(name, "Box " + (i + 1) + " has no title."); });
+      (b.entries || []).forEach((c, i) => { if (c.photo && !String(c.title || "").trim()) warn(name, "Date " + (i + 1) + " has a photo but no words saying what happened."); });
+    });
+    if (blocks.some(b => b.type === "hero" && !b.hidden) && !String((W.text || {}).heroTitle || "").trim()) warn(A + "Website header", "The header has no headline. It's the page's main heading, which screen readers and search engines look for first.");
+  }
 
   /* ---------- 7. Publish, ZIP and Restore ---------- */
   // GitHub settings. The token is kept on this computer only if "Remember the Token" is on; otherwise only until the tab closes.
@@ -745,10 +828,102 @@
     return lines;
   }
   ED.summary = summary;
+  /* ---------- backups of unpublished work ----------
+     Unpublished changes live in this browser. Every few minutes (and before Publish, Discard, Start Over, Recover or Load)
+     a snapshot goes into this browser's database, which has much more room than its everyday storage. The last 25 are kept.
+     Recover Earlier Work brings one back; Save My Drafts to a File keeps a copy anywhere. Photos are kept once, shared by snapshots. */
+  const bk = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("ets-backups:" + SCOPE, 1); r.onupgradeneeded = () => { r.result.createObjectStore("snaps", { keyPath: "t" }); r.result.createObjectStore("blobs"); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const tx = async (store, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(store, mode), s = t.objectStore(store); let out; const r = fn(s); if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }); };
+    return {
+      put: snap => tx("snaps", "readwrite", s => s.put(snap)),
+      all: () => tx("snaps", "readonly", s => s.getAll()),
+      del: t => tx("snaps", "readwrite", s => s.delete(t)),
+      putBlob: (k, b) => tx("blobs", "readwrite", s => s.put(b, k)),
+      getBlob: k => tx("blobs", "readonly", s => s.get(k)),
+      blobKeys: () => tx("blobs", "readonly", s => s.getAllKeys()),
+      delBlob: k => tx("blobs", "readwrite", s => s.delete(k))
+    };
+  })();
+  const KEEP = 25;
+  let lastSig = "";
+  function currentWork() {          // everything unpublished, as text plus the names of new photos
+    const texts = {}; FILES.forEach(n => { const f = F[n]; if (f.text !== (f.orig == null ? serialize(load1(n, null)) : f.orig)) texts[n] = f.text; });
+    return { texts, extra: [...EXTRA_FILES.entries()], pending: [...PENDING.entries()].map(([p, b]) => [p, p + "|" + b.size]), wipe: WIPE };
+  }
+  async function snapshot(label, force) {
+    try {
+      const w = currentWork(), sig = JSON.stringify([w.texts, w.extra, w.pending.map(x => x[1]), w.wipe]);
+      const empty = !Object.keys(w.texts).length && !w.extra.length && !w.pending.length && !w.wipe;
+      if (empty || (!force && sig === lastSig)) return false;
+      for (const [p, key] of w.pending) await bk.putBlob(key, PENDING.get(p));
+      const changes = summary().map(l => l[0] + ": " + l[1]);
+      await bk.put({ t: Date.now(), label: label || "Saved automatically", texts: w.texts, extra: w.extra, pending: w.pending, wipe: w.wipe, changes });
+      lastSig = sig;
+      const all = (await bk.all()).sort((a, b) => b.t - a.t), drop = all.slice(KEEP);
+      for (const s of drop) await bk.del(s.t);
+      const used = new Set(all.slice(0, KEEP).flatMap(s => s.pending.map(x => x[1])));
+      for (const k of await bk.blobKeys()) if (!used.has(k)) await bk.delBlob(k);
+      return true;
+    } catch (e) { return false; }
+  }
+  ED.snapshot = snapshot;
+  async function applyWork(w) {     // put a snapshot (or a drafts file) back as the unpublished work
+    FILES.forEach(n => { const f = F[n], text = w.texts[n] != null ? w.texts[n] : f.orig; const fresh = load1(n, text); Object.assign(f, { cols: fresh.cols, rows: fresh.rows, data: fresh.data }); f.text = serialize(f); setDraft(f.path, f.text === f.orig ? null : f.text); });
+    EXTRA_FILES.forEach((t, p) => setDraft(p, null)); EXTRA_FILES.clear();
+    (w.extra || []).forEach(([p, t]) => { EXTRA_FILES.set(p, t); setDraft(p, t); });
+    PENDING.forEach((b, p) => idb.del(p)); PENDING.clear();
+    for (const [p, b] of w.blobs || []) if (b) { PENDING.set(p, b); idb.put(p, b); }
+    setWipe(!!w.wipe); UNDO.length = 0;
+    ED.selected = null; ED.closeInspector && ED.closeInspector(); afterChange("all"); rerender();
+  }
+  const when = t => { const d = new Date(t), today = new Date().toDateString() === d.toDateString(); return (today ? "Today" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+  ED.openRecover = async function () {
+    let list = []; try { list = (await bk.all()).sort((a, b) => b.t - a.t); } catch (e) { /* none */ }
+    ED.modal("<h2>Recover Earlier Work</h2><p class=\"ed-note\">Unpublished work is saved here every few minutes, and before Publish, Discard and Start Over. Pick one to bring it back. What you have now is saved first, so you can come back to it.</p>" +
+      (list.length ? '<div class="ed-snaps">' + list.map((s, i) => '<div class="ed-snap"><div><b>' + esc(when(s.t)) + "</b> <small>" + esc(s.label) + "</small><ul>" + (s.changes || []).slice(0, 4).map(c => "<li>" + esc(c) + "</li>").join("") + ((s.changes || []).length > 4 ? "<li>and " + ((s.changes || []).length - 4) + " more</li>" : "") + '</ul></div><button type="button" class="ed-btn ed-small" data-snap="' + i + '">Bring This Back</button></div>').join("") + "</div>" : '<p class="ed-note"><b>No saved work yet.</b> Snapshots start once something has changed.</p>') +
+      '<h3>Keep a Copy Somewhere Else</h3><p class="ed-note">A drafts file holds every unpublished change and photo. Load it on this or another computer.</p><div class="ed-btnrow"><button type="button" class="ed-btn" data-savefile>Save My Drafts to a File</button><label class="ed-btn">Load Drafts From a File<input type="file" accept=".json,application/json" hidden data-loadfile></label></div>', (m, close) => {
+      m.querySelectorAll("[data-snap]").forEach(b => b.addEventListener("click", async () => {
+        const s = list[+b.dataset.snap]; await snapshot("Before recovering earlier work", true);
+        const blobs = []; for (const [p, key] of s.pending || []) blobs.push([p, await bk.getBlob(key)]);
+        await applyWork({ texts: s.texts, extra: s.extra, blobs, wipe: s.wipe }); close(); ED.toast("Brought back the work from " + when(s.t) + ". Your work from just before is saved too.", 6000);
+      }));
+      m.querySelector("[data-savefile]").addEventListener("click", saveDraftsFile);
+      m.querySelector("[data-loadfile]").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { await loadDraftsFile(f); close(); } catch (err) { ED.toast(err.message, 6000); } });
+    }, { wide: true });
+  };
+  async function saveDraftsFile() {
+    const w = currentWork(), pending = [];
+    for (const [p] of w.pending) { const b = PENDING.get(p); pending.push({ path: p, type: b.type, data: await b64(b) }); }
+    if (!Object.keys(w.texts).length && !w.extra.length && !pending.length) { ED.toast("There are no unpublished changes to save."); return; }
+    const blob = new Blob([JSON.stringify({ format: "ets-drafts", version: 1, scope: SCOPE, saved: new Date().toISOString(), texts: w.texts, extra: w.extra, pending, wipe: w.wipe })], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "drafts-" + (ED.site("PLACE") || "map").replace(/[^\w-]+/g, "-").toLowerCase() + "-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); ED.toast("Saved. Keep the file somewhere safe; Load Drafts From a File brings it back.");
+  }
+  async function loadDraftsFile(file) {
+    let d; try { d = JSON.parse(await file.text()); } catch (e) { throw new Error("That file isn't a drafts file."); }
+    if (!d || d.format !== "ets-drafts" || typeof d.texts !== "object") throw new Error("That file isn't a drafts file from this editor.");
+    const okName = n => FILES.includes(n), texts = {}; Object.keys(d.texts).forEach(n => { if (okName(n) && typeof d.texts[n] === "string") texts[n] = d.texts[n]; });
+    const blobs = (d.pending || []).filter(x => x && typeof x.path === "string" && typeof x.data === "string" && !/(^|\/)\.\.(\/|$)/.test(x.path)).map(x => [x.path, new Blob([Uint8Array.from(atob(x.data), c => c.charCodeAt(0))], { type: x.type || "application/octet-stream" })]);
+    await snapshot("Before loading a drafts file", true);
+    await applyWork({ texts, extra: (d.extra || []).filter(x => Array.isArray(x) && typeof x[0] === "string" && typeof x[1] === "string"), blobs, wipe: !!d.wipe });
+    ED.toast("Loaded the drafts from " + (d.saved ? when(Date.parse(d.saved)) : "the file") + ". Your work from just before is saved in Recover Earlier Work.", 6000);
+  }
+  // can this browser keep work at all? (some private windows can't)
+  function storageCheck() {
+    let ok = true; try { localStorage.setItem(KEY("probe"), "1"); localStorage.removeItem(KEY("probe")); } catch (e) { ok = false; }
+    if (!ok) { const b = h("div", "ed-storewarn", "<b>This browser can't keep your work.</b> It may be a private window. Changes vanish when the tab closes, so Publish, or use Save My Drafts to a File (Help → Recover Earlier Work), before closing."); document.body.appendChild(b); return; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { if (e.quota && e.usage / e.quota > 0.85) ED.toast("This browser's storage is almost full. Publish soon, or use Save My Drafts to a File.", 8000); }).catch(() => {});
+  }
+  setInterval(() => snapshot(), 3 * 60 * 1000);
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") snapshot(); });
+
   ED.openPublish = async function () {
     const close = ED.modal('<h2>Publish</h2><p class="ed-note">Checking the data first…</p>', null, { wide: true });
     const problems = await ED.check();
-    const errors = problems.filter(p => p.level === "error"), warns = problems.filter(p => p.level === "warn");
+    const errors = problems.filter(p => p.level === "error"), isA = p => /^Accessibility: /.test(p.where), warns = problems.filter(p => p.level === "warn" && !isA(p)), a11y = problems.filter(p => p.level === "warn" && isA(p)).map(p => Object.assign({}, p, { where: p.where.replace(/^Accessibility: /, "") }));
     const lines = summary();
     const gh = GH.get();
     const target = localStorage.getItem(KEY("target")) || "github";
@@ -756,7 +931,8 @@
       (errors.length ? '<div class="ed-alert bad"><b>' + errors.length + " problem" + (errors.length > 1 ? "s" : "") + " must be fixed first.</b> These would break the map.</div>" + probList(errors) : '<div class="ed-alert good"><b>The data check passed.</b></div>') +
       (problems.length ? '<div class="ed-btnrow"><button type="button" class="ed-btn ed-small" data-copy="1">Copy Report</button></div>' : "") +
       (warns.length ? "<details class=\"ed-sec\"><summary>" + warns.length + " thing" + (warns.length > 1 ? "s" : "") + " worth a look (they won't stop Publish)</summary>" + probList(warns) + "</details>" : "") +
-      "<h3>What Changed</h3>" + (lines.length ? '<ul class="ed-changes">' + lines.map(l => "<li><b>" + esc(l[0]) + "</b> " + esc(l[1]) + "</li>").join("") + "</ul>" : '<p class="ed-note">Nothing has changed since the last publish.</p>') +
+      (a11y.length ? "<details class=\"ed-sec\"><summary>" + a11y.length + " way" + (a11y.length > 1 ? "s" : "") + " to make it easier for everyone to use (they won't stop Publish)</summary><p class=\"ed-note\">For visitors who use a screen reader, see color differently or can't hear audio.</p>" + probList(a11y) + "</details>" : "") +
+      "<h3>What Will Change</h3>" + (lines.length ? plainSummary() + '<details class="ed-files"><summary>Show the files</summary><ul class="ed-changes">' + lines.map(l => "<li><b>" + esc(l[0]) + "</b> " + esc(l[1]) + "</li>").join("") + "</ul></details>" : '<p class="ed-note">Nothing has changed since the last publish.</p>') +
       '<h3>Where to Publish</h3><div class="ed-seg" role="radiogroup"><button type="button" data-t="github"' + (target === "github" ? ' aria-pressed="true"' : "") + '>GitHub</button><button type="button" data-t="zip"' + (target === "zip" ? ' aria-pressed="true"' : "") + ">Download as ZIP</button></div>" +
       '<div class="ed-target" data-for="github"><div class="ed-grid2">' +
       '<label class="ed-field"><span class="ed-label">Owner</span><input class="ed-input" name="owner" value="' + esc(gh.owner || "") + '" placeholder="your-github-name"></label>' +
@@ -768,8 +944,8 @@
       '<div class="ed-btnrow"><button type="button" class="ed-btn" data-test="1">Test the Connection</button><button type="button" class="ed-btn" data-restore="1">Restore…</button><button type="button" class="ed-btn" data-update="1">Update the Program…</button><button type="button" class="ed-btn" data-forget="1">Forget the Token</button></div></div>' +
       '<div class="ed-target" data-for="zip"><p class="ed-note">A ZIP works with any web host: upload its files through your host\'s file manager or FTP, keeping the folders.</p>' +
       '<label class="ed-toggle"><input type="checkbox" name="whole"><span class="ed-switch"></span><span class="ed-tl"><b>The Whole Site</b><small>Off: only the changed files. On: every file, for a brand-new host.</small></span></label></div>' +
-      '<div class="ed-prog" hidden><div class="pp-bar"><span></span></div><small></small></div>' +
-      '<div class="ed-btnrow end"><button type="button" class="ed-btn ed-danger" data-discard="1"' + (lines.length ? "" : " hidden") + '>Discard All Changes…</button><button type="button" class="ed-btn ed-primary" data-go="1"' + (errors.length || (!lines.length && target === "github") ? " disabled" : "") + ">Publish Now</button></div>";
+      '<div class="ed-prog" hidden><ol class="ed-steps"><li data-s="0">Check</li><li data-s="1">Send the changes</li><li data-s="2">GitHub builds the site</li><li data-s="3">Live</li></ol><div class="pp-bar"><span></span></div><small></small><div class="ed-live" hidden></div></div>' +
+      '<div class="ed-btnrow end"><button type="button" class="ed-btn ed-danger" data-discard="1"' + (lines.length ? "" : " hidden") + '>Discard All Changes…</button><button type="button" class="ed-btn" data-recover="1">Recover Earlier Work…</button><button type="button" class="ed-btn ed-primary" data-go="1"' + (errors.length || (!lines.length && target === "github") ? " disabled" : "") + ">Publish Now</button></div>";
     close();
     ED.modal(html, (m, closeM) => {
       const cp = m.querySelector("[data-copy]");
@@ -782,28 +958,68 @@
       const read = () => { const v = {}; ["owner", "repo", "branch", "folder", "token"].forEach(k => { v[k] = m.querySelector('[name="' + k + '"]').value.trim(); }); v.folder = v.folder.replace(/^\/+|\/+$/g, ""); v.remember = m.querySelector('[name="remember"]').checked; GH.set(v); return v; };
       m.querySelector("[data-forget]").addEventListener("click", () => { GH.forget(); m.querySelector('[name="token"]').value = ""; say("The token is forgotten on this computer.", 0); });
       const prog = m.querySelector(".ed-prog"), bar = prog.querySelector("span"), msg = prog.querySelector("small");
-      const say = (t, pct) => { prog.hidden = false; msg.textContent = t; if (pct != null) bar.style.width = pct + "%"; };
+      const say = (t, pct) => { prog.hidden = false; msg.textContent = t; if (pct != null) bar.style.width = pct + "%"; stepTo(/^Connecting|^Checking/.test(t) ? 0 : /^Sending|^Listing/.test(t) ? 1 : null); };
+      const stepTo = (i, done) => { if (i == null) return; m.querySelectorAll(".ed-steps li").forEach(li => { const k = +li.dataset.s; li.className = k < i || (done && k === i) ? "done" : k === i ? "now" : ""; }); };
       m.querySelector("[data-test]").addEventListener("click", async () => { const v = read(); try { await gh(v, "GET", ""); say("Connected to " + v.owner + "/" + v.repo + ".", 100); } catch (e) { say(e.message, 0); } });
       m.querySelector("[data-restore]").addEventListener("click", () => { const v = read(); closeM(); openRestore(v); });
       m.querySelector("[data-update]").addEventListener("click", () => { const v = read(); if (!v.owner || !v.repo || !v.token) { say("Fill in Owner, Repository and Access Token first: the update goes through the same connection.", 0); return; } closeM(); openUpdate(v); });
+      m.querySelector("[data-recover]").addEventListener("click", () => { closeM(); ED.openRecover(); });
       m.querySelector("[data-discard]").addEventListener("click", () => { closeM(); ED.confirm("Discard All Changes?", "Every change since the last publish will be thrown away, including uploaded photos that weren't published.", "Discard Them", ED.discardAll); });
       let force = false;
       m.querySelector("[data-go]").addEventListener("click", async e => {
         e.target.disabled = true;
+        await snapshot("Just before publishing", true);
         const wiping = WIPE;
         try {
           if (seg() === "zip") { await publishZip(m.querySelector('[name="whole"]').checked, say); }
           else { const v = read(); if (!v.owner || !v.repo || !v.token) throw new Error("Fill in Owner, Repository and Access Token first."); await publishGitHub(v, say, force); }
+          const sent = changedFiles().slice().sort((a, b) => a.text.length - b.text.length)[0], liveCheck = sent ? { path: sent.path, text: sent.text } : null, nPhotos = PENDING.size;
           finishPublish(seg() !== "zip");
-          say(seg() === "zip" ? (wiping ? "The ZIP is downloading. On your host, delete the media, events and overlays folders, then upload the ZIP's files." : "The ZIP is downloading. Upload its files to your host to finish.") : "Published. The website updates in about a minute.", 100);
+          if (seg() === "zip") say(wiping ? "The ZIP is downloading. On your host, delete the media, events and overlays folders, then upload the ZIP's files." : "The ZIP is downloading. Upload its files to your host to finish.", 100);
+          else { say("Saved to GitHub" + (nPhotos ? ", with " + nPhotos + " new photo" + (nPhotos === 1 ? "" : "s") : "") + ". GitHub is building the site now; this usually takes a minute or two. You can close this window: the editor keeps watching.", 100); stepTo(2); watchLive(read(), liveCheck, m, stepTo); }
+          e.target.textContent = "Published"; e.target.disabled = true;
         } catch (err) {
           if (err.conflicts) { force = true; say("Someone else changed " + err.conflicts.join(", ") + " on GitHub since this editor opened. Publishing now would replace their changes. Reload the editor to get them first, or press Publish Anyway.", 0); e.target.textContent = "Publish Anyway"; }
-          else say("Publish didn't finish: " + err.message, 0);
+          else say("Publish didn't finish, and nothing on the live site changed: " + err.message + " Your changes are still here; try again.", 0);
           e.target.disabled = false;
         }
       });
     }, { wide: true });
   };
+  // what will change, in plain words: "Places, stories and photo spots: added 2, changed 1" and "3 new photos (1.4 MB)"
+  const PLAIN = { "items.csv": "Places, stories and photo spots", "categories.csv": "Categories", "happenings.csv": "Happenings", "website.json": "The website", "site.csv": "Settings and look", "media.csv": "Photo details", "map.json": "The map's outline and inside maps", "routes.geojson": "Tour and trail lines", "icons.json": "Icons", "tags.csv": "Tags", "passport.csv": "Passport", "event.json": "This event's settings" };
+  function plainSummary() {
+    const rows = []; let photos = 0, bytes = 0;
+    summary().forEach(([p, what]) => {
+      if (PENDING.has(p)) { photos++; bytes += PENDING.get(p).size; return; }
+      const name = p.split("/").pop(); if (/every file in this folder/.test(what)) { rows.push(["Start Over", "deletes the old photos, events and overlays"]); return; }
+      rows.push([PLAIN[name] || name, what === "changed" ? "changed" : what]);
+    });
+    if (photos) rows.push([photos + " new photo" + (photos === 1 ? "" : "s"), (bytes / 1048576 >= 0.1 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB") + " to upload"]);
+    return '<ul class="ed-plain">' + rows.map(r => "<li><b>" + esc(r[0]) + ":</b> " + esc(r[1]) + "</li>").join("") + "</ul>";
+  }
+  // after a GitHub publish: watch the live site until the new version is there, then say so
+  async function watchLive(v, check, m, stepTo) {
+    const box = m.querySelector(".ed-live"), pre = v.folder ? v.folder + "/" : "";
+    let base = "https://" + v.owner.toLowerCase() + ".github.io/" + (v.repo.toLowerCase() === v.owner.toLowerCase() + ".github.io" ? "" : v.repo + "/");
+    try { const pg = await gh(v, "GET", "/pages"); if (pg && pg.html_url) base = pg.html_url.replace(/\/?$/, "/"); } catch (e) { /* the token may not see Pages settings: use the usual address */ }
+    const site = base + pre, done = ok => {
+      box.hidden = false;
+      box.innerHTML = ok ? '<b>✓ Live now.</b> Visitors see the new version. <a href="' + esc(site) + '" target="_blank" rel="noopener">Open the website</a> · <a href="' + esc(site + "map.html") + '" target="_blank" rel="noopener">Open the map</a> <small>(if you still see the old one, refresh with Ctrl+Shift+R)</small>'
+        : "<b>GitHub is taking longer than usual.</b> Your changes are saved there and will appear soon; sometimes it takes up to 10 minutes. " + '<a href="' + esc(site) + '" target="_blank" rel="noopener">Open the website</a> to check.';
+      if (ok) stepTo(3, true);
+      box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      $("edSaved").textContent = ok ? "Live" : "Published";
+      ED.toast(ok ? "Your changes are live." : "Published. GitHub is still building the site.", 5000);
+    };
+    if (!check) { setTimeout(() => done(true), 60000); return; }
+    const norm = t => String(t).replace(/\r\n/g, "\n").trim();
+    for (let i = 0; i < 48; i++) {                     // about 4 minutes
+      await new Promise(r => setTimeout(r, 5000));
+      try { const r = await fetch(site + check.path.slice(pre.length) + "?live=" + Date.now(), { cache: "no-store" }); if (r.ok && norm(await r.text()) === norm(check.text)) { done(true); return; } } catch (e) { /* not yet */ }
+    }
+    done(false);
+  }
   function probList(list) { return '<ul class="ed-probs">' + list.map(p => "<li><b>" + esc(p.where) + "</b> " + esc(p.msg) + (p.go ? ' <button type="button" class="ed-btn ed-small" data-goto="' + esc(p.go) + '">Show Me</button>' : "") + "</li>").join("") + "</ul>"; }
   function finishPublish(toGitHub) {            // what was published is now the new starting point
     if (toGitHub) changedFiles().forEach(c => setJust(c.path, c.text));
@@ -813,7 +1029,7 @@
     PENDING.forEach((b, p) => idb.del(p)); PENDING.clear();
     UNDO.length = 0; setWipe(false);
     try { localStorage.setItem(KEY("did_publish"), "1"); } catch (e) { /* fine */ }
-    $("edSaved").textContent = "Published";
+    $("edSaved").textContent = "Published " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   }
 
   // GitHub: every publish is one commit, so Restore can always go back one step
@@ -989,7 +1205,7 @@
   };
   const APP_FILES = ["index.html", "map.html", "edit.html", "tools.html", "sw.js", "manifest.json", "icon-192.png", "icon-512.png",
     "app/core.js", "app/style.css", "app/happenings.js", "app/tours.js", "app/nearme.js", "app/oldmaps.js", "app/passport.js", "app/interiors.js", "app/welcome.js", "app/welcome-themes.js", "app/offline.js",
-    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-website.js", "app/hours.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
+    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-website.js", "app/hours.js", "app/looks.js", "app/jsdata.js", "app/svgsafe.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
     "app/vendor/maplibre-gl.js", "app/vendor/maplibre-gl.css"];
   ED.APP_FILES = APP_FILES;
   ED.backupZip = say => publishZip(true, say || (() => {}));
@@ -1062,7 +1278,14 @@
     if (PANELS.look) $("edBrand").addEventListener("click", () => ED.show("look"));
     const keep = ["sample", "event"].filter(k => Q.get(k)).map(k => k + "=" + encodeURIComponent(Q.get(k))).join("&");     // links between the editor and Tools keep the sample or event
     document.querySelectorAll('a[href="edit.html"], a[href="tools.html"]').forEach(a => { if (keep) a.href += "?" + keep; });
+    // Escape closes the details card (when no window is open) and puts the keyboard back on the list
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !$("edModal").hidden || $("edInsp").hidden || !$("edInsp").contains(document.activeElement)) return;
+      e.preventDefault(); const back = INSP_FROM; ED.closeInspector(); ED.rerender();
+      requestAnimationFrame(() => { const row = back && $("edSide").querySelector('[data-id="' + CSS.escape(back) + '"]'); (row || $("edSide").querySelector("button, input")).focus(); });
+    });
     document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); ED.undo(); } });
+    storageCheck();
     addEventListener("beforeunload", e => { if (changedFiles().length || PENDING.size) { e.preventDefault(); e.returnValue = ""; } });   // unpublished changes are kept here, but say so
     if (window.ETS_LIB) await window.ETS_LIB;
     if (!document.body.classList.contains("ed-tools")) makeMap();
@@ -1094,9 +1317,10 @@
     });
   }
   function mergedSite() { const f = F["site.csv"], base = Object.assign({}, f.base || {}); f.rows.forEach(r => { base[r.KEY] = r.VALUE; }); return toCSV(["KEY", "VALUE"], Object.keys(base).map(k => ({ KEY: k, VALUE: base[k] }))); }
-  ED.discardAll = function () {
+  ED.discardAll = async function () {
+    await snapshot("Before discarding all changes", true);
     FILES.forEach(n => { const f = F[n]; setDraft(f.path, null); const fresh = load1(n, f.orig); Object.assign(f, { cols: fresh.cols, rows: fresh.rows, data: fresh.data }); f.text = serialize(f); });
     PENDING.forEach((b, p) => idb.del(p)); PENDING.clear(); EXTRA_FILES.forEach((t, p) => setDraft(p, null)); EXTRA_FILES.clear(); UNDO.length = 0; setWipe(false);
-    afterChange("all"); rerender(); ED.closeInspector(); ED.toast("Changes discarded. Back to the published map.");
+    afterChange("all"); rerender(); ED.closeInspector(); ED.toast("Changes discarded. Back to the published map. (Help → Recover Earlier Work can bring them back.)", 6000);
   };
 })();

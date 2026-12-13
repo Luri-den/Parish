@@ -34,7 +34,7 @@
 <div id="searchResults" class="pop" role="listbox" hidden></div>
 <div id="menuPop" class="pop" hidden></div>
 
-<section id="sheet" class="sheet" aria-label="Details" data-state="closed">
+<section id="sheet" class="sheet" aria-label="Details" data-state="closed" inert>
   <button id="sheetHandle" class="sheet-handle" aria-label="Open or close the card">
     <svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 2 L38 18 H2 Z"></path></svg>
   </button>
@@ -56,6 +56,7 @@
     add("app/vendor/maplibre-gl.js", () => add("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js", done));
   });
 </script>
+<script src="app/svgsafe.js"></script>
 <script src="app/core.js"></script>
 </body>
 </html>

@@ -35,9 +35,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
 /* boxes and cards use the box color, with their own readable text */
-.status,.visit,.mapbox,.placeholder .msg,.event,.pchip,.pv,.ex,.tour,.site-card,.card,nav.main,.stage .xbtn,.pcard,.pc,.ov-bar,.shuffle,.rp,.imodal .box,.cbox,.st,.article .series a,.lay-bento .blk,.addhere button,header.site{--ink:var(--paper-ink,#1f1c1a);--muted:var(--paper-muted,#645d55);--line:var(--paper-line,#e4dacb);color:var(--ink)}
+.status,.visit,.mapbox,.placeholder .msg,.event,.pchip,.pv,.ex,.tour,.site-card,.card,nav.main,.stage .xbtn,.pcard,.pc,.ov-bar,.shuffle,.rp,.imodal .box,.cbox,.st,.article .series a,.lay-bento .blk,.addhere button,header.site,.annc,.tlc,.sched,.cond{--ink:var(--paper-ink,#1f1c1a);--muted:var(--paper-muted,#645d55);--line:var(--paper-line,#e4dacb);color:var(--ink)}
 .blk.has-bg .eyebrow{color:var(--primary)}
-:is(.status,.visit,.mapbox,.event,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st,.imodal .box) .eyebrow{color:var(--paper-label,var(--primary))}
+:is(.status,.visit,.mapbox,.event,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st,.imodal .box,.annc,.tlc,.sched,.cond) .eyebrow{color:var(--paper-label,var(--primary))}
 .blk.has-bg :is(.status,.visit,.mapbox,.bigmap,.stage,.event,.pchip,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st,.comm,.spot){--primary:var(--primary-base);--primary-ink:#fff}
 .blk.has-bg section.block{background:transparent}
 h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-.01em}
@@ -61,6 +61,13 @@ nav.main a:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
 nav.main a.cta{background:var(--primary);color:var(--primary-ink)}
 nav.main .nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--accent);color:#1f1c1a;font-size:12px;font-weight:800;line-height:1;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
 .hdr-r{display:flex;align-items:center;gap:6px}
+header.site.tight .burger{display:block}
+header.site.tight nav.main{position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);padding:10px max(16px,calc((100vw - 1180px)/2 + 16px)) 18px;gap:2px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.08)}
+header.site.tight nav.main.open{display:flex}
+header.site.tight nav.main a{padding:13px 14px;font-size:17px}
+header.site.tight .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+header.site.tight .burger.open span:nth-child(2){opacity:0}
+header.site.tight .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .callbtn{display:none;width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);place-items:center}
 .callbtn svg{width:20px;height:20px}
 .burger{display:none;background:none;border:0;width:44px;height:44px;border-radius:12px;cursor:pointer}
@@ -496,22 +503,24 @@ body.arrange .bigmap .htitle .hblurb:empty{background:rgba(0,0,0,.18);outline:1p
 .lay-magazine section.block{border-top:1px solid var(--ink);padding:56px 0}
 .lay-magazine .blk:first-child section.block,.lay-magazine .hero{border-top:0}
 .lay-magazine .eyebrow{color:var(--ink);border-bottom:3px solid var(--accent);display:inline-block;padding-bottom:2px}
-.lay-magazine .hero{background:var(--bg)}
-.lay-magazine .hero .art{display:none}
-.lay-magazine .hero .hgrid{padding:56px 0 48px}
+.lay-magazine .hero.hs-auto,.hero.hs-split{background:var(--bg)}
+.lay-magazine .hero.hs-auto .art,.hero.hs-split .art{display:none}
+.lay-magazine .hero.hs-auto .hgrid,.hero.hs-split .hgrid{padding:56px 0 48px}
 .lay-magazine .hero h1{font-size:clamp(44px,7vw,92px);line-height:.98}
-.lay-magazine .hero.has-photo{color:var(--ink)}
-.lay-magazine .hero.has-photo .htext .eyebrow{color:var(--ink)}
-.lay-magazine .hero .photo{left:auto;right:22px;top:40px;bottom:40px;width:42%;border-radius:4px}
-.lay-magazine .hero .photo::after{display:none}
-.lay-magazine .hero.has-photo .hgrid{grid-template-columns:1fr 46%}
+.lay-magazine .hero.hs-auto.has-photo,.hero.hs-split.has-photo{color:var(--ink)}
+.lay-magazine .hero.hs-auto.has-photo .htext,.hero.hs-split.has-photo .htext{color:var(--ink)}
+.lay-magazine .hero.hs-auto.has-photo .btn.ghost,.hero.hs-split.has-photo .btn.ghost{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.lay-magazine .hero.hs-auto.has-photo .htext .eyebrow,.hero.hs-split.has-photo .htext .eyebrow{color:var(--ink)}
+.lay-magazine .hero.hs-auto .photo,.hero.hs-split .photo{left:auto;right:22px;top:40px;bottom:40px;width:42%;border-radius:4px}
+.lay-magazine .hero.hs-auto .photo::after,.hero.hs-split .photo::after{display:none}
+.lay-magazine .hero.hs-auto.has-photo .hgrid,.hero.hs-split.has-photo .hgrid{grid-template-columns:1fr 46%!important}
 .lay-magazine .events,.lay-magazine .exhibits{grid-template-columns:repeat(2,1fr)}
 .lay-magazine .event,.lay-magazine .ex,.lay-magazine .rp,.lay-magazine .pcard,.lay-magazine .tour{border-radius:4px}
 .lay-magazine .bigmap,.lay-magazine .stage,.lay-magazine .tblock .tph,.lay-magazine .pblock{border-radius:4px}
 .lay-magazine .support{background:var(--ink)}
 @media (max-width:900px){
-  .lay-magazine .hero .photo{position:relative;inset:auto;width:auto;height:240px;margin:0 22px 22px;display:block}
-  .lay-magazine .hero.has-photo .hgrid{grid-template-columns:1fr}
+  .lay-magazine .hero.hs-auto .photo,.hero.hs-split .photo{position:relative;inset:auto;width:auto;height:240px;margin:0 22px 22px;display:block}
+  .lay-magazine .hero.hs-auto.has-photo .hgrid,.hero.hs-split.has-photo .hgrid{grid-template-columns:1fr!important}
   .lay-magazine .events{grid-template-columns:1fr}
   .lay-magazine .exhibits{display:flex}
 }
@@ -554,7 +563,7 @@ body.arrange .blk{outline:2px dashed transparent;outline-offset:-2px;transition:
 body.arrange .blk:hover{outline-color:color-mix(in srgb,var(--accent) 80%,transparent)}
 body.arrange .blk.hidden-blk{opacity:.45}
 body.arrange .blk.hidden-blk::before{content:"Hidden from visitors";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:#1f1c1a;color:#fff;font:700 13px var(--body);padding:6px 12px;border-radius:999px}
-.btools{position:absolute;top:8px;right:8px;z-index:7;display:none;gap:4px;align-items:center;background:#1f1c1a;color:#fff;border-radius:12px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.3);font:600 12px var(--body)}
+.btools{position:absolute;top:8px;right:8px;z-index:7;display:none;gap:4px;align-items:center;background:#1f1c1a;color:#fff;border-radius:12px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.3);font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
 body.arrange .btools{display:flex}
 body.arrange .blk:not(:hover) .btools{opacity:.35}
 .btools b{padding:0 8px;white-space:nowrap}
@@ -642,6 +651,140 @@ body.arrange .phbtn{display:flex}
 .spot .sn svg{width:15px;height:15px;flex:none}
 @media (max-width:600px){ .spotstrip{grid-auto-columns:72%} }
 
+/* ---------- header styles (Look and Colors → Header): Photo Banner, Full Photo, Split and Color Band ---------- */
+.hero.hs-split .photo{border-radius:var(--r-card,16px)}
+.hero.hs-full.hs-full{min-height:min(86vh,820px);display:flex;align-items:flex-end;background:linear-gradient(160deg,var(--primary-base,var(--primary)),color-mix(in srgb,var(--primary-base,var(--primary)) 50%,#000))}
+.hero.hs-full .art{display:none}
+.hero.hs-full .photo::after{background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.04) 30%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.72) 100%)}
+.hero.hs-full>.wrap{width:100%}
+.hero.hs-full .hgrid.hgrid{grid-template-columns:1fr;padding:140px 0 70px;text-align:center;justify-items:center}
+.hero.hs-full .htext,.hero.hs-full .htext .eyebrow{color:#fff}
+.hero.hs-full .htext{max-width:920px;margin:0 auto}
+.hero.hs-full h1{font-size:clamp(46px,7.6vw,104px);line-height:.98;text-shadow:0 2px 28px rgba(0,0,0,.35)}
+.hero.hs-full .htext p{margin-left:auto;margin-right:auto;font-size:20px;max-width:660px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.hero.hs-full .btns{justify-content:center;margin-top:28px}
+.hero.hs-full .btn{padding:17px 30px;font-size:17.5px}
+.hero.hs-full .btn.solid{box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--accent);color:var(--accent-ink,#1f1c1a)}
+.hero.hs-full .btn.ghost{color:#fff;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+.hero.hs-full .status{margin:0 auto 6px}
+.hero.hs-plain.hs-plain{background:var(--primary-base,var(--primary))}
+.hero.hs-plain .art,.hero.hs-plain .photo,.hero.hs-plain .phbtn{display:none}
+.hero.hs-plain .htext,.hero.hs-plain .htext .eyebrow{color:#fff}
+.hero.hs-plain .htext p{color:rgba(255,255,255,.88)}
+.hero.hs-plain .btn.solid{background:#fff;color:var(--primary-base,var(--primary))}
+.hero.hs-plain .btn.ghost{color:#fff;background:transparent}
+.hero.hs-plain .hgrid{padding:56px 0 60px}
+.hero.hs-banner.hs-banner .photo{inset:0;width:auto;border-radius:0}
+.hero .cdown{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:#1f1c1a;border-radius:999px;padding:7px 15px;margin-bottom:14px}
+.hero .cdown.now{background:var(--ok);color:#fff}
+.lay-bento .blk .hero.hs-full{min-height:440px}
+.lay-bento .blk .hero.hs-full .hgrid{padding:90px 0 44px}
+@media (max-width:900px){
+  .hero.hs-full.hs-full{min-height:78vh}
+  .hero.hs-full .hgrid.hgrid{padding:110px 0 46px}
+  .hero.hs-full h1{font-size:clamp(40px,11vw,60px)}
+  .hero.hs-full .htext p{font-size:17px}
+  .hero.hs-full .htext .btns{display:flex}
+  .hero.hs-full .btn{padding:14px 22px;font-size:16px}
+}
+
+/* ---------- lettering (Look and Colors → Lettering) ---------- */
+.ty-oldstyle{--display:'Playfair Display',Georgia,'Times New Roman',serif;--body:'Source Serif 4',Georgia,'Times New Roman',serif}
+.ty-oldstyle h1,.ty-oldstyle h2{font-weight:700;letter-spacing:0}
+.ty-oldstyle .eyebrow{letter-spacing:.18em;font-family:var(--body);font-weight:600}
+.ty-modern{--display:'Outfit',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+.ty-modern h1,.ty-modern h2{letter-spacing:-.025em;font-weight:700}
+.ty-slab{--display:'Bitter',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
+.ty-slab h1{font-weight:800}
+.ty-poster{--display:'Oswald','Arial Narrow',Impact,sans-serif;--body:'Public Sans',system-ui,sans-serif}
+.ty-poster h1,.ty-poster h2,.ty-poster h3{text-transform:uppercase;letter-spacing:.01em;font-weight:700;line-height:1.02}
+.ty-poster .hero h1{font-size:clamp(48px,8vw,112px)}
+.ty-friendly{--display:'Nunito',system-ui,sans-serif;--body:'Nunito Sans',system-ui,sans-serif}
+.ty-friendly h1,.ty-friendly h2{font-weight:800;letter-spacing:-.01em}
+
+/* ---------- corners (Look and Colors → Corners) ---------- */
+.cn-soft{--r-card:9px}
+.cn-square{--r-card:3px}
+:is(.cn-soft,.cn-square) :is(.event,.pv,.ex,.tour,.card,.pcard,.pc,.rp,.cbox,.st,.bigmap,.stage,.visit,.tph,.pblock,.mapbox,.comm,.spot,.imodal .box,.annc,.tlc,.sched,.cond,.ex .pic,.rp .t,.st .t,.cboxes .cph){border-radius:var(--r-card)}
+:is(.cn-soft,.cn-square) .lay-bento .blk,:is(.cn-soft,.cn-square).lay-bento .blk{border-radius:calc(var(--r-card) + 2px)}
+.cn-soft .btn{border-radius:10px}
+.cn-square .btn{border-radius:3px}
+.cn-square .tag,.cn-square .status{border-radius:3px}
+
+/* ---------- Announcements ---------- */
+.anncs{display:grid;gap:14px;margin-top:22px}
+.annc{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:14px;padding:18px 22px}
+.annc.urgent{border-left-color:var(--no);background:color-mix(in srgb,var(--no) 6%,var(--paper))}
+.annc .tag{background:var(--no);color:#fff;margin-bottom:6px}
+.annc h3{font-size:22px;margin:2px 0 6px}
+.annc .ameta{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.annc .atext{color:var(--muted)} .annc .atext p{margin:0 0 .6em}
+.annc .btnrow{margin-top:10px}
+#urgent{background:var(--no);color:#fff}
+#urgent .wrap{display:flex;gap:10px 14px;align-items:baseline;flex-wrap:wrap;padding-top:11px;padding-bottom:11px;font-size:15.5px}
+#urgent .wrap+.wrap{border-top:1px solid rgba(255,255,255,.25)}
+#urgent b{font-weight:800}
+#urgent a{color:#fff;font-weight:700;white-space:nowrap}
+#urgent .ui{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--no);font-weight:900;font-size:14px;flex:none;align-self:center}
+
+/* ---------- Timeline ---------- */
+.tl{list-style:none;padding:0;margin:28px 0 0;position:relative}
+.tl::before{content:"";position:absolute;left:111px;top:8px;bottom:8px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--primary) 30%,transparent)}
+.tle{display:grid;grid-template-columns:96px minmax(0,1fr);gap:34px;margin:0 0 18px;position:relative}
+.tle::before{content:"";position:absolute;left:105px;top:13px;width:15px;height:15px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 5px var(--bg)}
+.tly{font:800 22px/1.25 var(--display);text-align:right;padding-top:5px;color:var(--label,var(--primary));overflow-wrap:anywhere}
+.tlc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:18px;align-items:flex-start}
+.tlc .tph2{flex:none;width:150px;aspect-ratio:4/3;border-radius:10px;background:color-mix(in srgb,var(--primary) 14%,var(--paper)) center/cover no-repeat}
+.tlc h3{font-size:20px;margin:0 0 4px}
+.tlc p{margin:0;color:var(--muted);font-size:15.5px}
+.tlc .tlact{margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.tlc .tlact button,.tlc .tlact a{background:none;border:0;padding:0;font:700 14.5px var(--body);color:var(--paper-label,var(--primary));cursor:pointer;text-decoration:none}
+.tlmore{margin:6px 0 0 130px}
+.tl .tle.more{display:none} .tl.all .tle.more{display:grid}
+@media (max-width:700px){
+  .tl::before{left:7px} .tle{grid-template-columns:1fr;gap:6px;padding-left:30px} .tle::before{left:1px;top:6px}
+  .tly{text-align:left;padding:0;font-size:19px} .tlc{flex-direction:column} .tlc .tph2{width:100%;aspect-ratio:16/9} .tlmore{margin-left:30px}
+}
+.lay-bento .blk[data-w="1"] .tl::before,.lay-bento .blk[data-w="2"] .tl::before{left:7px}
+.lay-bento .blk[data-w="1"] .tle,.lay-bento .blk[data-w="2"] .tle{grid-template-columns:1fr;gap:6px;padding-left:30px}
+.lay-bento .blk[data-w="1"] .tle::before,.lay-bento .blk[data-w="2"] .tle::before{left:1px;top:6px}
+.lay-bento .blk[data-w="1"] .tly,.lay-bento .blk[data-w="2"] .tly{text-align:left;padding:0}
+
+/* ---------- Schedule by Day ---------- */
+.sched{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-top:22px;overflow:hidden}
+.stabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.stabs button{flex:none;border:2px solid transparent;background:color-mix(in srgb,var(--primary) 7%,transparent);color:var(--ink);border-radius:12px;padding:9px 16px;font:700 15px var(--body);cursor:pointer;text-align:center;line-height:1.2}
+.stabs button small{display:block;font-weight:600;font-size:12.5px;color:var(--muted)}
+.stabs button[aria-selected="true"]{background:var(--primary);color:var(--primary-ink)}
+.stabs button[aria-selected="true"] small{color:inherit;opacity:.85}
+.sday{padding:6px 0}
+.sday h3.sdh{font-size:19px;padding:12px 20px 4px}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:14px 20px;border-top:1px solid var(--line)}
+.sday .srow:first-of-type{border-top:0}
+.stime{font-weight:800;font-size:15.5px;color:var(--paper-label,var(--primary));white-space:nowrap}
+.stime small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;white-space:normal}
+.sinfo h4{margin:0;font:700 18px/1.3 var(--display)}
+.sinfo p{margin:4px 0 0;color:var(--muted);font-size:15.5px}
+.sinfo .sact{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+.sinfo .sact button,.sinfo .sact a{background:none;border:0;padding:0;font:700 14.5px var(--body);color:var(--paper-label,var(--primary));cursor:pointer;text-decoration:none}
+.srow.now{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.srow.now .stime::after{content:"Now";display:inline-block;margin-left:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ok);color:#fff;border-radius:999px;padding:1px 8px;vertical-align:2px}
+@media (max-width:640px){ .srow{grid-template-columns:1fr;gap:4px} }
+
+/* ---------- Trail Conditions ---------- */
+.conds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:22px}
+.lay-bento .blk[data-w="1"] .conds,.lay-bento .blk[data-w="2"] .conds{grid-template-columns:1fr}
+.cond{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.cond h3{font-size:20px;margin:0}
+.cond .cmeta{font-size:13.5px;color:var(--muted);font-weight:600}
+.cond p{margin:0;font-size:15.5px}
+.cond .cwhen{font-size:12.5px;color:var(--muted)}
+.cond .btn{align-self:flex-start;margin-top:6px;padding:10px 16px;font-size:15px}
+.cpill{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:4px 11px 4px 9px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.cpill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.cpill.open{background:#e2f2e7;color:#1f6b3a}.cpill.caution{background:#fbefd2;color:#7a5200}.cpill.closed{background:#f8dedb;color:#a32626}
+.csum{margin:14px 0 0;font-weight:700;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -663,7 +806,7 @@ body.arrange .phbtn{display:flex}
   </div>
 </header>
 
-<main id="home"><div id="blocks"></div></main>
+<main id="home"><div id="urgent" role="status" hidden></div><div id="blocks"></div></main>
 
 <main id="view-events" class="view" hidden>
   <section class="block">
@@ -693,6 +836,7 @@ body.arrange .phbtn{display:flex}
 <div class="draftbar" id="draftBar" hidden>Preview: unpublished changes</div>
 
 <script src="app/hours.js"></script>
+<script src="app/looks.js"></script>
 <script>
 (function () {
   "use strict";
@@ -726,7 +870,7 @@ body.arrange .phbtn{display:flex}
   /* the block types a page can have (the editor uses the same list) */
   const TYPES = {
     whatsOn: "What's On strip", hero: "Welcome header", hours: "Hours and visiting", map: "Map + random places", places: "Hand-picked places",
-    stories: "Stories", tours: "Tours and trails", exhibits: "Exhibit cards", events: "Events", text: "Text and photo", cards: "Boxes with buttons", communities: "Communities", photo: "Big photo", plan: "Plan your visit", spots: "Photo spots", support: "Support", contact: "Contact"
+    stories: "Stories", tours: "Tours and trails", exhibits: "Exhibit cards", events: "Events", text: "Text and photo", cards: "Boxes with buttons", communities: "Communities", photo: "Big photo", plan: "Plan your visit", spots: "Photo spots", announcements: "Announcements", timeline: "Timeline", schedule: "Schedule by day", conditions: "Trail conditions", support: "Support", contact: "Contact"
   };
   const LAYOUTS = {
     classic: ["whatsOn", "hero", "map", "places", "tours", "exhibits", "events", "support", "contact"],
@@ -817,7 +961,8 @@ body.arrange .phbtn{display:flex}
       EX = fitems.filter(i => i.ID && i.CATEGORY === M.exhibits).map(i => ({ item: i, folder, photos: photos(i.ID) }));
       TOURS = (routes && Array.isArray(routes.features) ? routes.features : []).map(f => f.properties || {})
         .filter(p => p.ID && /^(tour|trail)$/i.test(p.TYPE || "tour") && !/^event$/i.test(p.AVAILABILITY || ""))
-        .map(p => ({ id: p.ID, type: String(p.TYPE || "tour").toLowerCase(), title: p.TITLE || p.ID, text: clip(p.SUMMARY || p.INTRO, 170), stops: Array.isArray(p.STOPS) ? p.STOPS.length : 0 }));
+        .map(p => ({ id: p.ID, type: String(p.TYPE || "tour").toLowerCase(), title: p.TITLE || p.ID, text: clip(p.SUMMARY || p.INTRO, 170), stops: Array.isArray(p.STOPS) ? p.STOPS.length : 0,
+          cond: /^(open|caution|closed)$/i.test(p.CONDITION || "") ? String(p.CONDITION).toLowerCase() : "", condNote: p.CONDITION_NOTE || "", condDate: p.CONDITION_DATE || "", miles: parseFloat(p.LENGTH_MI) || 0, effort: p.EFFORT || "" }));
     }
     return true;
   }
@@ -965,8 +1110,9 @@ body.arrange .phbtn{display:flex}
   /* ---------- colors ---------- */
   function colors() {
     const L = W.look || {}, map = /^#[0-9a-f]{6}$/i.test(SITE.BAR_COLOR || "") ? SITE.BAR_COLOR : "#0B7A75";
-    const t = L.theme === "map" ? { primary: map, accent: "#d9a441", bg: mix(map, "#faf7f1", .93) } : (THEMES[L.theme] || THEMES.brick);
-    return { primary: L.primary || t.primary, accent: L.accent || t.accent, bg: L.bg || t.bg, paper: L.paper || "#fffdf8" };
+    const S = (window.ETSLooks && window.ETSLooks.SCHEMES) || {}, sc = S[L.theme];
+    const t = L.theme === "map" ? { primary: map, accent: "#d9a441", bg: mix(map, "#faf7f1", .93) } : sc ? { primary: sc[1], accent: sc[2], bg: sc[3], paper: sc[4] } : (THEMES[L.theme] || THEMES.brick);
+    return { primary: L.primary || t.primary, accent: L.accent || t.accent, bg: L.bg || t.bg, paper: L.paper || t.paper || "#fffdf8" };
   }
   // text that stays readable on any color: dark text on light colors, light text on dark ones
   function lum(hex) { const p = [1, 3, 5].map(i => parseInt(String(hex).slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * p[0] + .7152 * p[1] + .0722 * p[2]; }
@@ -1027,14 +1173,39 @@ body.arrange .phbtn{display:flex}
   };
   // a few sentences under the tagline, over the header photo (hidden when empty; while arranging, a spot to click and type)
   const blurb = () => T("heroBlurb") || arranging ? e("heroBlurb", "p", "hblurb") : "";
+  // the header's second button: Exhibits when there are some, otherwise the block picked in its ⚙ (or the first of Plan Your Visit,
+  // the Schedule, Trail Conditions or Events)
+  function secondButton(b) {
+    // only blocks that will show something (an empty block is left off the page, so a button to it would go nowhere)
+    const shows = x => { try { const r = R[x.type]; return !!(r && (arranging ? true : r(x))); } catch (err) { return false; } };
+    const vis = blocks().filter(x => !x.hidden && x.id !== b.id && ["exhibits", "plan", "schedule", "conditions", "events"].concat(b.second ? [blocks().find(y => y.id === b.second) || {}].map(y => y.type) : []).includes(x.type) && shows(x));
+    if (b.second === "none") return "";
+    if (!b.second && EX.length && vis.some(x => x.type === "exhibits")) return '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>";
+    const to = b.second ? vis.find(x => x.id === b.second) : ["plan", "schedule", "conditions", "events"].map(t => vis.find(x => x.type === t)).find(Boolean);
+    if (!to) return "";
+    if (to.type === "exhibits") return '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>";
+    const usual = { plan: "Plan Your Visit", schedule: "See the Schedule", conditions: "Trail Conditions", events: "What's On" }[to.type] || to.menu || "Learn More";
+    return '<a href="#blk-' + esc(to.id) + '" class="btn ghost">' + esc(String(b.secondWords || "").trim() || String(to.menu || "").trim() || usual) + "</a>";
+  }
+  // a countdown to a date, for an event: Starts in 12 days, Starts tomorrow, Today, On now; gone once it's over
+  function countdown(b) {
+    const c = b.count || {}, a = parseLocal(c.start); if (a == null) return "";
+    const z = parseLocal(c.end || c.start) + DAY, now = wallNow(), today = Math.floor(now / DAY) * DAY;
+    if (now >= z) return "";
+    if (now >= a) return '<div class="cdown now">' + (z - a > DAY ? "On now" : "Today") + "</div>";
+    const n = Math.round((a - today) / DAY);
+    return '<div class="cdown">' + (n <= 0 ? "Today" : n === 1 ? "Starts tomorrow" : "Starts in " + n + " days") + "</div>";
+  }
+  const heroStyle = () => { const v = (W.look || {}).hero; return /^(banner|full|split|plain)$/.test(v || "") ? v : "auto"; };
   R.hero = b => {
-    const L = W.look || {}, src = L.banner ? mediaUrl(BASE + L.banner) : "", st = openStatus(), withHours = b.withHours !== false && (anyHours() || T("address") || T("phone"));
-    const firstMap = blocks().find(x => x.type === "map" && !x.hidden), firstEx = EX.length && blocks().some(x => x.type === "exhibits" && !x.hidden);
-    return '<section class="hero' + (src ? " has-photo" : "") + '" id="visit">' +
-      (src ? '<div class="photo" style="background-image:url(' + esc(JSON.stringify(src)) + ')"></div>' : '<div class="art">' + HERO_ART + "</div>") + phBtn("look.banner", !!src) +
-      '<div class="wrap"><div class="hgrid"' + (withHours ? "" : ' style="grid-template-columns:1fr"') + '><div class="htext">' + e("heroEyebrow", "div", "eyebrow") + e("heroTitle", "h1") + e("heroSub", "p") + blurb() +
+    const L = W.look || {}, hs = heroStyle(), src = L.banner && hs !== "plain" ? mediaUrl(BASE + L.banner) : "", st = openStatus();
+    const withHours = b.withHours !== false && hs !== "full" && (anyHours() || T("address") || T("phone"));
+    const firstMap = blocks().find(x => x.type === "map" && !x.hidden);
+    return '<section class="hero hs-' + hs + (src ? " has-photo" : "") + '" id="visit">' +
+      (src ? '<div class="photo" style="background-image:url(' + esc(JSON.stringify(src)) + ')"></div>' : '<div class="art">' + HERO_ART + "</div>") + (hs === "plain" ? "" : phBtn("look.banner", !!src)) +
+      '<div class="wrap"><div class="hgrid"' + (withHours ? "" : ' style="grid-template-columns:1fr"') + '><div class="htext">' + countdown(b) + e("heroEyebrow", "div", "eyebrow") + e("heroTitle", "h1") + e("heroSub", "p") + blurb() +
       (anyHours() && !withHours ? '<div class="status' + (st.open ? " open" : "") + '"><i></i><span>' + esc(st.text) + "</span></div>" : "") +
-      '<div class="btns">' + (firstMap ? '<a href="#blk-' + esc(firstMap.id) + '" class="btn solid">' + e("ctaMap") + " →</a>" : (MAPS.main ? '<button type="button" class="btn solid" data-explore="main">' + e("ctaMap") + " →</button>" : "")) + (firstEx ? '<a href="#exhibits" class="btn ghost">' + e("ctaEx") + "</a>" : "") + "</div></div>" +
+      '<div class="btns">' + (firstMap ? '<a href="#blk-' + esc(firstMap.id) + '" class="btn solid">' + e("ctaMap") + " →</a>" : (MAPS.main ? '<button type="button" class="btn solid" data-explore="main">' + e("ctaMap") + " →</button>" : "")) + secondButton(b) + "</div></div>" +
       (withHours ? visitCard() : "") + "</div></div></section>";
   };
   R.hours = () => !anyHours() && !T("address") && !T("phone") ? (arranging ? '<section class="block"><div class="wrap"><p class="empty">Hours and Visiting: no hours, address or phone yet (the hours: this block\'s ⚙; the address and phone: Your Place). Visitors don\'t see this block until there are. If there\'s no visitor center or office, delete it.</p></div></section>' : "") : '<section class="block hoursblk" id="visit-hours"><div class="wrap"><div class="hrow2"><div class="hlead"><div class="eyebrow">Visit</div>' + e("visitTitle", "h2") + (T("address") ? '<p class="sub">' + esc(T("address").replace(/\n/g, ", ")) + "</p>" : "") + "</div>" + visitCard() + "</div></div></section>";
@@ -1287,6 +1458,105 @@ body.arrange .phbtn{display:flex}
       (phone ? '<dt>Phone</dt><dd><a href="tel:' + esc(phone.replace(/[^\d+]/g, "")) + '">' + esc(phone) + "</a></dd>" : "") + (email ? '<dt>Email</dt><dd><a href="mailto:' + esc(email) + '">' + esc(email) + "</a></dd>" : "") +
       (sum ? "<dt>Hours</dt><dd>" + esc(sum) + "</dd>" : "") + "</dl></div></div></section>";
   };
+  // a block's own heading: small label, heading and note, typed on the page (blank ones are left out, except while arranging)
+  const bhead = b => '<div class="head"><div>' + (b.eyebrow || arranging ? ef(b, "eyebrow", "div", "eyebrow") : "") + ef(b, "title", "h2") + (b.sub || arranging ? ef(b, "sub", "p", "sub", true) : "") + "</div></div>";
+  const ymd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
+  const fShort = s => { const t = ymd(s); return t == null ? "" : fmt(t, { month: "short", day: "numeric" }); };
+  const emptyBlk = text => '<section class="block"><div class="wrap"><p class="empty">' + text + "</p></div></section>";
+
+  /* Announcements: notes typed in the block. Each shows from its start date through its end date (blank = no limit).
+     An Important one also goes in a red bar across the top of the page. */
+  function liveNotes(b) {
+    const t = W_DATE(wallNow());
+    return (b.notes || []).map((n, i) => Object.assign({ i }, n)).filter(n => (n.title || n.text) && (!n.start || n.start <= t) && (!n.end || t <= n.end))
+      .sort((a, c) => (c.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || String(c.start || "").localeCompare(String(a.start || "")));
+  }
+  R.announcements = b => {
+    const l = liveNotes(b), waiting = (b.notes || []).length - l.length;
+    if (!l.length && !arranging) return "";
+    return '<section class="block annblk"><div class="wrap">' + bhead(b) + (l.length ? '<div class="anncs">' + l.map(n => {
+      const bt = n.button && okLink(n.link) ? [{ label: n.button, link: n.link }] : [], meta = [n.start ? "Posted " + fShort(n.start) : "", n.end ? "Until " + fShort(n.end) : ""].filter(Boolean).join(" · ");
+      return '<article class="annc' + (n.urgent ? " urgent" : "") + '">' + (n.urgent ? '<span class="tag">Important</span>' : "") + (meta ? '<div class="ameta">' + esc(meta) + "</div>" : "") +
+        ef(b, "notes." + n.i + ".title", "h3") + (n.text ? '<div class="atext">' + paragraphs(n.text) + "</div>" : "") + btnsHtml(bt) + "</article>";
+    }).join("") + "</div>" : '<p class="empty">Announcements: nothing showing today' + (waiting ? " (" + waiting + " waiting for their dates or past them)" : "") + ". Add one with ⚙. Visitors don't see this block while it's empty.</p>") + "</div></section>";
+  };
+  function urgentBar() {
+    const box = $("urgent"); if (!box) return;
+    const l = blocks().filter(b => b.type === "announcements" && !b.hidden).flatMap(b => liveNotes(b).filter(n => n.urgent).map(n => [b, n]));
+    box.hidden = !l.length;
+    box.innerHTML = l.map(([b, n]) => '<div class="wrap"><span class="ui" aria-hidden="true">!</span><b>' + esc(n.title) + "</b>" + (n.text ? "<span>" + esc(clip(plain(n.text), 140)) + "</span>" : "") + '<a href="#blk-' + esc(b.id) + '">Read more</a></div>').join("");
+  }
+
+  /* Timeline: dates and what happened, typed in the block, plus (if picked) the map's places and stories that have a Year */
+  const yearOf = s => { const m = /-?\d{1,4}/.exec(String(s || "")); return m ? +m[0] : Infinity; };
+  function timeline(b) {
+    const own = (b.entries || []).map((x, i) => ({ i, year: x.year || "", title: x.title || "", text: x.text || "", photo: x.photo ? mediaUrl(BASE + x.photo) : "", link: okLink(x.link) ? x.link : "", button: x.button || "" })).filter(x => x.year || x.title || arranging);
+    const which = b.fromMap || "", fromMap = !which ? [] : ITEMS.filter(i => i.ID && i.NAME && String(i.YEAR_START || "").trim() && (which === "all" ? !/^(photospot|group)$/i.test(i.KIND || "") : /story/i.test(i.KIND || "")))
+      .map(i => ({ item: i, story: /story/i.test(i.KIND || ""), year: String(i.YEAR_START).trim() + (String(i.YEAR_END || "").trim() ? "–" + String(i.YEAR_END).trim() : ""), title: i.NAME, text: i.BLURB || clip(plain(i.TEXT), 170), photo: (mainPhotos(i.ID)[0] || {}).thumb || "" }));
+    const all = own.concat(fromMap);
+    if ((b.order || "year") === "year") all.sort((a, c) => yearOf(a.year) - yearOf(c.year));
+    return all;
+  }
+  R.timeline = b => {
+    const l = timeline(b), n = Math.max(3, Math.min(60, +b.count || 12));
+    if (!l.length && !arranging) return "";
+    return '<section class="block tlblk"><div class="wrap">' + bhead(b) + (l.length ? '<ol class="tl" data-tl="' + esc(b.id) + '">' + l.map((x, k) => {
+      const ph = x.photo ? '<div class="tph2" style="background-image:url(' + esc(JSON.stringify(x.photo)) + ')"></div>' : "";
+      const own = x.i != null, acts = x.item ? (x.story ? '<a href="#/story/' + esc(encodeURIComponent(x.item.ID)) + '">Read the story →</a>' : '<button type="button" data-item="' + esc(x.item.ID) + '">See it on the map →</button>') : (x.link ? '<a href="' + esc(x.link) + '"' + (/^https?:/i.test(x.link) ? ' target="_blank" rel="noopener"' : "") + ">" + esc(x.button || "Learn more") + " →</a>" : "");
+      return '<li class="tle' + (k >= n ? " more" : "") + '"><div class="tly">' + (own ? ef(b, "entries." + x.i + ".year") : esc(x.year)) + '</div><div class="tlc">' + ph + "<div>" + (own ? ef(b, "entries." + x.i + ".title", "h3") : "<h3>" + esc(x.title) + "</h3>") +
+        (own ? (x.text || arranging ? ef(b, "entries." + x.i + ".text", "p", "", true) : "") : (x.text ? "<p>" + esc(x.text) + "</p>" : "")) + (acts ? '<div class="tlact">' + acts + "</div>" : "") + "</div></div></li>";
+    }).join("") + "</ol>" + (l.length > n ? '<p class="tlmore"><button type="button" class="btn line" data-tlmore="' + esc(b.id) + '">Show all ' + l.length + "</button></p>" : "") : '<p class="empty">Timeline: add dates with ⚙, or have it show the stories and places that have a Year.</p>') + "</div></section>";
+  };
+
+  /* Schedule by Day: the Happenings, day by day, for the event's dates (or the next week) */
+  const schedTab = {};          // block id -> the day showing
+  function schedule(b) {
+    const now = wallNow(), today = Math.floor(now / DAY) * DAY, a = ymd(b.from), z = ymd(b.to);
+    const from = a != null ? a : today, to = a != null ? (z != null && z >= a ? z : a) + DAY : today + Math.max(1, Math.min(31, +b.days || 7)) * DAY;
+    const days = [];
+    for (let d = from; d < to && days.length < 31; d += DAY) {
+      const rows = [];
+      // something that runs longer than a week (a season, an exhibit) is listed once, on the first day, instead of every day
+      HAPS.forEach(h => { if (h.s.repeat === "ongoing") return; runs(h.s, d, d + DAY).forEach(r => { if (r.end - r.start > 7 * DAY && d > Math.max(from, Math.floor(r.start / DAY) * DAY)) return; rows.push({ h, r }); }); });
+      rows.sort((x, y) => Math.max(x.r.start, d) - Math.max(y.r.start, d) || x.r.start - y.r.start);
+      if (rows.length) days.push({ d, rows });
+    }
+    return { days, over: to <= today };
+  }
+  function slot(r, d) {
+    const allDay = new Date(r.start).getUTCHours() === 0 && new Date(r.start).getUTCMinutes() === 0 && (r.end - r.start) % DAY === 0;
+    const thru = "Through " + fmt(r.end - (allDay ? 1 : 0), { month: "short", day: "numeric" });
+    if (r.start < d && r.end > d + DAY) return ["All day", thru];                     // started before today, ends after it
+    if (allDay) return ["All day", r.end - r.start > DAY ? thru : ""];
+    if (r.start < d) return ["Until " + fTime(r.end), "Started " + fmt(r.start, { weekday: "short", month: "short", day: "numeric" })];
+    if (r.end > d + DAY) return [fTime(r.start), "Through " + fDay(r.end)];
+    return [fTime(r.start) + (r.end - r.start > 15 * 6e4 ? " – " + fTime(r.end) : ""), ""];
+  }
+  R.schedule = b => {
+    const { days } = schedule(b), now = wallNow();
+    if (!days.length) return arranging ? emptyBlk("Schedule by Day: nothing on " + (b.from ? "those dates" : "in the next " + (+b.days || 7) + " days") + ". It reads your Happenings; set the event's dates with ⚙.") : "";
+    let at = schedTab[b.id]; if (at == null || !days.some(x => x.d === at)) { const t = days.find(x => x.d === Math.floor(now / DAY) * DAY); at = (t || days[0]).d; }
+    const tabs = days.length > 1 ? '<div class="stabs" role="tablist" aria-label="Days">' + days.map(x => '<button type="button" role="tab" id="st-' + esc(b.id) + "-" + x.d + '" aria-controls="sp-' + esc(b.id) + "-" + x.d + '" aria-selected="' + (x.d === at) + '" tabindex="' + (x.d === at ? 0 : -1) + '" data-sd="' + esc(b.id) + "|" + x.d + '">' + esc(fmt(x.d, { weekday: "long" })) + "<small>" + esc(fmt(x.d, { month: "short", day: "numeric" })) + "</small></button>").join("") + "</div>" : "";
+    const panels = days.map(x => '<div class="sday" role="' + (days.length > 1 ? "tabpanel" : "region") + '" id="sp-' + esc(b.id) + "-" + x.d + '"' + (days.length > 1 ? ' aria-labelledby="st-' + esc(b.id) + "-" + x.d + '"' : "") + (x.d === at ? "" : " hidden") + ">" +
+      (days.length > 1 ? "" : '<h3 class="sdh">' + esc(fmt(x.d, { weekday: "long", month: "long", day: "numeric" })) + "</h3>") +
+      x.rows.map(({ h, r }) => { const [tm, sub] = slot(r, x.d), on = r.start <= now && now < r.end && x.d === Math.floor(now / DAY) * DAY;
+        const acts = (h.features.length || h.folder || h.tour ? '<button type="button" data-hap="' + esc(h.id) + '">See it on the map →</button>' : "") + (h.link ? '<a href="' + esc(/^https?:/i.test(h.link) ? h.link : "https://" + h.link) + '" target="_blank" rel="noopener">' + esc(h.linkText || "More information") + " ↗</a>" : "");
+        return '<div class="srow' + (on ? " now" : "") + '"><div class="stime">' + esc(tm) + (sub ? "<small>" + esc(sub) + "</small>" : "") + '</div><div class="sinfo"><h4>' + esc(h.name) + "</h4>" + (h.text ? "<p>" + esc(clip(h.text, 260)) + "</p>" : "") + (acts ? '<div class="sact">' + acts + "</div>" : "") + "</div></div>"; }).join("") + "</div>").join("");
+    return '<section class="block schedblk"><div class="wrap">' + bhead(b) + '<div class="sched">' + tabs + panels + "</div></div></section>";
+  };
+
+  /* Trail Conditions: each trail (or tour) with Open, Use Caution or Closed, set in the Tours and Trails panel */
+  const COND = { open: "Open", caution: "Use caution", closed: "Closed" };
+  R.conditions = b => {
+    let l = TOURS.filter(t => (b.which || "trails") === "all" || t.type === "trail");
+    if (b.problemsFirst !== false) { const rank = { closed: 0, caution: 1, open: 2, "": 3 }; l = l.map((t, i) => [t, i]).sort((x, y) => rank[x[0].cond] - rank[y[0].cond] || x[1] - y[1]).map(x => x[0]); }
+    if (!l.length) return arranging ? emptyBlk("Trail Conditions: no " + ((b.which || "trails") === "all" ? "tours or trails" : "trails") + " yet on the chosen map. Make them in the Tours and Trails panel, and set each one's condition there.") : "";
+    const open = l.filter(t => t.cond === "open").length, told = l.filter(t => t.cond).length;
+    return '<section class="block condblk"><div class="wrap">' + bhead(b) + (told ? '<p class="csum">' + open + " of " + l.length + " open" + (l.some(t => t.cond === "closed") ? " · " + l.filter(t => t.cond === "closed").length + " closed" : "") + "</p>" : "") +
+      '<div class="conds">' + l.map(t => '<article class="cond"><span class="cpill ' + (t.cond || "none") + '">' + esc(COND[t.cond] || "No report yet") + "</span><h3>" + esc(t.title) + "</h3>" +
+        '<div class="cmeta">' + esc([t.type === "trail" ? "Trail" : "Tour", t.miles ? t.miles + " mi" : "", t.effort].filter(Boolean).join(" · ")) + "</div>" + (t.condNote ? "<p>" + esc(t.condNote) + "</p>" : "") +
+        (t.condDate ? '<div class="cwhen">Updated ' + esc(fShort(t.condDate)) + "</div>" : "") + (t.cond !== "closed" ? '<button type="button" class="btn solid" data-tour="' + esc(t.id) + '">' + (t.type === "trail" ? "Start this trail" : "Start this tour") + " →</button>" : "") + "</article>").join("") + "</div></div></section>";
+  };
   const HERO_ART = '<svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="1290" cy="120" r="60" style="fill:var(--accent);opacity:.5"/><path d="M0 380 C 260 330, 520 360, 800 330 S 1200 300, 1440 330 V620 H0Z" style="fill:var(--primary);opacity:.13"/><path d="M0 440 C 300 400, 640 450, 980 420 S 1320 400, 1440 420 V620 H0Z" style="fill:var(--primary);opacity:.25"/><path d="M0 500 C 360 470, 720 520, 1080 490 S 1360 480, 1440 490 V620 H0Z" style="fill:#6f98ad;opacity:.45"/><path d="M0 540 C 300 520, 640 560, 980 535 S 1320 530, 1440 540 V620 H0Z" style="fill:var(--primary);opacity:.8"/></svg>';
 
   /* ---------- putting the page together ---------- */
@@ -1294,7 +1564,7 @@ body.arrange .phbtn{display:flex}
   const layout = () => (W.layout in LAYOUTS ? W.layout : "classic");
   // how wide a block is, in quarters of the page: its own setting (Bento and Magazine only), or the layout's usual width for it
   const WIDE_LAYOUTS = new Set(["bento", "magazine"]);
-  const HALF = new Set(["events", "stories", "tours", "support", "contact", "text", "photo", "plan"]);   // Boxes with Buttons: full width   // Photo Spots: full width
+  const HALF = new Set(["events", "stories", "tours", "support", "contact", "text", "photo", "plan", "announcements", "conditions"]);   // Boxes with Buttons: full width   // Photo Spots: full width
   function usualW(b) { if (layout() !== "bento") return 4; if (b.type === "hours") return 1; if (b.type === "map") return blocks().some(x => x.type === "hours" && (!x.hidden || arranging)) ? 3 : 4; return HALF.has(b.type) ? 2 : 4; }
   const widthOf = b => WIDE_LAYOUTS.has(layout()) && +b.w >= 1 && +b.w <= 4 ? +b.w : usualW(b);
   const QUARTER = ["", "¼", "½", "¾", "Full"];
@@ -1336,6 +1606,7 @@ body.arrange .phbtn{display:flex}
       box.appendChild(add(blocks().length));
     }
     placeMagazine();
+    urgentBar();
   }
   // Magazine: blocks narrower than the page sit side by side on the same column lines as the full-width text
   function placeMagazine(override) {
@@ -1361,11 +1632,14 @@ body.arrange .phbtn{display:flex}
     const c = colors(), r = document.documentElement.style;
     r.setProperty("--primary", c.primary); r.setProperty("--accent", c.accent); r.setProperty("--bg", c.bg); r.setProperty("--paper", c.paper); r.setProperty("--primary-base", c.primary);
     const kb = inkFor(c.bg), kp = inkFor(c.paper);
+    r.setProperty("--accent-ink", inkFor(c.accent).ink);
     r.setProperty("--label", contrast(c.primary, c.bg) >= 3 ? c.primary : contrast(c.accent, c.bg) >= 3 ? c.accent : kb.ink);
     r.setProperty("--paper-label", contrast(c.primary, c.paper) >= 3 ? c.primary : kp.ink);
     r.setProperty("--ink", kb.ink); r.setProperty("--muted", kb.muted); r.setProperty("--line", kb.line);
     r.setProperty("--paper-ink", kp.ink); r.setProperty("--paper-muted", kp.muted); r.setProperty("--paper-line", kp.line);
-    document.body.className = document.body.className.replace(/\blay-\w+|\bno-hours\b|\barrange\b/g, "").replace(/\s+/g, " ").trim() + " lay-" + layout() + (arranging ? " arrange" : "") + (blocks().some(b => b.type === "hours" && (!b.hidden || arranging)) ? "" : " no-hours");
+    const LK = W.look || {}, ty = LK.type && LK.type !== "classic" && window.ETSLooks && window.ETSLooks.TYPES[LK.type] ? LK.type : "", cn = /^(soft|square)$/.test(LK.corners || "") ? LK.corners : "";
+    if (ty) window.ETSLooks.loadFonts(ty);
+    document.body.className = (document.body.className.replace(/\blay-\w+|\bno-hours\b|\barrange\b|\bty-\w+|\bcn-\w+/g, "") + (ty ? " ty-" + ty : "") + (cn ? " cn-" + cn : "")).replace(/\s+/g, " ").trim() + " lay-" + layout() + (arranging ? " arrange" : "") + (blocks().some(b => b.type === "hours" && (!b.hidden || arranging)) ? "" : " no-hours");
     document.title = T("brand") || placeName() || "Welcome";
     const lg = logo(), mark = $("mark");
     mark.innerHTML = lg.html; mark.classList.toggle("ol-mark", !!lg.outline);
@@ -1380,7 +1654,8 @@ body.arrange .phbtn{display:flex}
     hero: () => ["#visit", "Visit"], hours: () => ["#visit-hours", "Visit"], map: () => ["#discover", T("navMap") || "Explore"],
     places: () => ["#map", T("placesEyebrow") && T("placesEyebrow") !== (T("navMap") || "Explore") ? T("placesEyebrow") : "Places"],
     exhibits: () => ["#exhibits", T("exEyebrow") || "Exhibits"], stories: () => ["#stories", T("storiesEyebrow") || "Stories"], events: () => ["#events", "Events"], tours: () => ["#tours", "Tours and Trails"],
-    plan: b => ["#blk-" + b.id, "Plan Your Visit"], cards: null, communities: b => ["#blk-" + b.id, "Communities"], spots: b => ["#blk-" + b.id, "Photo Spots"], support: () => ["#support", "Support"]
+    plan: b => ["#blk-" + b.id, "Plan Your Visit"], cards: null, communities: b => ["#blk-" + b.id, "Communities"], spots: b => ["#blk-" + b.id, "Photo Spots"], support: () => ["#support", "Support"],
+    announcements: b => ["#blk-" + b.id, "News"], timeline: b => ["#blk-" + b.id, "History"], schedule: b => ["#blk-" + b.id, "Schedule"], conditions: b => ["#blk-" + b.id, "Conditions"]
   };
   function eventCount() {        // happenings on now or starting within the next few days (the Events block's setting; 0 = no count)
     const b = blocks().find(x => x.type === "events" && !x.hidden), days = b && b.badge != null ? +b.badge : 7;
@@ -1401,10 +1676,20 @@ body.arrange .phbtn{display:flex}
     const n = links.some(l => l[2]) ? eventCount() : 0, c = blocks().find(b => b.type === "contact");
     $("nav").innerHTML = links.map(l => '<a href="' + esc(l[0]) + '">' + esc(l[1]) + (l[2] && n ? '<span class="nbadge" aria-label="' + n + (n === 1 ? " event" : " events") + ' coming up">' + n + "</span>" : "") + "</a>").join("") +
       (c && onPage(c) && !c.noMenu ? '<a href="#contact" class="cta">' + esc((c.menu || "").trim() || "Contact") + "</a>" : "");
+    fitNav();
   }
+  // when the menu doesn't fit beside the name, it folds into the ☰ button, the same as on a phone
+  function fitNav() {
+    const hd = document.querySelector("header.site"), bar = hd && hd.querySelector(".bar"), nav = $("nav"); if (!bar) return;
+    hd.classList.remove("tight");
+    if (innerWidth <= 900 || !nav.children.length) return;
+    const brand = bar.querySelector(".brand"), room = bar.clientWidth - brand.getBoundingClientRect().width - 40;
+    if (nav.scrollWidth > room) hd.classList.add("tight");
+  }
+  addEventListener("resize", () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 120); });
   function renderEventsView() { const l = upcoming(); $("eventsAll").innerHTML = l.length ? l.map(eventCard).join("") : '<p class="empty">Nothing coming up right now.</p>'; }
   function renderAll() {
-    if (!W || !W.text) { $("page").hidden = true; $("notSet").hidden = false; return; }
+    if (!W || !W.text) { $("page").hidden = true; $("notSet").hidden = false; if (api()) $("notSet").innerHTML = "<h1>Your website goes here</h1><p>On the left, pick what it's for and a style, then press <b>Start the Website</b>.</p>"; return; }
     $("notSet").hidden = true; $("page").hidden = false;
     applyLook(); renderBlocks(); renderNav(); renderEventsView();
   }
@@ -1439,9 +1724,9 @@ body.arrange .phbtn{display:flex}
     Object.entries(extra || {}).forEach(([k, v]) => u.searchParams.set(k, v));
     return u.toString();
   }
-  let ovOpen = false, scrollY0 = 0, visited = [];
+  let ovOpen = false, scrollY0 = 0, visited = [], mapFrom = null;
   function openMap(target, extra, title) {
-    closeItem();
+    mapFrom = document.activeElement; closeItem();
     const ov = $("ov"); ov.querySelectorAll("iframe").forEach(f => f.remove());
     const f = document.createElement("iframe"); f.title = "Map"; f.allow = "geolocation; fullscreen"; f.src = mapUrl(target, extra); ov.appendChild(f);
     $("ovTitle").textContent = title || "";
@@ -1456,6 +1741,7 @@ body.arrange .phbtn{display:flex}
     window.scrollTo(0, scrollY0);
     if (!fromHistory) history.go(-Math.max(1, visited.length));
     visited = [];
+    if (mapFrom && mapFrom.isConnected && mapFrom.focus) mapFrom.focus({ preventScroll: true });   // the keyboard goes back to the button that opened the map
   }
   addEventListener("popstate", () => { if (ovOpen) closeMap(true); });
   window.addEventListener("message", ev => {
@@ -1466,6 +1752,13 @@ body.arrange .phbtn{display:flex}
   });
   $("ovBack").addEventListener("click", () => history.back());
   $("ovClose").addEventListener("click", () => closeMap(false));
+  // the schedule's day tabs: Left and Right arrows move between days
+  document.addEventListener("keydown", ev => {
+    const tab = ev.target.closest && ev.target.closest(".stabs [data-sd]"); if (!tab || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(ev.key)) return;
+    const all = [...tab.parentElement.querySelectorAll("[data-sd]")], i = all.indexOf(tab);
+    const n = all[ev.key === "Home" ? 0 : ev.key === "End" ? all.length - 1 : (i + (ev.key === "ArrowRight" ? 1 : -1) + all.length) % all.length];
+    ev.preventDefault(); n.click();
+  });
   addEventListener("keydown", ev => { if (ev.key === "Escape") { if (!$("itemModal").hidden) closeItem(); else if (ovOpen) closeMap(false); } });
   const titleFor = target => { if (target === "main") return placeName(); const p = places().find(x => x.explore === target); return p ? p.name : ""; };
 
@@ -1477,6 +1770,8 @@ body.arrange .phbtn{display:flex}
     const pc = t.closest("[data-place]"); if (pc) { current = pc.dataset.place; renderBlocks(); return; }
     const po = t.closest("[data-planopen]"); if (po) { const st = planState[po.dataset.planopen]; if (st) { st.open = !st.open; renderBlocks(); } return; }
     const pm = t.closest("[data-planmore]"); if (pm) { const [id, code] = pm.dataset.planmore.split("|"), st = planState[id]; if (st) { st.more.has(code) ? st.more.delete(code) : st.more.add(code); renderBlocks(); } return; }
+    const sd = t.closest("[data-sd]"); if (sd) { const [id, d] = sd.dataset.sd.split("|"); schedTab[id] = +d; renderBlocks(); const n = document.getElementById("st-" + id + "-" + d); if (n) n.focus(); return; }
+    const tm = t.closest("[data-tlmore]"); if (tm) { const ol = document.querySelector('[data-tl="' + CSS.escape(tm.dataset.tlmore) + '"]'); if (ol) ol.classList.add("all"); tm.parentElement.remove(); return; }
     const sh = t.closest("[data-shuffle]"); if (sh) { const b = blocks().find(x => x.id === sh.dataset.shuffle); if (b) { pick(b, true); renderBlocks(); } return; }
     if (t.closest("[data-closemodal]")) closeItem();          // a link inside the pop-up card: close the card, then follow it
     const it = t.closest("[data-item]"); if (it) { const i = ITEMS.find(x => x.ID === it.dataset.item); if (i) openItem(i, mainPhotos(i.ID), "main"); return; }
@@ -1566,7 +1861,7 @@ body.arrange .phbtn{display:flex}
     const { types, info } = blockInfo(), inf = info[bl.type] || [];
     const m = document.createElement("div"); m.className = "addmenu infopop";
     m.innerHTML = "<h4>" + esc(types[bl.type] || TYPES[bl.type] || bl.type) + "</h4>" + (inf.length ? "<p><b>Shows</b>" + esc(inf[0]) + "</p><p><b>Reads from</b>" + esc(inf[1]) + "</p><p><b>Change it in</b>" + esc(inf[2]) + "</p>" : "") + '<button type="button" data-openset>Open Its Settings</button>';
-    document.body.appendChild(m); place(m, anchor);
+    document.body.appendChild(m); place(m, anchor); popKeys(m, anchor);
     m.addEventListener("click", ev => { if (ev.target.closest("[data-openset]")) { api().openBlock(id); m.remove(); } ev.stopPropagation(); });
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
   }
@@ -1578,7 +1873,7 @@ body.arrange .phbtn{display:flex}
     m.innerHTML = '<button type="button" data-act="up"' + (i === 0 ? " disabled" : "") + ">↑ Move Up</button>" + '<button type="button" data-act="down"' + (i === blocks().length - 1 ? " disabled" : "") + ">↓ Move Down</button>" +
       (WIDE_LAYOUTS.has(layout()) ? '<div class="mwid"><span>Width</span>' + [1, 2, 3, 4].map(n => '<button type="button" data-act="w" data-n="' + n + '" class="' + (n === w ? "on" : "") + '">' + QUARTER[n] + "</button>").join("") + "</div>" : "") +
       '<button type="button" data-act="hide">' + (bl.hidden ? "Show to Visitors" : "Hide from Visitors") + "</button>" + '<button type="button" data-act="info">What Is This Block?</button>' + '<button type="button" data-act="del">Delete</button>';
-    document.body.appendChild(m); place(m, anchor);
+    document.body.appendChild(m); place(m, anchor); popKeys(m, anchor);
     m.addEventListener("click", ev => { const t = ev.target.closest("button"); if (!t || t.disabled) return; ev.stopPropagation(); ev.preventDefault();
       const act = t.dataset.act;
       if (act === "info") { infoPop(anchor, id); return; }
@@ -1586,6 +1881,17 @@ body.arrange .phbtn{display:flex}
       if (act === "up") api().moveBlock(id, -1); else if (act === "down") api().moveBlock(id, 1); else if (act === "hide") api().toggleBlock(id); else if (act === "del") api().deleteBlock(id); else if (act === "w") api().setBlockField(id, "w", +t.dataset.n);
     });
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
+  }
+  // small menus work from the keyboard too: the first choice gets the keyboard, arrows move, Escape or Tab closes and goes back
+  function popKeys(m, anchor) {
+    m.setAttribute("role", "menu");
+    const items = () => [...m.querySelectorAll("button:not([disabled])")];
+    const first = items()[0]; if (first) first.focus({ preventScroll: true });
+    m.addEventListener("keydown", e => {
+      const l = items(), at = l.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = l[(at + (e.key === "ArrowDown" ? 1 : -1) + l.length) % l.length]; if (n) n.focus(); }
+      else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); m.remove(); if (anchor && anchor.isConnected) anchor.focus({ preventScroll: true }); }
+    });
   }
   function place(m, anchor) {
     const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
@@ -1598,8 +1904,8 @@ body.arrange .phbtn{display:flex}
     const used = new Set(blocks().map(b => b.type)), many = new Set(["text", "photo", "map", "cards"]);
     const { types, info } = blockInfo();
     // three groups: blocks that fill themselves from the map, blocks with your own words and pictures, and blocks for inside maps (museums, buildings)
-    const GROUPS = [["From your map (they update themselves)", ["map", "whatsOn", "events", "stories", "communities", "plan", "spots", "tours", "hours"]],
-      ["Your own words and pictures", ["hero", "text", "cards", "photo", "contact"]],
+    const GROUPS = [["From your map (they update themselves)", ["map", "whatsOn", "events", "schedule", "stories", "communities", "plan", "spots", "tours", "conditions", "hours"]],
+      ["Your own words and pictures", ["hero", "text", "cards", "announcements", "timeline", "photo", "contact"]],
       ["Inside maps: museums and buildings", ["places", "exhibits"], "For a map with an inside view of a building, like a museum. Make one in the Items panel: open a place, then Inside This Place."]];
     const btn = ([k, v]) => '<button type="button" data-addtype="' + k + '">' + esc(types[k] || v) + (info[k] ? "<small>" + esc(info[k][0]) + "</small>" : "") + "</button>";
     const avail = k => TYPES[k] && (many.has(k) || !used.has(k)), seen = new Set();
@@ -1607,6 +1913,7 @@ body.arrange .phbtn{display:flex}
       Object.entries(TYPES).filter(([k]) => avail(k) && !seen.has(k) && k !== "support").map(btn).join("") || "<small>Every block is already on the page.</small>";
     document.body.appendChild(m);
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + "px"; m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px";
+    popKeys(m, anchor);
     m.addEventListener("click", ev => { const b = ev.target.closest("[data-addtype]"); if (b) { api().addBlock(b.dataset.addtype, index); m.remove(); } });
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
   }

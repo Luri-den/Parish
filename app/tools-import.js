@@ -74,7 +74,7 @@
       try {
         const t = await files.get("icons.js").text(), m = /const\s+ICONS\s*=\s*\{/.exec(t);
         const start = m.index + m[0].length - 1, end = start + t.slice(start).search(/\n\};/) + 1;
-        const obj = new Function("return (" + t.slice(start, end + 1) + ");")();      // the old site's own icon list (a data object)
+        const obj = window.ETSData.parseLiteral(t.slice(start, end + 1));      // the old site's own icon list, read as data only (never run)
         Object.keys(obj).forEach(k => { const v = obj[k]; icons.icons[k] = Object.assign({}, v, { art: String(v.art || "").replace(/\s+\n/g, "\n").trim() }); });
         changed("icons.js turned into icon data: " + Object.keys(obj).length + " icons.");
       } catch (e) { problem("icons.js couldn't be read: " + e.message); }
